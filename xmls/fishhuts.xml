@@ -82,9 +82,9 @@
       <field>NR EL</field>
       <field>ER SL SR WL</field>
       <fishhut>I</fishhut>
-      <river>N</river>
-      <river>E</river>
-      <river>W</river>
+      <river end="fork">N</river>
+      <river end="fork">E</river>
+      <river end="fork">W</river>
     </tile>
     <tile id="fishhuts/fishhuts-IRRF" group="river-spring">
       <field>NR EL</field>

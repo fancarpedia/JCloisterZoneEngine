@@ -2,9 +2,12 @@
 <defs>
   <expansion id="CLIFFS-AND-WATERFALLS">
     <title>Cliffs and Waterfalls</title>
+    <minimumVersionForAI>6.1.0-alpha.42</minimumVersionForAI>
     <sets>
       <ref tile-set="cliffs-and-waterfalls" />
     </sets>
+    <impliesAllowed element="fishermen" />
+    <impliesAllowed element="waterfall" />
     <icon>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28.4 28.4">
         <path xmlns="http://www.w3.org/2000/svg" d="M17.7,14.8C18,11,18.7,6.4,20.3,4.7c0.4-0.3,2.5-0.7,4.6-0.8l-0.1-1.5c-1.1,0.1-4.6,0.3-5.6,1.3   c-3.3,3.5-3.1,15.1-3.1,15.6l0.8,0.2c1.9,0.3,2.9,0.9,3,1.2C19.8,21,17.7,22,14,22.1v1.5c3.6-0.1,7.4-1,7.4-3   c0-1.3-1.6-2.1-3.7-2.6c0-0.5,0-1.1,0-1.7c4,0.8,6.6,2.6,6.6,4.2c0,2.2-4.4,4.6-10.6,4.6C7.3,25.1,3,22.7,3,20.5   c0-1.4,1.9-3,5.1-3.9c0,0.7,0,1.3,0,1.8c-1.3,0.5-2.1,1.2-2.1,2.1c0,1.3,1.6,2.1,3.7,2.6v-1.5c-1.4-0.3-2.2-0.8-2.2-1   c0-0.2,0.4-0.5,1.2-0.7l1-0.3c0-0.1-0.5-5.3,1.5-9.1c2.1-3.8,4.2-5.8,4.2-5.8l0.9-0.8L15,3.4c-0.1,0-2.6-1-5.4-1c0,0-0.1,0-0.1,0   l0,1.5c1.5,0,2.9,0.3,3.9,0.6c-0.9,1-2.3,2.8-3.7,5.3c-0.9,1.7-1.4,3.6-1.6,5.3c-4,1-6.7,3-6.7,5.5c0,3.4,5.3,6.1,12.1,6.1   s12.1-2.7,12.1-6.1C25.8,17.9,22.5,15.7,17.7,14.8z"/>
@@ -12,7 +15,7 @@
       </svg>
     </icon>
     <link url="http://www.carcassonnecentral.com/community/index.php?topic=2928.60" title="Download" type="download" />
-    <link url="https://www.hans-im-glueck.de/en/verlag/autorenleitfaden.html" title="©"  />
+    <link url="https://www.hans-im-glueck.de/en/guide-for-authors/" title="©"  />
   </expansion>
   <tiles>
     <tile id="cliffs-and-waterfalls/cccc">
@@ -250,6 +253,14 @@
       <road>N W</road>
       <road shed="1">S E</road>
     </tile>
+    <tile id="cliffs-and-waterfalls/25" group="river">
+      <cliff>I</cliff>
+      <field>SR</field>
+      <field>SL</field>
+      <field>NR EL ER</field>
+      <field>NL WL WR</field>
+      <river flow="N">N S</river>
+    </tile>
   </tiles>
   <sets>
     <tile-set id="cliffs-and-waterfalls">
@@ -282,6 +293,7 @@
       <ref count="1" tile="cliffs-and-waterfalls/rffr.2" />
       <ref count="1" tile="cliffs-and-waterfalls/rrff" />
       <ref count="1" tile="cliffs-and-waterfalls/rrrr" />
+      <ref count="1" tile="cliffs-and-waterfalls/25" />
     </tile-set>
   </sets>
-</defs>
+</defs>

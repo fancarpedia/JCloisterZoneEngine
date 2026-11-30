@@ -159,24 +159,24 @@
     <tile id="fishermen/fi.si.sf" group="river">
       <field>NL NR EL SR WL WR</field>
       <field>ER SL</field>
-      <river>S</river>
-      <river>E</river>
+      <river end="spring">S</river>
+      <river end="spring">E</river>
     </tile>
     <tile id="fishermen/fi.si.sr" group="river">
       <field>SR WL</field>
       <field>NL NR EL WR</field>
       <field>ER SL</field>
       <road>W</road>
-      <river>S</river>
-      <river>E</river>
+      <river end="spring">S</river>
+      <river end="spring">E</river>
     </tile>
     <tile id="fishermen/fi.sri.e" group="river">
       <field>NL NR EL WR</field>
       <field>SR WL</field>
       <field>ER SL</field>
       <road>S</road>
-      <river>W</river>
-      <river>E</river>
+      <river end="lake">W</river>
+      <river end="spring">E</river>
     </tile>
     <tile id="fishermen/icic" group="river">
       <city wagon-move="a">E</city>
@@ -249,9 +249,9 @@
       <field>NL WR</field>
       <field city="S">ER</field>
       <field>NR EL</field>
-      <river>E</river>
-      <river>N</river>
-      <river>W</river>
+      <river end="fork">E</river>
+      <river end="fork">N</river>
+      <river end="fork">W</river>
     </tile>
     <tile id="fishermen/iiff" group="river">
       <field>NL ER SL SR WL WR</field>
@@ -264,9 +264,9 @@
       <field>NL WR</field>
       <field>NR EL</field>
       <field>ER SL SR WL</field>
-      <river>W</river>
-      <river>N</river>
-      <river>E</river>
+      <river end="fork">W</river>
+      <river end="fork">N</river>
+      <river end="fork">E</river>
       <monastery>I</monastery>
     </tile>
     <tile id="fishermen/iifi2" group="river-fork">
@@ -274,15 +274,15 @@
       <field>NL WR</field>
       <field>NR EL</field>
       <tower>I</tower>
-      <river>W</river>
-      <river>N</river>
-      <river>E</river>
+      <river end="fork">W</river>
+      <river end="fork">N</river>
+      <river end="fork">E</river>
     </tile>
     <tile id="fishermen/iiii" group="river-fork">
-      <river>N</river>
-      <river>W</river>
-      <river>E</river>
-      <river>S</river>
+      <river end="fork">N</river>
+      <river end="fork">W</river>
+      <river end="fork">E</river>
+      <river end="fork">S</river>
       <field>NR EL</field>
       <field>NL WR</field>
       <field>ER SL</field>
@@ -298,8 +298,8 @@
     <tile id="fishermen/iiii3" group="river-fork">
       <field>NL NR EL WR</field>
       <field>ER SL SR WL</field>
-      <river>W</river>
-      <river>E</river>
+      <river end="fork">W</river>
+      <river end="fork">E</river>
       <river>N S</river>
     </tile>
     <tile id="fishermen/iiii5" group="river-fork">
@@ -321,9 +321,9 @@
       <field>SR WL</field>
       <field>ER SL</field>
       <field>NR EL</field>
-      <river>W</river>
-      <river>N</river>
-      <river>E</river>
+      <river end="fork">W</river>
+      <river end="fork">N</river>
+      <river end="fork">E</river>
       <road>S</road>
     </tile>
     <tile id="fishermen/iirr" group="river">
@@ -390,7 +390,7 @@
       <field>NR EL</field>
       <field>NL SR WL WR</field>
       <field>ER SL</field>
-      <river>N</river>
+      <river end="spring">N</river>
       <river>S E</river>
     </tile>
     <tile id="fishermen/rcci.s" group="river-spring">
@@ -464,16 +464,16 @@
       <field city="S">WL</field>
       <field city="S">ER</field>
       <road>N</road>
-      <river>E</river>
-      <river>W</river>
+      <river end="spring">E</river>
+      <river end="spring">W</river>
     </tile>
     <tile id="fishermen/ri.sfi.s" group="river">
       <field>NL WR</field>
       <field>NR EL</field>
       <field shed="1">ER SL SR WL</field>
       <road>N</road>
-      <river>E</river>
-      <river>W</river>
+      <river end="spring">E</river>
+      <river end="spring">W</river>
     </tile>
     <tile id="fishermen/rri.er" group="river-spring">
       <field>NL WR</field>
