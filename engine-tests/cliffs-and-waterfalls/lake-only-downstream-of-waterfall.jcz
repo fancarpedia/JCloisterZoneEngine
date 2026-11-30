@@ -1,0 +1,91 @@
+{
+  "appVersion": "7.3.0-alpha.2",
+  "gameId": "1",
+  "name": "lake-only-downstream-of-waterfall",
+  "initialRandom": 0.5,
+  "created": "2026-11-29T18:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "sets": {
+      "basic:1": 1,
+      "fishermen": 1,
+      "cliffs-and-waterfalls": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "fishermen": true,
+      "waterfall": true
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "ai": false,
+    "options": {},
+    "addons": {
+      "fishermen": 1,
+      "cliffs-and-waterfalls": 0
+    }
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "ai": false
+    },
+    {
+      "name": "Betty",
+      "slot": 1,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "cliffs-and-waterfalls/25",
+        "rotation": "R90",
+        "position": [
+          0,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 3000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "cliffs-and-waterfalls/25",
+      "fishermen/i.erfr"
+    ]
+  },
+  "test": {
+    "description": "Cliffs and Waterfalls: a lake can only be placed where the waterfall flows to, not at its upper end",
+    "assertions": [
+      "TilePlacement fishermen/i.erfr options: [1,0] - [0,180]; [-1,0] - [0,180]; [1,1] - [270]; [0,2] - [180]"
+    ]
+  }
+}

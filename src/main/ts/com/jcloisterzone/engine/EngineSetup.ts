@@ -68,6 +68,7 @@ import { LittleBuildingsCapability } from "../game/capability/LittleBuildingsCap
 import { MarketplaceCapability } from "../game/capability/MarketplaceCapability.js";
 import { RiverCapability } from "../game/capability/RiverCapability.js";
 import { FishermenCapability } from "../game/capability/FishermenCapability.js";
+import { RiverFlowCapability } from "../game/capability/RiverFlowCapability.js";
 import { FishHutsCapability } from "../game/capability/FishHutsCapability.js";
 import { FlowersCapability } from "../game/capability/FlowersCapability.js";
 import { BazaarCapability } from "../game/capability/BazaarCapability.js";
@@ -124,6 +125,7 @@ const CAPABILITIES: Array<[string, CapClass]> = [
   ["decinsky-sneznik", DecinskySneznikCapability as unknown as CapClass],
   ["donkey", DonkeyCapability as unknown as CapClass],
   ["flier", FlierCapability as unknown as CapClass],
+  ["waterfall", RiverFlowCapability as unknown as CapClass],
   ["corn-circle", CornCircleCapability as unknown as CapClass],
   ["shrine", ShrineCapability as unknown as CapClass],
   ["wagon", WagonCapability as unknown as CapClass],
