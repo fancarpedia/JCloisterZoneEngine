@@ -1,0 +1,186 @@
+{
+  "appVersion": "7.3.0-alpha.4",
+  "gameId": "1",
+  "name": "curd-cheese-join-resolved",
+  "initialRandom": 0.5191767944266055,
+  "created": "2026-12-02T10:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "sets": {
+      "basic:1": 5
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "phantom": 1,
+      "curd-cheese": true
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/CFc.1",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/CFc.1",
+        "x": 2,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "ai": false,
+    "options": {}
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "ai": false
+    },
+    {
+      "name": "Bob",
+      "slot": 1,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/CFc.1",
+        "rotation": "R0",
+        "position": [
+          -1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            -1,
+            0
+          ],
+          "feature": "City",
+          "location": "WE"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 4000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/CFc.1",
+        "rotation": "R0",
+        "position": [
+          3,
+          0
+        ]
+      },
+      "player": 1,
+      "clock": 5000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "CURD_CHEESE",
+        "pointer": {
+          "position": [
+            3,
+            0
+          ],
+          "feature": "City",
+          "location": "WE"
+        }
+      },
+      "player": 1,
+      "clock": 6000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 1,
+      "clock": 7000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 1,
+      "clock": 8000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/CFc.1",
+        "rotation": "R0",
+        "position": [
+          1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 9000
+    },
+    {
+      "type": "RETURN_MEEPLE",
+      "payload": {
+        "source": "CURD_CHEESE",
+        "pointer": {
+          "featurePointer": {
+            "position": [
+              -1,
+              0
+            ],
+            "feature": "City",
+            "location": "WE"
+          },
+          "meepleId": "0.small.1"
+        }
+      },
+      "player": 0,
+      "clock": 10000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/CFc.1",
+      "BA/CFc.1",
+      "BA/CFc.1",
+      "BA/CFc.1"
+    ]
+  },
+  "test": {
+    "description": "After the joined cheese took Alice's knight, Alice holds 2 cheeses and plays her turn as usual — the now empty joined city may take one of her cheeses",
+    "assertions": [
+      "Phase is ActionPhase",
+      "Alice has CURD_CHEESE token with count 2",
+      "Available actions: CurdCheese,CURD_CHEESE; Meeple,SmallFollower; Meeple,Phantom"
+    ]
+  }
+}

@@ -49,6 +49,11 @@ export class Flag extends JavaEnum {
   // Cleared at the turn PART end with PORTAL_USED & co., so the next tile starts rotatable.
   static readonly TILE_ROTATION_DISALLOWED = new Flag("TILE_ROTATION_DISALLOWED", 14);
 
+  // Olomouc Curd Cheese (fan expansion): the turn player put a cheese into a city this turn part
+  // (instead of a meeple). Tells the cheese's return (ActionPhase) from a joined-city return and
+  // keeps the cheese from being offered again. Cleared at the turn PART end.
+  static readonly CURD_CHEESE_USED = new Flag("CURD_CHEESE_USED", 15);
+
   private static readonly VALUES: readonly Flag[] = [
     Flag.RANSOM_PAID,
     Flag.BAZAAR_AUCTION,
@@ -65,6 +70,7 @@ export class Flag extends JavaEnum {
     Flag.MINI_MEEPLE_AWARDED,
     Flag.MINI_IN_SUPPLY,
     Flag.TILE_ROTATION_DISALLOWED,
+    Flag.CURD_CHEESE_USED,
   ];
 
   static values(): readonly Flag[] {

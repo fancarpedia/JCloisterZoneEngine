@@ -12,12 +12,14 @@ export class ReturnMeepleSource extends JavaEnum {
   static readonly BARN_FIELD_JOIN = new ReturnMeepleSource("BARN_FIELD_JOIN", 7);
   static readonly TRAP = new ReturnMeepleSource("TRAP", 8);
   static readonly ROBBERS_SON = new ReturnMeepleSource("ROBBERS_SON", 9);
+  // Olomouc Curd Cheese (fan expansion): a follower driven out of a city by the cheese
+  static readonly CURD_CHEESE = new ReturnMeepleSource("CURD_CHEESE", 10);
 
   private static readonly VALUES: readonly ReturnMeepleSource[] = [
     ReturnMeepleSource.PRINCESS, ReturnMeepleSource.SIEGE_ESCAPE, ReturnMeepleSource.FESTIVAL,
     ReturnMeepleSource.CORN_CIRCLE, ReturnMeepleSource.ABBOT_RETURN, ReturnMeepleSource.MONASTERY_SHRINE_CHALLENGE,
     ReturnMeepleSource.BARN_PLACEMENT, ReturnMeepleSource.BARN_FIELD_JOIN, ReturnMeepleSource.TRAP,
-    ReturnMeepleSource.ROBBERS_SON,
+    ReturnMeepleSource.ROBBERS_SON, ReturnMeepleSource.CURD_CHEESE,
   ];
 
   static values(): readonly ReturnMeepleSource[] {

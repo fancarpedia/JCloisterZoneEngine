@@ -47,7 +47,8 @@ export class CleanUpTurnPartPhase extends Phase {
           .remove(Flag.MINI_MEEPLE_AWARDED)
           .remove(Flag.MINI_IN_SUPPLY)
           // the next turn part places a new tile, which starts out rotatable again
-          .remove(Flag.TILE_ROTATION_DISALLOWED),
+          .remove(Flag.TILE_ROTATION_DISALLOWED)
+          .remove(Flag.CURD_CHEESE_USED),
       );
     }
     if (builderTakeAnotherTurn) {

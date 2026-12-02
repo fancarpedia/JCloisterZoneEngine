@@ -31,6 +31,7 @@ import { GoldminesCapability } from "../game/capability/GoldminesCapability.js";
 import { TunnelCapability } from "../game/capability/TunnelCapability.js";
 import { FerriesCapability } from "../game/capability/FerriesCapability.js";
 import { BardsLuteCapability } from "../game/capability/BardsLuteCapability.js";
+import { CurdCheeseCapability } from "../game/capability/CurdCheeseCapability.js";
 import { LittleBuildingsCapability } from "../game/capability/LittleBuildingsCapability.js";
 import { TowerCapability } from "../game/capability/TowerCapability.js";
 import type { Token } from "../game/Token.js";
@@ -86,6 +87,9 @@ function resolveToken(name: string): Token {
   }
   if (name === "BARDS_NOTE") {
     return BardsLuteCapability.BardsLuteToken.BARDS_NOTE;
+  }
+  if (name === "CURD_CHEESE") {
+    return CurdCheeseCapability.CurdCheeseToken.CURD_CHEESE;
   }
   throw new Error("Unknown token " + name);
 }

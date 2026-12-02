@@ -77,6 +77,8 @@ import { DonkeyAction } from "../action/DonkeyAction.js";
 import { GoldPieceAction } from "../action/GoldPieceAction.js";
 import { BardsLuteAction } from "../action/BardsLuteAction.js";
 import { BardsLuteCapability } from "../game/capability/BardsLuteCapability.js";
+import { CurdCheeseCapability } from "../game/capability/CurdCheeseCapability.js";
+import { CurdCheeseAction } from "../action/CurdCheeseAction.js";
 import { ShepherdPlacementConfirmAction } from "../action/ShepherdPlacementConfirmAction.js";
 import { TilePlacementConfirmAction } from "../action/TilePlacementConfirmAction.js";
 import { TunnelAction } from "../action/TunnelAction.js";
@@ -291,6 +293,12 @@ export class StateGsonBuilder {
     if (state.hasCapability(BardsLuteCapability as never)) {
       out[BardsLuteCapability.BardsLuteToken.BARDS_NOTE.name()] = [...BardsLuteCapability.getNotes(state)].map((fp) =>
         this.boardPtr(fp),
+      );
+    }
+    // Olomouc Curd Cheese — the cheeses waiting in cities (feature pointers)
+    if (state.hasCapability(CurdCheeseCapability as never)) {
+      out[CurdCheeseCapability.CurdCheeseToken.CURD_CHEESE.name()] = [...CurdCheeseCapability.getCheeses(state)].map(
+        (fp) => this.boardPtr(fp),
       );
     }
     // Goldmines — gold token placements (emitted, possibly empty, when capability present)
@@ -1116,6 +1124,13 @@ export class StateGsonBuilder {
     if (action instanceof BardsLuteAction) {
       return {
         type: "BardsLute",
+        token: action.getToken().name(),
+        options: [...action.getOptions()].map((fp) => this.boardPtr(fp)),
+      };
+    }
+    if (action instanceof CurdCheeseAction) {
+      return {
+        type: "CurdCheese",
         token: action.getToken().name(),
         options: [...action.getOptions()].map((fp) => this.boardPtr(fp)),
       };

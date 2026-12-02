@@ -46,6 +46,9 @@ import { AcrobatsCapability } from "../capability/AcrobatsCapability.js";
 import { PrincessCapability } from "../capability/PrincessCapability.js";
 import { RobbersSonCapability } from "../capability/RobbersSonCapability.js";
 import { FestivalCapability } from "../capability/FestivalCapability.js";
+import { CurdCheeseCapability, type CurdCheeseModel } from "../capability/CurdCheeseCapability.js";
+import { CurdCheeseAction } from "../../action/CurdCheeseAction.js";
+import { City } from "../../feature/City.js";
 import { UndeployMeeple } from "../../reducers/UndeployMeeple.js";
 import { AddPoints } from "../../reducers/AddPoints.js";
 import { ReceivedPoints } from "../../event/ScoreEvent.js";
@@ -87,6 +90,17 @@ export class ActionPhase extends AbstractActionPhase {
     }
 
     const player = state.getTurnPlayer()!;
+
+    // Olomouc Curd Cheese: the placed tile joined a city holding a waiting cheese to followers —
+    // the player must first choose one follower of the joined city (any owner) to leave with it.
+    // Re-entered after each such return, so every waiting cheese takes one follower.
+    const joined = CurdCheeseCapability.pendingJoin(state);
+    if (joined !== null) {
+      const options = CurdCheeseCapability.followerOptions(state, joined, null);
+      const action = new ReturnMeepleAction(options, ReturnMeepleSource.CURD_CHEESE);
+      state = state.setPlayerActions(new ActionsState(player, action as unknown as PlayerAction<unknown>, false));
+      return this.promote(state);
+    }
 
     // A Mini Meeple awarded THIS turn may not be played yet — but only the awarded one. If the
     // player also has a Mini that did not come from this turn's award (they already held one, or
@@ -174,6 +188,9 @@ export class ActionPhase extends AbstractActionPhase {
       state = this.clearActions(state);
       return this.enter(state);
     }
+    if (token instanceof CurdCheeseCapability.CurdCheeseToken) {
+      return this.handlePlaceCurdCheese(state, msg, token);
+    }
     if (token instanceof TunnelCapability.Tunnel) {
       state = new PlaceTunnel(token, msg.getPointer() as FeaturePointer).apply(state);
       state = this.clearActions(state);
@@ -197,6 +214,30 @@ export class ActionPhase extends AbstractActionPhase {
       return this.next(state);
     }
     return this.next(state, this.towerCapturePhase);
+  }
+
+  /** Olomouc Curd Cheese put into an EMPTY city instead of a meeple: it waits there for the next
+   *  follower. (An occupied city takes the cheese through its follower's return —
+   *  handleCurdCheeseReturn.) The supply count was already lowered by handlePlaceToken. */
+  private handlePlaceCurdCheese(
+    state: GameState,
+    msg: PlaceTokenMessage,
+    token: CurdCheeseCapability.CurdCheeseToken,
+  ): StepResult {
+    const fp = msg.getPointer() as FeaturePointer;
+    const action = state
+      .getPlayerActions()!
+      .getActions()
+      .find((a) => a instanceof CurdCheeseAction)
+      .getOrNull() as CurdCheeseAction | null;
+    if (action === null || action.getOptions().find((o) => fp.equals(o)).isEmpty()) {
+      throw new Error("Invalid Curd Cheese placement " + fp.toString());
+    }
+    state = state.addFlag(Flag.CURD_CHEESE_USED);
+    state = state.appendEvent(new TokenPlacedEvent(PlayEventMeta.createWithActivePlayer(state), token, fp));
+    state = state.mapCapabilityModel<CurdCheeseModel>(CurdCheeseCapability as never, (m) => m.add(fp));
+    state = this.clearActions(state);
+    return this.next(state);
   }
 
   handleMoveNeutralFigure(state: GameState, msg: MoveNeutralFigureMessage): StepResult {
@@ -236,6 +277,10 @@ export class ActionPhase extends AbstractActionPhase {
     const actionsPlayer = state.getPlayerActions()!.getPlayer();
 
     let assignAbbotScore: { getStructurePoints(s: GameState, completed: boolean): PointsExpression } | null = null;
+
+    if (source === ReturnMeepleSource.CURD_CHEESE) {
+      return this.handleCurdCheeseReturn(state, ptr, meeple);
+    }
 
     switch (source) {
       case ReturnMeepleSource.PRINCESS:
@@ -290,6 +335,44 @@ export class ActionPhase extends AbstractActionPhase {
       const rp = new ReceivedPoints(points, meeple.getPlayer(), ptr.asFeaturePointer());
       state = new AddPoints(rp, false).apply(state);
     }
+    return this.next(state);
+  }
+
+  /** The follower chosen to leave with a Curd Cheese — two cases, told apart by the city:
+   *   - a city with a WAITING cheese (joined to followers by the placed tile): that cheese goes with
+   *     the follower, then the turn's actions are offered as usual (or the next joined cheese);
+   *   - otherwise the player is putting their own cheese into an occupied city (like Princess, the
+   *     choice of the follower IS the placement): the cheese leaves their supply, goes to the
+   *     follower's owner (back to the player for their own follower), and the action phase is over
+   *     (a Phantom may still follow). */
+  private handleCurdCheeseReturn(state: GameState, ptr: MeeplePointer, meeple: Meeple): StepResult {
+    const action = state
+      .getPlayerActions()!
+      .getActions()
+      .find(
+        (a) =>
+          a instanceof ReturnMeepleAction &&
+          (a as ReturnMeepleAction).getReturnMeepleSource() === ReturnMeepleSource.CURD_CHEESE,
+      )
+      .getOrNull() as ReturnMeepleAction | null;
+    if (action === null || !(action.getOptions() as Set<MeeplePointer>).contains(ptr)) {
+      throw new Error("Pointer doesn't match Curd Cheese return action");
+    }
+    const fp = ptr.asFeaturePointer();
+    const city = state.getFeature(fp) as City;
+    const waiting = CurdCheeseCapability.cheesesIn(state, city)[0] ?? null;
+    if (waiting !== null) {
+      state = CurdCheeseCapability.driveOut(state, meeple, waiting);
+      state = this.clearActions(state);
+      return this.enter(state);
+    }
+    const player = state.getActivePlayer()!;
+    const token = CurdCheeseCapability.CurdCheeseToken.CURD_CHEESE;
+    state = state.mapPlayers((ps) => ps.addTokenCount(player.getIndex(), token, -1));
+    state = state.addFlag(Flag.CURD_CHEESE_USED);
+    state = state.appendEvent(new TokenPlacedEvent(PlayEventMeta.createWithActivePlayer(state), token, fp));
+    state = CurdCheeseCapability.driveOut(state, meeple, null);
+    state = this.clearActions(state);
     return this.next(state);
   }
 

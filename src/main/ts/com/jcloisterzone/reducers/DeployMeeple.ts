@@ -4,6 +4,7 @@ import { MeepleDeployed } from "../event/MeepleDeployed.js";
 import { Follower } from "../figure/Follower.js";
 import type { Meeple } from "../figure/Meeple.js";
 import { KeepBuildingCapability } from "../game/capability/KeepBuildingCapability.js";
+import { CurdCheeseCapability } from "../game/capability/CurdCheeseCapability.js";
 import { Flag } from "../game/state/Flag.js";
 import type { GameState } from "../game/state/GameState.js";
 import { AbstractUndeploy } from "./AbstractUndeploy.js";
@@ -60,6 +61,9 @@ export class DeployMeeple extends AbstractUndeploy {
     if (movedFrom !== null && this.meeple instanceof Follower) {
       state = this.undeployLonelySpecials(state, this.meeple, movedFrom, true);
     }
+    // Olomouc Curd Cheese: a follower entering a city with a waiting cheese is driven out at once
+    // (whatever brought it there — deployment, wagon, phantom, …) and takes the cheese with it
+    state = CurdCheeseCapability.onFollowerDeployed(state, this.meeple, this.fp);
     return state;
   }
 }
