@@ -1,0 +1,149 @@
+{
+  "appVersion": "7.3.0-alpha.4",
+  "gameId": "1",
+  "name": "mini-meeple-not-on-tower",
+  "initialRandom": 0.5191767944266055,
+  "created": "2026-12-01T10:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "sets": {
+      "basic:1": 3,
+      "tower:1": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "mini-follower": 2,
+      "tower": 1
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 0,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 0,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "TO/F",
+        "x": 1,
+        "y": 1,
+        "rotation": 0
+      }
+    ],
+    "ai": false,
+    "options": {}
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          0,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "TOWER_PIECE",
+        "pointer": {
+          "position": [
+            1,
+            1
+          ],
+          "feature": "Tower",
+          "location": "I"
+        }
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          2,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 4000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/L",
+      "BA/L"
+    ]
+  },
+  "test": {
+    "description": "Mini Meeple cannot be placed on top of a Tower (a small follower can)",
+    "assertions": [
+      "Alice has 0 points.",
+      "Phase is ActionPhase",
+      "Meeple SmallFollower options: {Monastery,I,[2,0]}; {Field,NL.NR.EL.ER.SL.SR.WL.WR,[2,0]}; {Tower,I,[1,1]}",
+      "Meeple MiniFollower options: {Monastery,I,[2,0]}; {Field,NL.NR.EL.ER.SL.SR.WL.WR,[2,0]}"
+    ]
+  }
+}

@@ -13,6 +13,7 @@ import { DOMParser } from "@xmldom/xmldom";
 import { describe, it, expect } from "vitest";
 import { Player } from "../Player.js";
 import type { Scoreable } from "../feature/Scoreable.js";
+import { Tower } from "../feature/Tower.js";
 import { MiniFollower } from "../figure/MiniFollower.js";
 import type { GameState } from "../game/state/GameState.js";
 import { setDomParserFactory, type XmlDOMParser } from "../XmlUtils.js";
@@ -328,5 +329,76 @@ describe("Mini Meeple", () => {
     // 0.5 > 0, so the lone Mini owns the completed 9-point monastery. (The first hole's own
     // monastery completed unoccupied last turn, so it contributed nothing.)
     expect((state.players as PlayerState[])[0].points).toBe(9);
+  });
+});
+
+// A Mini Meeple may not go on top of a tower — neither a Tower nor a Black Tower (the same Tower
+// feature with a black piece on top). TowerCapability offers the tower to the other followers only.
+describe("Mini Meeple and towers", () => {
+  const TOWER_XML = readFileSync(resolve(join(REPO, "xmls", "tower.xml")), "utf8");
+  const TOWER_SET = `<?xml version="1.0" encoding="utf-8"?>
+<defs><sets><tile-set id="minitower"><ref count="24" tile="BA/L" /><ref count="1" tile="TO/F" /></tile-set></sets></defs>`;
+
+  type MeepleItem = { type: string; meeple?: string; options?: Array<{ feature: string; position: [number, number] }> };
+
+  /** Earn a Mini by filling the hole at (0,0), put a piece on the tower at (1,1), and start the next turn. */
+  function nextTurnWithTowerPiece(token: "TOWER_PIECE" | "BLACK_TOWER_PIECE"): State {
+    const engine = new Engine(() => "");
+    (engine as unknown as { tileDefinitions: string[] }).tileDefinitions = [BASIC_XML, TOWER_XML, TOWER_SET];
+    const send = (msg: unknown): State => JSON.parse(engine.processInput(JSON.stringify(msg))!) as State;
+    // the ring around (0,0) with the tower tile in its corner (1,1)
+    const start = ring(0, 0).map((t) => (t.x === 1 && t.y === 1 ? { ...t, tile: "TO/F" } : t));
+    send({
+      type: "GAME_SETUP",
+      payload: {
+        initialRandom: 0.5191767944266055,
+        players: 1,
+        gameAnnotations: {},
+        sets: { minitower: 1 },
+        elements: {
+          "small-follower": 7,
+          "mini-follower": 2,
+          tower: true,
+          ...(token === "BLACK_TOWER_PIECE" ? { "black-tower": true } : {}),
+        },
+        rules: { "tiny-city-scoring": "4" },
+        start,
+      },
+    });
+    let state = send({ type: "PLACE_TILE", payload: { tileId: "BA/L", rotation: "R0", position: [0, 0] }, player: 0 });
+    expect(minis(state)).toBe(1); // the hole earned a Mini (playable from the next turn)
+    state = send({
+      type: "PLACE_TOKEN",
+      payload: { token, pointer: { position: [1, 1], feature: "Tower", location: "I" } },
+      player: 0,
+    });
+    for (let i = 0; i < 3 && state.phase !== "TilePhase"; i++) {
+      state = send({ type: "COMMIT", payload: { random: 0.0 }, player: 0 });
+    }
+    return send({ type: "PLACE_TILE", payload: { tileId: "BA/L", rotation: "R0", position: [2, 0] }, player: 0 });
+  }
+
+  const towerOffered = (state: State, meeple: string): boolean => {
+    const items = (state.action as { items: MeepleItem[] }).items;
+    return items.some(
+      (i) => i.type === "Meeple" && i.meeple === meeple &&
+        (i.options ?? []).some((o) => o.feature === "Tower" && o.position[0] === 1 && o.position[1] === 1),
+    );
+  };
+
+  for (const token of ["TOWER_PIECE", "BLACK_TOWER_PIECE"] as const) {
+    it(`is not offered the top of a tower (${token}), while a small follower is`, () => {
+      const state = nextTurnWithTowerPiece(token);
+      expect(state.phase).toBe("ActionPhase");
+      expect(offeredMeeples(state)).toContain("MiniFollower"); // the Mini is playable elsewhere…
+      expect(towerOffered(state, "SmallFollower")).toBe(true);
+      expect(towerOffered(state, "MiniFollower")).toBe(false); // …but not on the tower
+    });
+  }
+
+  it("refuses the tower itself as well (isDeploymentAllowed)", () => {
+    const mini = new MiniFollower("0.mini.1", new Player(0));
+    const result = mini.isDeploymentAllowed(null as unknown as GameState, null as never, new Tower());
+    expect(result.result).toBe(false);
   });
 });
