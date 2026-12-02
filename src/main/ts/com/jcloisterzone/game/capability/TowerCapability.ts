@@ -10,7 +10,6 @@ import { Follower } from "../../figure/Follower.js";
 import type { Meeple } from "../../figure/Meeple.js";
 import { Phantom } from "../../figure/Phantom.js";
 import { Ringmaster } from "../../figure/Ringmaster.js";
-import { MiniFollower } from "../../figure/MiniFollower.js";
 import { SmallFollower } from "../../figure/SmallFollower.js";
 import { MeepleAction } from "../../action/MeepleAction.js";
 import type { PlayerAction } from "../../action/PlayerAction.js";
@@ -92,9 +91,11 @@ export class TowerCapability extends Capability<Arr<List<Follower>>> {
 
     if (followerFps.length > 0) {
       const followerOptions: Set<FeaturePointer> = HashSet.ofAll(followerFps);
+      // the followers that may go on top of a tower (also a Black Tower — the same Tower feature with
+      // a black piece on top). NOT the Mini Meeple: its rules forbid it on top of a tower.
       const availMeeples = player.getMeeplesFromSupply(
         state,
-        Vector.ofAll([SmallFollower, BigFollower, MiniFollower, Phantom, Ringmaster] as unknown as ClassToken<Meeple>[]),
+        Vector.ofAll([SmallFollower, BigFollower, Phantom, Ringmaster] as unknown as ClassToken<Meeple>[]),
       );
       const meepleActions = availMeeples.map(
         (meeple) => new MeepleAction(meeple, followerOptions) as unknown as PlayerAction<unknown>,

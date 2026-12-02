@@ -1,6 +1,7 @@
 import type { Player } from "../Player.js";
 import type { FeaturePointer } from "../board/pointer/FeaturePointer.js";
 import { Garden } from "../feature/Garden.js";
+import { Tower } from "../feature/Tower.js";
 import type { Scoreable } from "../feature/Scoreable.js";
 import type { Structure } from "../feature/Structure.js";
 import type { GameState } from "../game/state/GameState.js";
@@ -37,6 +38,11 @@ export class MiniFollower extends Follower {
   ): DeploymentCheckResult {
     if (feature instanceof Garden) {
       return new DeploymentCheckResult("Cannot place mini follower on the garden.");
+    }
+    // not on top of a tower (nor a Black Tower — the same feature); TowerCapability does not offer
+    // it either
+    if (feature instanceof Tower) {
+      return new DeploymentCheckResult("Cannot place mini follower on the tower.");
     }
     return super.isDeploymentAllowed(state, fp, feature);
   }
