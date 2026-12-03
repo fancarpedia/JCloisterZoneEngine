@@ -8,7 +8,15 @@ import { describe, it, expect } from "vitest";
 import { setDomParserFactory, type XmlDOMParser } from "../../XmlUtils.js";
 import { Engine } from "../../engine/Engine.js";
 import { City } from "../../feature/City.js";
-import type { FeaturePointer } from "../../board/pointer/FeaturePointer.js";
+import { Castle } from "../../feature/Castle.js";
+import { Field } from "../../feature/Field.js";
+import type { Feature } from "../../feature/Feature.js";
+import { FeaturePointer } from "../../board/pointer/FeaturePointer.js";
+import { Location } from "../../board/Location.js";
+import { Position } from "../../board/Position.js";
+import { List } from "../../../../io/vavr/SeqTypes.js";
+import { HashSet } from "../../../../io/vavr/Set.js";
+import { HashMap } from "../../../../io/vavr/Map.js";
 import type { GameState } from "../state/GameState.js";
 import { BardsLuteCapability, type BardsLuteModel } from "./BardsLuteCapability.js";
 
@@ -22,7 +30,11 @@ type State = {
   tokens?: { BARDS_NOTE?: Ptr[] };
 };
 
-function newGame(rules: Record<string, unknown> = {}, onlyLuteTile: string | null = null) {
+function newGame(
+  rules: Record<string, unknown> = {},
+  onlyLuteTile: string | null = null,
+  extraElements: Record<string, unknown> = {},
+) {
   const engine = new Engine((p) => readFileSync(p, "utf8"));
   engine.processInput("%load " + resolve(join(REPO, "xmls/basic.xml")));
   engine.processInput("%load " + resolve(join(REPO, "xmls/bards-of-carcassonne.xml")));
@@ -46,7 +58,7 @@ function newGame(rules: Record<string, unknown> = {}, onlyLuteTile: string | nul
         ...luteOff.map((id) => [id, 0]),
         ...(onlyLuteTile === null ? [] : [["BA/RCr", 1]]),
       ]),
-      elements: { "small-follower": 7, farmers: true, "bards-lute": true },
+      elements: { "small-follower": 7, farmers: true, "bards-lute": true, ...extraElements },
       rules: { "inn-and-cathedral-final-scoring": "zero", ...rules },
       start: [{ tile: "BA/RCr", x: 0, y: 0, rotation: 0 }],
       players: 2,
@@ -143,6 +155,73 @@ describe("Bards of Carcassonne", () => {
       const tiles = c2.getTilePositions().size();
       expect(bardItem(c2.getStructurePoints(withTwo, true))!.getPoints()).toBe(tiles * factor);
     }
+  });
+
+  // Field scoring: a field with a note gets +1 per completed city / castle, +1 for the City of
+  // Carcassonne and +2 per besieged completed city (Cathars double it) — advanced: per note.
+  // The field and its neighbouring cities are constructed on a real Bards game state (Cathars
+  // element on; the Count element needs its City of Carcassonne tiles, so the field carries the
+  // City of Carcassonne as its own flag, as the Count sets it): the state answers the field's city
+  // lookups with the constructed cities.
+  type Neighbour = "city" | "besieged" | "castle";
+  function fieldBonus(opts: {
+    neighbours: Neighbour[];
+    coc?: boolean;
+    notes?: number;
+    stack?: boolean;
+  }): { farmers: number | undefined; barnConnected: number | undefined; barn: number | undefined } {
+    const { engine } = newGame(opts.stack ? { "bards-notes-stack": true } : {}, null, { siege: true });
+    let state = engine.getGame()!.getState() as GameState;
+    // the field: two places far from the board; the notes lie on the first `notes` of them
+    const places = [Location.NL, Location.NR].map((loc) => new FeaturePointer(new Position(50, 50), Field, loc));
+    const cities = new Map<string, Feature>();
+    const adjoining = opts.neighbours.map((kind, i) => {
+      const fp = new FeaturePointer(new Position(60 + i, 50), City, Location.N);
+      const feature = kind === "castle"
+        ? (Object.create(Castle.prototype) as Castle)
+        : (Object.assign(Object.create(City.prototype) as City, {
+            isCompleted: () => true,
+            hasModifier: (_s: GameState, m: unknown) => m === City.BESIEGED && kind === "besieged",
+          }) as City);
+      cities.set(`${60 + i},50`, feature);
+      return fp;
+    });
+    const field = new Field(List.ofAll(places), HashSet.ofAll(adjoining), opts.coc ?? false, HashMap.empty());
+    for (const fp of places.slice(0, opts.notes ?? 1)) {
+      state = state.mapCapabilityModel<BardsLuteModel>(BardsLuteCapability as never, (n) => n.add(fp));
+    }
+    const lookup = Object.create(state) as GameState;
+    (lookup as unknown as { getFeaturePartOf: (p: Position) => Feature | null }).getFeaturePartOf = (p: Position) =>
+      cities.get(`${p.x},${p.y}`) ?? null;
+    const player = state.getPlayers().getPlayer(0);
+    return {
+      farmers: bardItem(field.getPoints(lookup, null, player))?.getPoints(),
+      barnConnected: bardItem(field.getPointsWhenBarnIsConnected(lookup, player))?.getPoints(),
+      barn: bardItem(field.getBarnPoints(lookup))?.getPoints(),
+    };
+  }
+  const all = (n: number) => ({ farmers: n, barnConnected: n, barn: n });
+
+  it("field: a besieged completed city doubles the bard's bonus (Cathars)", () => {
+    expect(fieldBonus({ neighbours: ["besieged"] })).toEqual(all(2));
+  });
+
+  it("field: besieged city, two notes, advanced variant: 2 per note", () => {
+    expect(fieldBonus({ neighbours: ["besieged"], notes: 2, stack: true })).toEqual(all(4));
+  });
+
+  it("field: the City of Carcassonne alone counts as a completed city", () => {
+    expect(fieldBonus({ neighbours: [], coc: true })).toEqual(all(1));
+  });
+
+  it("field: a completed city and the City of Carcassonne", () => {
+    expect(fieldBonus({ neighbours: ["city"], coc: true })).toEqual(all(2));
+  });
+
+  it("field: a normal completed city or a castle still gives 1; no note, no bonus", () => {
+    expect(fieldBonus({ neighbours: ["city"] })).toEqual(all(1));
+    expect(fieldBonus({ neighbours: ["castle"] })).toEqual(all(1));
+    expect(fieldBonus({ neighbours: ["city"], notes: 0 })).toEqual(all(undefined as unknown as number));
   });
 
   it("notes stay on the board for the whole game — also after their feature is scored", () => {
