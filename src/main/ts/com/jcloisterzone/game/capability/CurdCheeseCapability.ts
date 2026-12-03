@@ -80,8 +80,8 @@ export class CurdCheeseCapability extends Capability<CurdCheeseModel> {
     return options;
   }
 
-  /** The cities of the tile just placed a cheese may go into: open and holding no cheese yet. One
-   *  pointer per city. */
+  /** The cities of the tile just placed a cheese may go into: enlarged by it (reaching another
+   *  tile too), open and holding no cheese yet. One pointer per city. */
   static placementCities(state: GameState): Array<{ fp: FeaturePointer; city: City }> {
     const placed = state.getLastPlaced();
     if (placed === null) return [];
@@ -92,6 +92,10 @@ export class CurdCheeseCapability extends Capability<CurdCheeseModel> {
       if (seen.some((c) => c.getPlaces().contains(t._1))) continue;
       seen.push(city);
       if (!city.isOpen(state)) continue;
+      // only an ENLARGED city: it must already reach a tile other than the one just placed (a
+      // brand-new city made of the placed tile's segment alone cannot take a cheese)
+      const pos = placed.getPosition();
+      if (![...city.getPlaces()].some((fp) => !fp.getPosition().equals(pos))) continue;
       if (CurdCheeseCapability.cheesesIn(state, city).length > 0) continue;
       out.push({ fp: t._1, city });
     }

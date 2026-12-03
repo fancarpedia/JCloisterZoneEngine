@@ -168,6 +168,18 @@ describe("Olomouc Curd Cheese", () => {
     expect(onBoard(g.state)).toEqual([]);
   });
 
+  it("cannot go into a brand-new city — only into an enlarged one", () => {
+    const g = new Game({ start: [[0, 0]] });
+    g.place(0, 1); // below the start tile: its city (W–E) touches no other city — a new one
+    expect(g.state.phase).toBe("ActionPhase");
+    expect(g.item("CurdCheese")).toBeUndefined();
+    expect(g.item("ReturnMeeple")).toBeUndefined();
+    g.deployOnCity(0, 1); // occupied, but still not enlarged: nothing offered next turn on it
+    g.endTurn();
+    g.place(1, 1); // player 1 enlarges that city now
+    expect(g.item("ReturnMeeple", (i) => i.source === "CURD_CHEESE")).toBeDefined();
+  });
+
   it("lets a phantom follow the cheese", () => {
     const g = new Game({ start: [[0, 0]] });
     g.place(1, 0);
