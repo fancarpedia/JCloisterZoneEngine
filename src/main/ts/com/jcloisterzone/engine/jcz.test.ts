@@ -31,9 +31,18 @@ function discover(): Array<{ dir: string; file: string }> {
   return out;
 }
 
+/** The XML file of a set id ("<expansion>[/variant]:<edition>"): most use underscores
+ *  (princess_and_dragon.xml), a few keep the hyphen (bards-of-carcassonne.xml) — the underscore
+ *  form first, then the raw id, as jcz-wire.mjs and state-parity.test.ts resolve it. */
+function setXmlFile(key: string): string {
+  const base = key.split(":")[0].split("/")[0];
+  const underscored = base.replace(/-/g, "_") + ".xml";
+  return existsSync(join(XMLS_DIR, underscored)) ? underscored : base + ".xml";
+}
+
 function xmlFilesExist(sets: Record<string, number>): boolean {
   for (const key of Object.keys(sets)) {
-    if (!existsSync(join(XMLS_DIR, key.split(":")[0].split("/")[0].replace(/-/g, "_") + ".xml"))) return false;
+    if (!existsSync(join(XMLS_DIR, setXmlFile(key)))) return false;
   }
   return true;
 }
@@ -57,7 +66,7 @@ interface Jcz {
 function loadXmlsForSets(sets: Record<string, number>, elements: Record<string, unknown> = {}): string[] {
   const files = new Set<string>();
   for (const key of Object.keys(sets)) {
-    files.add(key.split(":")[0].split("/")[0].replace(/-/g, "_") + ".xml");
+    files.add(setXmlFile(key));
   }
   // supply tiles (abbey, Kingdom Palaces) live in an XML that may not be among the selected sets
   // (MUST match ELEMENT_XMLS in jcz-wire.mjs)
