@@ -1,0 +1,204 @@
+{
+  "appVersion": "7.3.1",
+  "gameId": "1",
+  "name": "field-note-city-of-carcassonne",
+  "initialRandom": 0.5191767944266055,
+  "created": "2026-12-03T10:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "sets": {
+      "basic:1": 1,
+      "count": 1,
+      "bards-of-carcassonne": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "count": 1,
+      "bards-lute": true
+    },
+    "rules": {
+      "coc-final-scoring": "market-only"
+    },
+    "timer": null,
+    "start": [
+      {
+        "tile": "CO/1",
+        "x": -2,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/2",
+        "x": -1,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/3",
+        "x": 0,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/4",
+        "x": 1,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/5",
+        "x": -2,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/6",
+        "x": -1,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/7",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/8",
+        "x": 1,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/9",
+        "x": -2,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/10",
+        "x": -1,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/11",
+        "x": 0,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/12",
+        "x": 1,
+        "y": 1,
+        "rotation": 0
+      }
+    ],
+    "options": {}
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "bards-of-carcassonne/rc.l",
+        "rotation": "R180",
+        "position": [
+          2,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "BARDS_NOTE",
+        "pointer": {
+          "position": [
+            2,
+            0
+          ],
+          "location": "NL.NR.EL.WL.WR",
+          "feature": "Field"
+        }
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 4000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          2,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 5000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            2,
+            -1
+          ],
+          "location": "NL.NR.EL.ER.SL.SR.WL.WR",
+          "feature": "Field"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 6000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 7000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "bards-of-carcassonne/rc.l",
+      "BA/L"
+    ],
+    "endTurn": 2
+  },
+  "test": {
+    "description": "A field with a Bards' note next to the City of Carcassonne only: it counts as a completed city for the bard too — 3 City of Carcassonne + 1 bard = 4",
+    "assertions": [
+      "Alice has 4 points",
+      "Alice scored field for 4 points"
+    ]
+  }
+}

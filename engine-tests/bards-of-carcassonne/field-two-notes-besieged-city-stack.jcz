@@ -1,0 +1,210 @@
+{
+  "appVersion": "7.3.1",
+  "gameId": "1",
+  "name": "field-two-notes-besieged-city-stack",
+  "initialRandom": 0.5191767944266055,
+  "created": "2026-12-03T10:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "sets": {
+      "basic:1": 1,
+      "siege/besiegers": 1,
+      "bards-of-carcassonne": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "siege": true,
+      "bards-lute": true
+    },
+    "rules": {
+      "bards-notes-stack": true
+    },
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "options": {}
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "SI.BE/CFR",
+        "rotation": "R180",
+        "position": [
+          0,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "bards-of-carcassonne/rc.l",
+        "rotation": "R0",
+        "position": [
+          1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 4000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "BARDS_NOTE",
+        "pointer": {
+          "position": [
+            1,
+            0
+          ],
+          "location": "WR",
+          "feature": "Field"
+        }
+      },
+      "player": 0,
+      "clock": 5000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 6000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 7000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "bards-of-carcassonne/crfc.l",
+        "rotation": "R0",
+        "position": [
+          -1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 8000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "BARDS_NOTE",
+        "pointer": {
+          "position": [
+            -1,
+            0
+          ],
+          "location": "EL.WR",
+          "feature": "Field"
+        }
+      },
+      "player": 0,
+      "clock": 9000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 10000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 11000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/RCr",
+        "rotation": "R0",
+        "position": [
+          -2,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 12000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            -2,
+            0
+          ],
+          "location": "EL.WR",
+          "feature": "Field"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 13000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 14000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "SI.BE/CFR",
+      "bards-of-carcassonne/rc.l",
+      "bards-of-carcassonne/crfc.l",
+      "BA/RCr"
+    ],
+    "endTurn": 4
+  },
+  "test": {
+    "description": "A field with two Bards' notes next to a completed besieged city, advanced variant (notes stack): 2 per note — 3 city + 3 besieged + 4 bard = 10",
+    "assertions": [
+      "Alice has 10 points",
+      "Alice scored field for 10 points"
+    ]
+  }
+}
