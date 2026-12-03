@@ -32,6 +32,8 @@ jobs:
 
       - name: Test (byte-parity replay vs goldens)
         run: npm test
+        env:
+          JCZ_ADDONS: 1      # a release also runs the add-on .jcz fixtures (skipped on plain npm test)
 
       - name: Build single-file bundle
         run: npm run build:bundle      # → bundle/jcz-engine.js (version baked in from package.json)
