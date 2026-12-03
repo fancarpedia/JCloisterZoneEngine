@@ -97,6 +97,7 @@
     "description": "Tower Black Tower Placements",
     "assertions": [
       "Ariel has 0 points.",
+      "Available actions: Meeple,SmallFollower; TowerPiece,TOWER_PIECE; TowerPiece,BLACK_TOWER_PIECE; TowerPiece,WHITE_TOWER_PIECE",
       "Phase is ActionPhase",
       "Player can pass",
       "Available action Meeple for SmallFollower",

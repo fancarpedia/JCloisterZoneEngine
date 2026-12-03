@@ -1,0 +1,128 @@
+{
+  "appVersion": "7.3.1",
+  "gameId": "1",
+  "name": "kingdoms-palace-after-river",
+  "initialRandom": 0.5191767944266055,
+  "created": "2026-12-03T10:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "sets": {
+      "basic:1": 1,
+      "river/1:1": 1
+    },
+    "tiles": {
+      "BA/C": 10,
+      "BA/L": 10,
+      "BA/Cc.1": 6,
+      "BA/CFc.1": 6,
+      "BA/CFC.2": 4,
+      "BA/CFc+": 3,
+      "RI.1/CIRI": 0,
+      "RI.1/LIRI": 0,
+      "RI.1/RIrI": 0,
+      "RI.1/IFI": 0,
+      "RI.1/CcII": 0,
+      "RI.1/RrII": 0,
+      "RI.1/II": 0
+    },
+    "elements": {
+      "small-follower": 7,
+      "kingdom-palace": 1
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "RI/s",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "ai": false,
+    "options": {}
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "RI.1/CICI",
+        "rotation": "R0",
+        "position": [
+          1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            1,
+            0
+          ],
+          "location": "N",
+          "feature": "City"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "RI.1/I.e",
+        "rotation": "R0",
+        "position": [
+          2,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 4000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 5000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "RI.1/CICI",
+      "RI.1/I.e",
+      "BA/L",
+      "BA/L"
+    ]
+  },
+  "test": {
+    "description": "Kingdoms + River: once the last river tile (the lake) is placed, the palace is offered",
+    "assertions": [
+      "Available actions: TilePlacement,Kingdoms/KingdomPalaceRed",
+      "Phase is TileFromSupplyPhase"
+    ]
+  }
+}

@@ -1,14 +1,11 @@
 {
   "appVersion": "7.3.0-alpha.1",
   "gameId": "1",
-  "name": "",
+  "name": "kingdoms-end-game-cities",
   "initialRandom": 0.42700637524342,
-  "created": "2026-11-19T14:57:13.836Z",
-  "clock": 212175,
+  "created": "2026-11-19T14:42:16.366Z",
+  "clock": 97346,
   "setup": {
-    "options": {
-      "randomizeSeating": true
-    },
     "sets": {
       "basic:1": 1,
       "kingdoms": 1
@@ -29,8 +26,8 @@
       }
     ],
     "ai": false,
-    "addons": {
-      "kingdoms": 1
+    "options": {
+      "randomizeSeating": true
     },
     "supply": {
       "kingdom-palace": {
@@ -435,12 +432,13 @@
     "endTurn": 12
   },
   "test": {
-    "description": "Kindoms End Game Cities And Castles",
+    "description": "Kingdoms end game: the completed capital at [0,-1] (palace [1,-1]) scores city 16 + kingdom 4 completed cities × 3 = 12 → Betty 28",
     "assertions": [
       "Betty scored city for 16 points at [0,-1].",
       "Betty scored kingdom for 12 points at [1,-1].",
       "Betty has 28 points.",
       "Phase is GameOverPhase",
+      "Turn player is Betty",
       "Undo is not allowed"
     ]
   }

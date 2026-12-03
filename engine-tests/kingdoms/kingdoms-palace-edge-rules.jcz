@@ -1,0 +1,104 @@
+{
+  "appVersion": "7.3.1",
+  "gameId": "1",
+  "name": "kingdoms-palace-edge-rules",
+  "initialRandom": 0.5191767944266055,
+  "created": "2026-12-03T10:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "sets": {
+      "basic:1": 1
+    },
+    "tiles": {
+      "BA/C": 10,
+      "BA/L": 10,
+      "BA/Cc.1": 6,
+      "BA/CFc.1": 6,
+      "BA/CFC.2": 4,
+      "BA/CFc+": 3
+    },
+    "elements": {
+      "small-follower": 7,
+      "kingdom-palace": 1
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": 2,
+        "rotation": 0
+      }
+    ],
+    "ai": false,
+    "options": {}
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/C",
+        "rotation": "R180",
+        "position": [
+          0,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            1
+          ],
+          "location": "S",
+          "feature": "City"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 3000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/C",
+      "BA/L",
+      "BA/L"
+    ]
+  },
+  "test": {
+    "description": "Kingdoms: the palace is a city on all 4 edges, normal placement rules apply — the only spot next to Alice's city [0,2] has a field edge at its E: no palace, Alice draws",
+    "assertions": [
+      "Available actions: TilePlacement,BA/L",
+      "Phase is TilePhase"
+    ]
+  }
+}

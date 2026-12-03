@@ -1,0 +1,143 @@
+{
+  "appVersion": "7.3.1",
+  "gameId": "1",
+  "name": "inn-road-note-unfinished",
+  "initialRandom": 0.5191767944266055,
+  "created": "2026-12-03T10:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "sets": {
+      "basic:1": 1,
+      "bards-of-carcassonne": 1,
+      "inns-and-cathedrals:1": 1
+    },
+    "tiles": {
+      "BA/L": 10,
+      "BA/LR": 6,
+      "BA/C": 10,
+      "BA/RFr": 8
+    },
+    "elements": {
+      "small-follower": 7,
+      "bards-lute": true,
+      "inn": true
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/L",
+        "x": 0,
+        "y": 1,
+        "rotation": 0
+      }
+    ],
+    "ai": false,
+    "options": {}
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "bards-of-carcassonne/rc.l",
+        "rotation": "R0",
+        "position": [
+          0,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "BARDS_NOTE",
+        "pointer": {
+          "position": [
+            0,
+            0
+          ],
+          "feature": "Road",
+          "location": "W"
+        }
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 4000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "IC/RFr.i",
+        "rotation": "R0",
+        "position": [
+          -1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 5000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            -1,
+            0
+          ],
+          "feature": "Road",
+          "location": "WE"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 6000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 7000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "bards-of-carcassonne/rc.l",
+      "IC/RFr.i"
+    ],
+    "endTurn": 2
+  },
+  "test": {
+    "description": "Bards + Inn: an unfinished road with an inn and a note scores 0",
+    "assertions": [
+      "Alice has 0 points",
+      "Phase is GameOverPhase",
+      "Alice scored road.incomplete for 0 points"
+    ]
+  }
+}

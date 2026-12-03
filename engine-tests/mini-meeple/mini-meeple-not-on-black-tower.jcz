@@ -142,6 +142,7 @@
     "description": "Mini Meeple cannot be placed on top of a Black Tower (a small follower can)",
     "assertions": [
       "Alice has 0 points.",
+      "Available actions: Meeple,SmallFollower; Meeple,MiniFollower; TowerPiece,TOWER_PIECE; TowerPiece,BLACK_TOWER_PIECE; TowerPiece,WHITE_TOWER_PIECE",
       "Phase is ActionPhase",
       "Meeple SmallFollower options: {Monastery,I,[2,0]}; {Field,NL.NR.EL.ER.SL.SR.WL.WR,[2,0]}; {Tower,I,[1,1]}",
       "Meeple MiniFollower options: {Monastery,I,[2,0]}; {Field,NL.NR.EL.ER.SL.SR.WL.WR,[2,0]}"

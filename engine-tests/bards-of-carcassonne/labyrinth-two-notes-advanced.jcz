@@ -1,0 +1,216 @@
+{
+  "appVersion": "7.3.1",
+  "gameId": "1",
+  "name": "labyrinth-two-notes-advanced",
+  "initialRandom": 0.5191767944266055,
+  "created": "2026-12-03T10:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "sets": {
+      "basic:1": 1,
+      "bards-of-carcassonne": 1,
+      "labyrinth": 1
+    },
+    "tiles": {
+      "BA/L": 10,
+      "BA/LR": 6,
+      "BA/C": 10,
+      "BA/RFr": 8,
+      "bards-of-carcassonne/rc.l": 2
+    },
+    "elements": {
+      "small-follower": 7,
+      "bards-lute": true
+    },
+    "rules": {
+      "bards-notes-stack": true
+    },
+    "timer": null,
+    "start": [
+      {
+        "tile": "LA/Rrrr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "ai": false,
+    "options": {}
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "bards-of-carcassonne/rc.l",
+        "rotation": "R0",
+        "position": [
+          1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "BARDS_NOTE",
+        "pointer": {
+          "position": [
+            1,
+            0
+          ],
+          "feature": "Road",
+          "location": "W"
+        }
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 4000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "bards-of-carcassonne/rc.l",
+        "rotation": "R180",
+        "position": [
+          -1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 5000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "BARDS_NOTE",
+        "pointer": {
+          "position": [
+            -1,
+            0
+          ],
+          "feature": "Road",
+          "location": "E"
+        }
+      },
+      "player": 0,
+      "clock": 6000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 7000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 8000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/LR",
+        "rotation": "R0",
+        "position": [
+          0,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 9000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 10000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 11000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/LR",
+        "rotation": "R180",
+        "position": [
+          0,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 12000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            1
+          ],
+          "feature": "Road",
+          "location": "N"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 13000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 14000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "bards-of-carcassonne/rc.l",
+      "bards-of-carcassonne/rc.l",
+      "BA/LR",
+      "BA/LR"
+    ]
+  },
+  "test": {
+    "description": "Bards (advanced variant) + Labyrinth: all notes on the labyrinth road count — 5 tiles + 1 meeple × 2 + 2 notes × 5 = 17",
+    "assertions": [
+      "Alice has 17 points",
+      "Phase is TilePhase",
+      "Alice scored road for 17 points"
+    ]
+  }
+}
