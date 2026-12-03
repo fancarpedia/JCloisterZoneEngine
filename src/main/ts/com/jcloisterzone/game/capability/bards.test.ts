@@ -101,6 +101,19 @@ describe("Bards of Carcassonne", () => {
     expect(() => send({ type: "PASS", payload: {} })).toThrow();
   });
 
+  it("a note may go on a road and on a field, not only on a city", () => {
+    // crfc.l (city N, road W–E, a field on each side of the road) placed east of the start tile,
+    // continuing its road — every one of its features is free
+    const { send } = newGame({}, "bards-of-carcassonne/crfc.l");
+    const s1 = send({ type: "PLACE_TILE", payload: { tileId: "bards-of-carcassonne/crfc.l", rotation: "R0", position: [1, 0] } });
+    expect(s1.phase).toBe("BardsLutePhase");
+    const options = s1.action.items.find((i) => i.type === "BardsLute")!.options as unknown as Ptr[];
+    const features = options.map((o) => o.feature).sort();
+    expect(features).toEqual(["City", "Field", "Field", "Road"]);
+    const road = options.find((o) => o.feature === "Road")!;
+    expect(send({ type: "PLACE_TOKEN", payload: { token: "BARDS_NOTE", pointer: road } }).tokens?.BARDS_NOTE).toEqual([road]);
+  });
+
   it("no meeple on the feature that got the note this turn", () => {
     const { send, s0 } = newGame();
     const s1 = placeLuteTile(send, s0);
