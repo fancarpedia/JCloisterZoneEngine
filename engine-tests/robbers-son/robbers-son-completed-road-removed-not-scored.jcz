@@ -1,0 +1,192 @@
+{
+  "appVersion": "7.3.1",
+  "gameId": "1",
+  "name": "robbers-son-completed-road-removed-not-scored",
+  "initialRandom": 0.5191767944266055,
+  "created": "2026-12-03T10:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "options": {},
+    "sets": {
+      "basic:1": 1,
+      "robbers-son": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "robbers-son": true
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/RFr",
+        "x": 5,
+        "y": 0,
+        "rotation": 90
+      },
+      {
+        "tile": "BA/RFr",
+        "x": 5,
+        "y": 2,
+        "rotation": 90
+      }
+    ],
+    "ai": false,
+    "addons": {
+      "robbers-son": 1
+    }
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "ai": false
+    },
+    {
+      "name": "Bob",
+      "slot": 1,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/LR",
+        "rotation": "R0",
+        "position": [
+          5,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            5,
+            -1
+          ],
+          "location": "S",
+          "feature": "Road"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/LR",
+        "rotation": "R180",
+        "position": [
+          5,
+          3
+        ]
+      },
+      "player": 1,
+      "clock": 4000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            5,
+            3
+          ],
+          "location": "N",
+          "feature": "Road"
+        },
+        "meepleId": "1.small.1"
+      },
+      "player": 1,
+      "clock": 5000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 1,
+      "clock": 6000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "robbers-son/rfrf.m",
+        "rotation": "R0",
+        "position": [
+          5,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 7000
+    },
+    {
+      "type": "RETURN_MEEPLE",
+      "payload": {
+        "source": "ROBBERS_SON",
+        "pointer": {
+          "featurePointer": {
+            "position": [
+              5,
+              3
+            ],
+            "location": "N",
+            "feature": "Road"
+          },
+          "meepleId": "1.small.1"
+        }
+      },
+      "player": 0,
+      "clock": 8000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 9000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/LR",
+      "BA/LR",
+      "robbers-son/rfrf.m"
+    ],
+    "endTurn": 3
+  },
+  "test": {
+    "description": "The tile completes the road: Bob's removed follower scores nothing, Alice's follower on the road still scores 5",
+    "assertions": [
+      "Phase is GameOverPhase",
+      "Alice scored road for 5 points",
+      "Alice has 5 points",
+      "Bob has 0 points"
+    ]
+  }
+}

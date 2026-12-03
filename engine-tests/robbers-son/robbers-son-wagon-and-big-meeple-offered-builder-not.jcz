@@ -1,0 +1,253 @@
+{
+  "appVersion": "7.3.1",
+  "gameId": "1",
+  "name": "robbers-son-wagon-and-big-meeple-offered-builder-not",
+  "initialRandom": 0.5191767944266055,
+  "created": "2026-12-03T10:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "options": {},
+    "sets": {
+      "basic:1": 1,
+      "robbers-son": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "robbers-son": true,
+      "phantom": 1,
+      "big-follower": 1,
+      "builder": 1,
+      "wagon": 1
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/RFr",
+        "x": 5,
+        "y": 0,
+        "rotation": 90
+      },
+      {
+        "tile": "BA/RFr",
+        "x": 5,
+        "y": 2,
+        "rotation": 90
+      }
+    ],
+    "ai": false,
+    "addons": {
+      "robbers-son": 1
+    }
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "ai": false
+    },
+    {
+      "name": "Bob",
+      "slot": 1,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/RFr",
+        "rotation": "R90",
+        "position": [
+          5,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            5,
+            -1
+          ],
+          "location": "NS",
+          "feature": "Road"
+        },
+        "meepleId": "0.wagon.1"
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 4000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/RFr",
+        "rotation": "R90",
+        "position": [
+          5,
+          3
+        ]
+      },
+      "player": 1,
+      "clock": 5000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            5,
+            3
+          ],
+          "location": "NS",
+          "feature": "Road"
+        },
+        "meepleId": "1.big.1"
+      },
+      "player": 1,
+      "clock": 6000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 1,
+      "clock": 7000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 1,
+      "clock": 8000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/RFr",
+        "rotation": "R0",
+        "position": [
+          1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 9000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 10000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 11000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/RFr",
+        "rotation": "R90",
+        "position": [
+          5,
+          4
+        ]
+      },
+      "player": 1,
+      "clock": 12000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            5,
+            4
+          ],
+          "location": "NS",
+          "feature": "Road"
+        },
+        "meepleId": "1.builder.1"
+      },
+      "player": 1,
+      "clock": 13000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 1,
+      "clock": 14000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 1,
+      "clock": 15000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "robbers-son/rfrf.m",
+        "rotation": "R0",
+        "position": [
+          5,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 16000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/RFr",
+      "BA/RFr",
+      "BA/RFr",
+      "BA/RFr",
+      "robbers-son/rfrf.m"
+    ],
+    "endTurn": 5
+  },
+  "test": {
+    "description": "A wagon and a big meeple on the road are offered; the builder on the same road never is",
+    "assertions": [
+      "Phase is ActionPhase",
+      "Turn player is Alice",
+      "Available actions: Meeple,SmallFollower; Meeple,BigFollower; Meeple,Builder; ReturnMeeple,ROBBERS_SON; Meeple,Phantom",
+      "ReturnMeeple ROBBERS_SON options: {0.wagon.1,Road,NS,[5,-1]}, {1.big.1,Road,NS,[5,3]}"
+    ]
+  }
+}
