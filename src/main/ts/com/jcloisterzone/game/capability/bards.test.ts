@@ -18,6 +18,9 @@ import { List } from "../../../../io/vavr/SeqTypes.js";
 import { HashSet } from "../../../../io/vavr/Set.js";
 import { HashMap } from "../../../../io/vavr/Map.js";
 import type { GameState } from "../state/GameState.js";
+import { PlacementOption } from "../../board/PlacementOption.js";
+import { Rotation } from "../../board/Rotation.js";
+import { DeployMeeple } from "../../reducers/DeployMeeple.js";
 import { BardsLuteCapability, type BardsLuteModel } from "./BardsLuteCapability.js";
 
 setDomParserFactory(() => new DOMParser() as unknown as XmlDOMParser);
@@ -222,6 +225,57 @@ describe("Bards of Carcassonne", () => {
     expect(fieldBonus({ neighbours: ["city"] })).toEqual(all(1));
     expect(fieldBonus({ neighbours: ["castle"] })).toEqual(all(1));
     expect(fieldBonus({ neighbours: ["city"], notes: 0 })).toEqual(all(undefined as unknown as number));
+  });
+
+  it("a Lute tile is placed only where at least one of its features stays unoccupied", () => {
+    // Spot (0,0) for cc.l R0 (city N+E, one field S+W): the start tiles around it match its edges —
+    // a one-edge city N (0,-1) and W-facing city E (1,0), plain fields S (0,1) and W (-1,0).
+    // Followers in both cities and farmers in both fields: every feature of cc.l would be occupied.
+    const engine = new Engine((p) => readFileSync(p, "utf8"));
+    engine.processInput("%load " + resolve(join(REPO, "xmls/basic.xml")));
+    engine.processInput("%load " + resolve(join(REPO, "xmls/bards-of-carcassonne.xml")));
+    engine.processInput(JSON.stringify({
+      type: "GAME_SETUP",
+      payload: {
+        sets: { "basic:1": 1, "bards-of-carcassonne": 1 },
+        elements: { "small-follower": 7, farmers: true, "bards-lute": true },
+        rules: {},
+        start: [
+          { tile: "BA/C", x: 0, y: -1, rotation: 180 },
+          { tile: "BA/C", x: 1, y: 0, rotation: 270 },
+          { tile: "BA/L", x: 0, y: 1, rotation: 0 },
+          { tile: "BA/L", x: -1, y: 0, rotation: 0 },
+        ],
+        players: 1,
+        initialRandom: 0.3,
+        gameAnnotations: { drawOrder: ["bards-of-carcassonne/cc.l"] },
+      },
+    }));
+    let state = engine.getGame()!.getState() as GameState;
+    const tile = state.getDrawnTile()!;
+    expect(tile.getId()).toBe("bards-of-carcassonne/cc.l");
+    const player = state.getPlayers().getPlayer(0);
+    const featureAt = (x: number, y: number, cls: typeof City | typeof Field) =>
+      state.getTileFeatures2(new Position(x, y)).find((t) => t._2 instanceof cls).get()._1;
+    const occupy = (fps: FeaturePointer[]) => {
+      let s = state;
+      fps.forEach((fp, i) => {
+        s = new DeployMeeple(player.getMeepleFromSupply(s, `0.small.${i + 1}`)!, fp).apply(s);
+      });
+      return s;
+    };
+    const cityN = featureAt(0, -1, City), cityE = featureAt(1, 0, City);
+    const fieldS = featureAt(0, 1, Field), fieldW = featureAt(-1, 0, Field);
+    const cap = state.getCapabilities().get(BardsLuteCapability as never) as unknown as BardsLuteCapability;
+    const spot = new PlacementOption(new Position(0, 0), Rotation.R0, null);
+    // the edges match, so without the Bards rule the spot would be legal
+    expect(state.getTilePlacements(tile).toArray().some((p) => p.getPosition().equals(spot.getPosition()) && p.getRotation() === Rotation.R0)).toBe(true);
+    // everything occupied: no note could go anywhere — not allowed
+    state = occupy([cityN, cityE, fieldS, fieldW]);
+    expect(cap.isTilePlacementAllowed(state, tile, spot)).toBe(false);
+    // the field free (only the cities occupied): the note can go on the field — allowed
+    state = engine.getGame()!.getState() as GameState;
+    expect(cap.isTilePlacementAllowed(occupy([cityN, cityE]), tile, spot)).toBe(true);
   });
 
   it("notes stay on the board for the whole game — also after their feature is scored", () => {
