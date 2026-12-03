@@ -31,7 +31,9 @@ export type BardsLuteModel = VSet<FeaturePointer>;
  *  - A meeple may not go on the feature that received the note this turn (later turns: allowed).
  *  - A completed city / road with a note: +1 per tile (advanced variant `bards-notes-stack`: +1 per
  *    tile per note). An unfinished city / road with a note scores nothing at the end.
- *  - A field with a note: +1 per completed city / castle at the end (advanced: per note).
+ *  - A field with a note: +1 per completed city / castle and +1 for the City of Carcassonne, +2 per
+ *    besieged completed city (Cathars double it) — at the end, for farmers and barns alike
+ *    (advanced: per note).
  *  - The bonus is part of the feature's score, so everything scoring "the feature" (castle, witch,
  *    labyrinth, barn) includes it; wells score as usual.
  *  - Notes stay on the board for the whole game — also after their feature is scored.

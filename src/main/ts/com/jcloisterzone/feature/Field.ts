@@ -231,10 +231,12 @@ export class Field extends ScoreableTileFeature implements MultiTileFeature, Mod
         exprItems.push(new ExprItem("pigHerds", scoredObjects)); // do not stack
       }
     }
-    // Bards: a field with a note + 1 per completed city and per castle (advanced: per note);
-    // besieged cities count as completed cities (Cathars), the Count's city does not
-    if (cityCount + castleCount > 0) {
-      const bonus = BardsLuteCapability.bonus(state, this.getPlaces(), cityCount + castleCount);
+    // Bards: a field with a note + 1 per completed city, per castle and for the City of Carcassonne
+    // (advanced: per note); a besieged completed city counts twice (Cathars double the field's
+    // points for it, the bard's bonus included)
+    const bardsCount = cityCount + besiegedCount + castleCount + (this.adjoiningCityOfCarcassonne ? 1 : 0);
+    if (bardsCount > 0) {
+      const bonus = BardsLuteCapability.bonus(state, this.getPlaces(), bardsCount);
       if (bonus !== null) exprItems.push(bonus);
     }
 
