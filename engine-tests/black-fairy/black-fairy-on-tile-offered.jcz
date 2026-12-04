@@ -1,0 +1,180 @@
+{
+  "appVersion": "7.3.1",
+  "gameId": "1",
+  "name": "black-fairy-on-tile-offered",
+  "initialRandom": 0.5191767944266055,
+  "created": "2026-12-04T10:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "sets": {
+      "basic:1": 1,
+      "princess-and-dragon:1": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "portal": true,
+      "black-fairy": 1
+    },
+    "rules": {
+      "black-fairy-placement": "on-tile"
+    },
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "ai": false,
+    "options": {}
+  },
+  "players": [
+    {
+      "name": "Betty",
+      "slot": 2,
+      "ai": false
+    },
+    {
+      "name": "John",
+      "slot": 1,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/RrC",
+        "rotation": "R0",
+        "position": [
+          1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            1,
+            0
+          ],
+          "location": "N",
+          "feature": "City"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          0,
+          1
+        ]
+      },
+      "player": 1,
+      "clock": 4000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 1,
+      "clock": 5000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 1,
+      "clock": 6000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "DG/RRR.g",
+        "rotation": "R0",
+        "position": [
+          -1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 7000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            1,
+            0
+          ],
+          "feature": "Road",
+          "location": "SW"
+        },
+        "meepleId": "0.small.2"
+      },
+      "player": 0,
+      "clock": 8000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 9000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          0,
+          2
+        ]
+      },
+      "player": 1,
+      "clock": 10000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/RrC",
+      "BA/L",
+      "DG/RRR.g",
+      "BA/L"
+    ]
+  },
+  "test": {
+    "description": "Rule (black-fairy-placement = on-tile): the black fairy is put on a tile with a follower. Betty has a knight and a road meeple on tile [1,0]; John is offered MoveFairyOnTile for the black fairy.",
+    "assertions": [
+      "Available actions: Meeple,SmallFollower; MoveFairyOnTile,black-fairy.1",
+      "Phase is ActionPhase",
+      "Meeple SmallFollower options: {Monastery,I,[0,2]}; {Field,NL.NR.EL.ER.SL.SR.WL.WR,[0,2]}",
+      "MoveFairyOnTile black-fairy.1 options: [[1,0]]"
+    ]
+  }
+}

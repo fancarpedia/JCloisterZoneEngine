@@ -1,0 +1,157 @@
+{
+  "appVersion": "7.3.1",
+  "gameId": "1",
+  "name": "black-fairy-castle-game-end-no-minus-three",
+  "initialRandom": 0.5191767944266055,
+  "created": "2026-12-04T10:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "sets": {
+      "basic:1": 1,
+      "princess-and-dragon:1": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "portal": true,
+      "black-fairy": 1,
+      "castle": 1
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "ai": false,
+    "options": {}
+  },
+  "players": [
+    {
+      "name": "Betty",
+      "slot": 2,
+      "ai": false
+    },
+    {
+      "name": "John",
+      "slot": 1,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/C",
+        "rotation": "R180",
+        "position": [
+          0,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            -1
+          ],
+          "location": "S",
+          "feature": "City"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "CASTLE",
+        "pointer": {
+          "position": [
+            0,
+            -1
+          ],
+          "feature": "City",
+          "location": "S"
+        }
+      },
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 4000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/RFr",
+        "rotation": "R0",
+        "position": [
+          1,
+          0
+        ]
+      },
+      "player": 1,
+      "clock": 5000
+    },
+    {
+      "type": "MOVE_NEUTRAL_FIGURE",
+      "payload": {
+        "figureId": "black-fairy.1",
+        "to": {
+          "featurePointer": {
+            "position": [
+              0,
+              -1
+            ],
+            "location": "S",
+            "feature": "Castle"
+          },
+          "meepleId": "0.small.1"
+        }
+      },
+      "player": 1,
+      "clock": 6000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 1,
+      "clock": 7000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/C",
+      "BA/RFr"
+    ],
+    "endTurn": 2
+  },
+  "test": {
+    "description": "Rule: a castle scores nothing at game end, and the black fairy gives no -3 there. Betty's castle knight gets the black fairy in the last turn: 0.",
+    "assertions": [
+      "Betty has 0 points",
+      "John has 0 points",
+      "Phase is GameOverPhase",
+      "Betty scored castle for 0 points"
+    ]
+  }
+}

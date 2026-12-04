@@ -1,0 +1,140 @@
+{
+  "appVersion": "7.3.1",
+  "gameId": "1",
+  "name": "black-fairy-on-any-players-meeple",
+  "initialRandom": 0.5191767944266055,
+  "created": "2026-12-04T10:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "sets": {
+      "basic:1": 1,
+      "princess-and-dragon:1": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "portal": true,
+      "black-fairy": 1
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "ai": false,
+    "options": {}
+  },
+  "players": [
+    {
+      "name": "Betty",
+      "slot": 2,
+      "ai": false
+    },
+    {
+      "name": "John",
+      "slot": 1,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/RFr",
+        "rotation": "R0",
+        "position": [
+          1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/RFr",
+        "rotation": "R0",
+        "position": [
+          -1,
+          0
+        ]
+      },
+      "player": 1,
+      "clock": 4000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            -1,
+            0
+          ],
+          "location": "WE",
+          "feature": "Road"
+        },
+        "meepleId": "1.small.1"
+      },
+      "player": 1,
+      "clock": 5000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 1,
+      "clock": 6000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/RFr",
+        "rotation": "R0",
+        "position": [
+          2,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 7000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/RFr",
+      "BA/RFr",
+      "BA/RFr"
+    ]
+  },
+  "test": {
+    "description": "Rule: any player's meeple can get the black fairy. Betty has no meeple on the board, John has one on the road; Betty places a tile without a meeple and is offered MoveFairyNextTo for the black fairy (onto John's meeple).",
+    "assertions": [
+      "Available actions: Meeple,SmallFollower; MoveFairyNextTo,black-fairy.1",
+      "Phase is ActionPhase",
+      "Meeple SmallFollower options: {Field,NL.NR.EL.WR,[2,0]}; {Field,ER.SL.SR.WL,[2,0]}",
+      "MoveFairyNextTo black-fairy.1 options: [{\"featurePointer\":{\"position\":[-1,0],\"location\":\"WE\",\"feature\":\"Road\"},\"meepleId\":\"1.small.1\"}]"
+    ]
+  }
+}
