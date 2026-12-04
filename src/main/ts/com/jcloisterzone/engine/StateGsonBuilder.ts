@@ -79,6 +79,8 @@ import { BardsLuteAction } from "../action/BardsLuteAction.js";
 import { BardsLuteCapability } from "../game/capability/BardsLuteCapability.js";
 import { CurdCheeseCapability } from "../game/capability/CurdCheeseCapability.js";
 import { CurdCheeseAction } from "../action/CurdCheeseAction.js";
+import { RoyalPrivilegesCapability } from "../game/capability/RoyalPrivilegesCapability.js";
+import { RoyalPrivilegeAction } from "../action/RoyalPrivilegeAction.js";
 import { ShepherdPlacementConfirmAction } from "../action/ShepherdPlacementConfirmAction.js";
 import { TilePlacementConfirmAction } from "../action/TilePlacementConfirmAction.js";
 import { TunnelAction } from "../action/TunnelAction.js";
@@ -300,6 +302,23 @@ export class StateGsonBuilder {
       out[CurdCheeseCapability.CurdCheeseToken.CURD_CHEESE.name()] = [...CurdCheeseCapability.getCheeses(state)].map(
         (fp) => this.boardPtr(fp),
       );
+    }
+    // Royal Privileges — face-down tokens on the board ([x,y]), the scoring-board piles (place ->
+    // count) and every reveal so far (position, kind, rotation). A face-down token's kind is never
+    // in the state: it is drawn when revealed.
+    {
+      const rp = RoyalPrivilegesCapability.getModel(state);
+      if (rp !== null) {
+        out[RoyalPrivilegesCapability.RoyalPrivilegeToken.ROYAL_PRIVILEGE.name()] = rp.board.map((b) => this.pos(b.pos));
+        out.ROYAL_PRIVILEGE_PILES = Object.fromEntries(
+          RoyalPrivilegesCapability.PILE_PLACES.map((place, i) => [String(place), rp.piles[i]]),
+        );
+        out.ROYAL_PRIVILEGE_REVEALED = rp.revealed.map((r) => ({
+          position: this.pos(r.pos),
+          type: r.type,
+          rotation: r.rotation,
+        }));
+      }
     }
     // Goldmines — gold token placements (emitted, possibly empty, when capability present)
     if (state.hasCapability(GOLD_CLS)) {
@@ -1133,6 +1152,14 @@ export class StateGsonBuilder {
         type: "CurdCheese",
         token: action.getToken().name(),
         options: [...action.getOptions()].map((fp) => this.boardPtr(fp)),
+      };
+    }
+    if (action instanceof RoyalPrivilegeAction) {
+      return {
+        type: "RoyalPrivilege",
+        token: RoyalPrivilegesCapability.RoyalPrivilegeToken.ROYAL_PRIVILEGE.name(),
+        pile: RoyalPrivilegesCapability.PILE_PLACES[action.getPile()],
+        options: [...action.getOptions()].map((pos) => this.pos(pos)),
       };
     }
     if (action instanceof GoldPieceAction) {
