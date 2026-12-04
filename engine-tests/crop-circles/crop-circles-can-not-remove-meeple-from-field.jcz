@@ -2730,5 +2730,16 @@
       "player": 0,
       "clock": 953469
     }
-  ]
+  ],
+  "test": {
+    "description": "Crop circle (field): matis placed CC.2/CFR and chose \"remove\" — HONZA must take back a follower from a FIELD; his only field follower (1.small.4) is the only option, his followers in cities / the monastery are not offered.",
+    "assertions": [
+      "Phase is CornCirclePhase",
+      "Turn player is matis",
+      "Active player is HONZA",
+      "ReturnMeeple CORN_CIRCLE options: {1.small.4,Field,SR,[4,-3]}",
+      "matis has 81 points",
+      "HONZA has 147 points"
+    ]
+  }
 }

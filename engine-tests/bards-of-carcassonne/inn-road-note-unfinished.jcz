@@ -137,7 +137,7 @@
     "assertions": [
       "Alice has 0 points",
       "Phase is GameOverPhase",
-      "Alice scored road.incomplete for 0 points"
+      "Alice scored road for 0 points"
     ]
   }
 }

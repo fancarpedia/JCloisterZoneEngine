@@ -27,7 +27,7 @@ setDomParserFactory(() => new DOMParser() as unknown as XmlDOMParser);
 
 const REPO = process.cwd();
 const BASIC_XML = readFileSync(resolve(join(REPO, "xmls", "basic.xml")), "utf8");
-const KINGDOMS_XML = readFileSync(resolve(join(REPO, "xmls", "kingdoms.xml")), "utf8");
+const KINGDOMS_XML = readFileSync(resolve(join(REPO, "xmls", "the-kingdoms.xml")), "utf8");
 const tileSet = (count: number, extra = ""): string => `<?xml version="1.0" encoding="utf-8"?>
 <defs><sets><tile-set id="one"><ref count="${count}" tile="BA/C" />${extra}</tile-set></sets></defs>`;
 
@@ -81,8 +81,8 @@ class Game {
         players: opts.players ?? 1,
         ...(opts.playerSlots ? { playerSlots: opts.playerSlots } : {}),
         gameAnnotations: opts.drawOrder ? { drawOrder: opts.drawOrder } : {},
-        // the client selects the (empty) `kingdoms` tile-set with the expansion
-        sets: { one: 1, ...(opts.kingdomsSet ? { kingdoms: 1 } : {}) },
+        // the client selects the (empty) `the-kingdoms` tile-set with the expansion
+        sets: { one: 1, ...(opts.kingdomsSet ? { "the-kingdoms": 1 } : {}) },
         elements: {
           "small-follower": 7,
           ...(opts.palaces === null ? {} : { "kingdom-palace": opts.palaces ?? 1 }),
@@ -130,7 +130,7 @@ class Game {
   }
 
   /** Places a palace and ends the turn without deploying. */
-  placePalace(x: number, y: number, tileId = "Kingdoms/KingdomPalaceRed"): State {
+  placePalace(x: number, y: number, tileId = "the-kingdoms/Palace Red"): State {
     return this.endTurn(this.place(x, y, tileId));
   }
 
@@ -148,7 +148,7 @@ function items(state: State): Item[] {
 }
 
 function palaceItem(state: State): Item | undefined {
-  return items(state).find((i) => i.type === "TilePlacement" && i.tileId?.startsWith("Kingdoms/"));
+  return items(state).find((i) => i.type === "TilePlacement" && i.tileId?.startsWith("the-kingdoms/"));
 }
 
 function tokens(state: State, player = 0): Record<string, { count: number; tile?: string }> {
@@ -167,14 +167,14 @@ function kingdomScores(state: State): PointsEntry[] {
 describe("Kingdoms — Kingdom Palace", () => {
   it("gives each player the palace of their slot's colour, as many as the element says", () => {
     const game = new Game({ players: 2, playerSlots: [3, 0], palaces: 2 });
-    expect(tokens(game.setup, 0).KINGDOM_PALACE).toEqual({ count: 2, tile: "Kingdoms/KingdomPalaceGreen" });
-    expect(tokens(game.setup, 1).KINGDOM_PALACE).toEqual({ count: 2, tile: "Kingdoms/KingdomPalaceRed" });
+    expect(tokens(game.setup, 0).KINGDOM_PALACE).toEqual({ count: 2, tile: "the-kingdoms/Palace Green" });
+    expect(tokens(game.setup, 1).KINGDOM_PALACE).toEqual({ count: 2, tile: "the-kingdoms/Palace Red" });
   });
 
   it("falls back to slot = player index without playerSlots", () => {
     const game = new Game({ players: 2 });
-    expect(tokens(game.setup, 0).KINGDOM_PALACE.tile).toBe("Kingdoms/KingdomPalaceRed");
-    expect(tokens(game.setup, 1).KINGDOM_PALACE.tile).toBe("Kingdoms/KingdomPalaceBlue");
+    expect(tokens(game.setup, 0).KINGDOM_PALACE.tile).toBe("the-kingdoms/Palace Red");
+    expect(tokens(game.setup, 1).KINGDOM_PALACE.tile).toBe("the-kingdoms/Palace Blue");
   });
 
   it("is never drawn — the palaces are not in the tile pack", () => {
@@ -199,7 +199,7 @@ describe("Kingdoms — Kingdom Palace", () => {
     const game = new Game();
     const state = game.occupyCity();
     const item = palaceItem(state)!;
-    expect(item.tileId).toBe("Kingdoms/KingdomPalaceRed");
+    expect(item.tileId).toBe("the-kingdoms/Palace Red");
     // (1,-1) joins the occupied city; (0,-1) would join only the two empty cities
     expect(item.options!.map((o) => o.position)).toEqual([[1, -1]]);
     expect((state.action as { canPass: boolean }).canPass).toBe(true);
@@ -219,12 +219,12 @@ describe("Kingdoms — Kingdom Palace", () => {
   it("placing it uses up the token and is followed by the action phase", () => {
     const game = new Game();
     game.occupyCity();
-    const state = game.place(1, -1, "Kingdoms/KingdomPalaceRed");
+    const state = game.place(1, -1, "the-kingdoms/Palace Red");
     // the action phase ran (here with nothing to deploy: the capital is already occupied)
     expect(state.phase).toMatch(/ActionPhase$/);
     expect(tokens(state).KINGDOM_PALACE?.count ?? 0).toBe(0); // an exhausted token leaves the map
     const placed = (state.placedTiles as Array<{ id: string; position: [number, number] }>).find(
-      (t) => t.id === "Kingdoms/KingdomPalaceRed",
+      (t) => t.id === "the-kingdoms/Palace Red",
     );
     expect(placed?.position).toEqual([1, -1]);
   });
@@ -232,7 +232,7 @@ describe("Kingdoms — Kingdom Palace", () => {
   it("rejects a placement that joins no city of the player", () => {
     const game = new Game();
     game.occupyCity();
-    expect(() => game.place(0, -1, "Kingdoms/KingdomPalaceRed")).toThrow();
+    expect(() => game.place(0, -1, "the-kingdoms/Palace Red")).toThrow();
   });
 
   it("an unfinished capital scores no kingdom", () => {

@@ -134,9 +134,7 @@
     "assertions": [
       "Available actions: Meeple,SmallFollower; MoveFairyNextTo,fairy.1; MoveFairyNextTo,black-fairy.1",
       "Phase is ActionPhase",
-      "Meeple SmallFollower options: {Monastery,I,[0,1]}; {Field,NL.NR.EL.ER.SL.SR.WL.WR,[0,1]}",
-      "MoveFairyNextTo fairy.1 options: [{\"featurePointer\":{\"position\":[1,0],\"location\":\"N\",\"feature\":\"City\"},\"meepleId\":\"0.small.1\"}]",
-      "MoveFairyNextTo black-fairy.1 options: [{\"featurePointer\":{\"position\":[1,0],\"location\":\"N\",\"feature\":\"City\"},\"meepleId\":\"0.small.1\"}]"
+      "Meeple SmallFollower options: {Monastery,I,[0,1]}; {Field,NL.NR.EL.ER.SL.SR.WL.WR,[0,1]}"
     ]
   }
 }

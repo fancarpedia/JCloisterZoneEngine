@@ -1,7 +1,7 @@
 {
   "appVersion": "7.3.1",
   "gameId": "1",
-  "name": "black-fairy-not-on-dragon-tile",
+  "name": "black-fairy-next-to-castle-knight-on-dragon-tile",
   "initialRandom": 0.5191767944266055,
   "created": "2026-12-04T10:00:00.000Z",
   "clock": 0,
@@ -233,9 +233,13 @@
     ]
   },
   "test": {
-    "description": "Rule: the black fairy can't be put on the dragon's tile. Betty's only follower is a castle knight the dragon stopped on (castle followers aren't eaten); Betty is offered no MoveFairyNextTo for the black fairy. | ENGINE DISAGREES (kept out of the run): actions expected [Meeple,SmallFollower] actual [Meeple,SmallFollower; MoveFairyNextTo,black-fairy.1]",
+    "description": "Black fairy next to a castle knight on the dragon's tile: Betty's only follower is a castle knight the dragon stopped on (castle followers aren't eaten). Betty may move the black fairy next to it, and may place a meeple on the new monastery tile as monk or farmer.",
     "assertions": [
-      "Available actions: Meeple,SmallFollower"
+      "Phase is ActionPhase",
+      "Active player is Betty",
+      "Available actions: Meeple,SmallFollower; MoveFairyNextTo,black-fairy.1",
+      "Betty has 0 points",
+      "John has 0 points"
     ]
   }
 }

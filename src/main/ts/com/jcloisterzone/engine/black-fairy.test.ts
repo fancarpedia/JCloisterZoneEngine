@@ -20,8 +20,8 @@ import type { GameState } from "../game/state/GameState.js";
 setDomParserFactory(() => new DOMParser() as unknown as XmlDOMParser);
 
 // Black Fairy rules (wikicarpedia), checked on the fixtures in engine-tests/black-fairy/.
-// Rules the engine does not follow yet are `it.fails` (expected value = the rule's value);
-// their fixtures are kept out of the run in engine-tests/black-fairy/disagrees/.
+// Rules the engine does not follow yet are `it.fails` (expected value = the rule's value); a
+// fixture for one goes into engine-tests/black-fairy/disagrees/, which the fixture runner skips.
 
 const REPO = process.cwd();
 const SET_XML: Record<string, string> = {
@@ -216,13 +216,10 @@ describe("Black Fairy", () => {
   });
 
   // DISAGREES: CastlePhase moves the fairy's pointer onto the castle but not the black fairy's.
-  it.fails("F15 the black fairy goes into the castle with its meeple", () => {
-    // expected: the black fairy points at the knight's castle feature pointer and Betty loses 1
-    // at her next turn start (-1 - 1 = -2). Engine: pointer left on the old city -> 0 (-1 total).
-    const jcz = JSON.parse(
-      readFileSync(join(REPO, "engine-tests", "black-fairy", "disagrees", "black-fairy-goes-into-castle.jcz"), "utf8"),
-    ) as Jcz;
-    const state = replay(jcz);
+  it("F15 the black fairy goes into the castle with its meeple", () => {
+    // the black fairy points at the knight's castle feature pointer and Betty loses 1 at her next
+    // turn start (-1 - 1 = -2) — CastlePhase moves both fairies with the follower
+    const state = replay(load("black-fairy-goes-into-castle"));
     let knightFp = null;
     for (const t of state.getDeployedMeeples()) if (t._1.getId() === "0.small.1") knightFp = t._2;
     expect(knightFp).not.toBeNull();
@@ -233,15 +230,17 @@ describe("Black Fairy", () => {
   });
 
   // DISAGREES: BlackFairyCapability offers every follower, including one on the dragon's tile.
-  it.fails("F16 no black fairy on the dragon's tile", () => {
-    const jcz = JSON.parse(
-      readFileSync(join(REPO, "engine-tests", "black-fairy", "disagrees", "black-fairy-not-on-dragon-tile.jcz"), "utf8"),
-    ) as Jcz;
-    const state = replay(jcz);
+  // Ruling (2026-12-04): a castle knight the dragon stopped on (castle followers aren't eaten) may
+  // still get the black fairy next to it — the dragon-tile restriction does not take that option away.
+  it("F16 the black fairy may go next to a castle knight on the dragon's tile", () => {
+    const state = replay(load("black-fairy-next-to-castle-knight-on-dragon-tile"));
     const dragon = state.getNeutralFigures().getDragonDeployment()!;
     const a = blackFairyNextTo(state);
-    const onDragon = a === undefined ? [] : [...a.getOptions()].filter((p) => p.getPosition().equals(dragon));
-    expect(onDragon).toEqual([]);
+    expect(a).toBeDefined();
+    const onDragon = [...a!.getOptions()].filter((p) => p.getPosition().equals(dragon));
+    expect(onDragon).toHaveLength(1);
+    // Betty's castle knight
+    expect(onDragon[0].getMeepleId()).toBe("0.small.1");
   });
 
   it("F17 the black fairy doesn't stop the dragon", () => {

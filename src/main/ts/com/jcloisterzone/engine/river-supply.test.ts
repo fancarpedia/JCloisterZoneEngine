@@ -36,7 +36,7 @@ function setup(river: boolean): State {
     xml("basic.xml"),
     xml("river.xml"),
     xml("abbey_and_mayor.xml"),
-    xml("kingdoms.xml"),
+    xml("the-kingdoms.xml"),
     RING_SET,
   ];
   const out = engine.processInput(
@@ -59,7 +59,7 @@ function setup(river: boolean): State {
 function supplyOffers(state: State): string[] {
   const action = state.action as { items: Item[] } | null;
   return (action ? action.items : [])
-    .filter((i) => i.type === "TilePlacement" && (i.tileId === "AM/A" || i.tileId?.startsWith("Kingdoms/")))
+    .filter((i) => i.type === "TilePlacement" && (i.tileId === "AM/A" || i.tileId?.startsWith("the-kingdoms/")))
     .map((i) => i.tileId!);
 }
 

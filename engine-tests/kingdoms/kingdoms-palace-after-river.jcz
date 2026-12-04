@@ -121,7 +121,7 @@
   "test": {
     "description": "Kingdoms + River: once the last river tile (the lake) is placed, the palace is offered",
     "assertions": [
-      "Available actions: TilePlacement,Kingdoms/KingdomPalaceRed",
+      "Available actions: TilePlacement,the-kingdoms/Palace Red",
       "Phase is TileFromSupplyPhase"
     ]
   }

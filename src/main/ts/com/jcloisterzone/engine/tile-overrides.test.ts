@@ -76,6 +76,26 @@ describe("GAME_SETUP tiles overrides", () => {
     expect(packSize(state)).toBe(11); // 4+5+4 - start - first draw
   });
 
+  // several overrides at once: the deck counts every change, whichever direction
+  it("counts only added tiles (+2 BA/L, +1 BA/LR = +3)", () => {
+    const state = runSetup({ test: 1 }, { "BA/L": 6, "BA/LR": 3 });
+    expect(packSize(state)).toBe(11); // 6+3+4 = 13 - start - first draw (baseline 8 + 3)
+  });
+
+  it("counts only removed tiles (−3 BA/L, −1 BA/LR = −4)", () => {
+    const state = runSetup({ test: 1 }, { "BA/L": 1, "BA/LR": 1 });
+    expect(packSize(state)).toBe(4); // 1+1+4 = 6 - start - first draw (baseline 8 − 4)
+  });
+
+  it("counts added and removed tiles together, net not zero", () => {
+    // +3 BA/L, −1 BA/LR = net +2
+    const up = runSetup({ test: 1 }, { "BA/L": 7, "BA/LR": 1 });
+    expect(packSize(up)).toBe(10); // 7+1+4 = 12 - start - first draw (baseline 8 + 2)
+    // −2 BA/L, +1 BA/LR = net −1
+    const down = runSetup({ test: 1 }, { "BA/L": 2, "BA/LR": 3 });
+    expect(packSize(down)).toBe(7); // 2+3+4 = 9 - start - first draw (baseline 8 − 1)
+  });
+
   it("cannot resurrect a tile removed by a set", () => {
     // test-remove drops BA/L entirely; an override for it must be ignored
     const base = runSetup({ test: 1, "test-remove": 1 }, null);

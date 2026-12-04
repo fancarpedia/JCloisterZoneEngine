@@ -11,7 +11,7 @@
     },
     "sets": {
       "basic:1": 1,
-      "kingdoms": 1
+      "the-kingdoms": 1
     },
     "elements": {
       "small-follower": 7,
@@ -33,18 +33,18 @@
       "kingdom-palace": {
         "count": 1,
         "tiles": [
-          "Kingdoms/KingdomPalaceRed",
-          "Kingdoms/KingdomPalaceBlue",
-          "Kingdoms/KingdomPalaceYellow",
-          "Kingdoms/KingdomPalaceGreen",
-          "Kingdoms/KingdomPalaceOrange",
-          "Kingdoms/KingdomPalacePurple",
-          "Kingdoms/KingdomPalacePink",
-          "Kingdoms/KingdomPalaceWhite",
-          "Kingdoms/KingdomPalaceBlack",
-          "Kingdoms/KingdomPalaceGray",
-          "Kingdoms/KingdomPalaceBeige",
-          "Kingdoms/KingdomPalaceBrown"
+          "the-kingdoms/Palace Red",
+          "the-kingdoms/Palace Blue",
+          "the-kingdoms/Palace Yellow",
+          "the-kingdoms/Palace Green",
+          "the-kingdoms/Palace Orange",
+          "the-kingdoms/Palace Purple",
+          "the-kingdoms/Palace Pink",
+          "the-kingdoms/Palace White",
+          "the-kingdoms/Palace Black",
+          "the-kingdoms/Palace Grey",
+          "the-kingdoms/Palace Beige",
+          "the-kingdoms/Palace Brown"
         ]
       }
     }
@@ -98,7 +98,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "Kingdoms/KingdomPalaceYellow",
+        "tileId": "the-kingdoms/Palace Yellow",
         "rotation": "R0",
         "position": [
           1,

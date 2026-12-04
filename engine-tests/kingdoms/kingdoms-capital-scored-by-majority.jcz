@@ -324,7 +324,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "Kingdoms/KingdomPalaceRed",
+        "tileId": "the-kingdoms/Palace Red",
         "rotation": "R0",
         "position": [
           0,
@@ -389,7 +389,7 @@
       "Bob has 18 points",
       "Phase is GameOverPhase",
       "Bob scored city for 18 points",
-      "Alice scored city.no-majority for 0 points",
+      "Alice scored city for 0 points",
       "Alice scored kingdom for 3 points"
     ]
   }

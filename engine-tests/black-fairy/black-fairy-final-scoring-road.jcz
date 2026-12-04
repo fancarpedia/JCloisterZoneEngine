@@ -190,8 +190,8 @@
       "Betty has 2 points",
       "John has 0 points",
       "Phase is GameOverPhase",
-      "Betty scored road.incomplete for 5 points",
-      "Betty scored black-fairy.completed for -3 points"
+      "Betty scored road for 5 points",
+      "Betty scored black-fairy for -3 points"
     ]
   }
 }

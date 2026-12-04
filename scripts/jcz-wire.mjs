@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 /** Elements whose tiles live in an XML no set refers to (supply-only tiles). */
-const ELEMENT_XMLS = { "kingdom-palace": "kingdoms.xml", abbey: "abbey_and_mayor.xml" };
+const ELEMENT_XMLS = { "kingdom-palace": "the-kingdoms.xml", abbey: "abbey_and_mayor.xml" };
 
 /** Absolute paths of the set XMLs a game needs, or null if any is missing. `elements` adds the
  *  XMLs of supply-only tiles (Kingdoms' City Palaces are never in a tile-set). */
@@ -82,6 +82,10 @@ export function expandRules(sets, rules, elements = {}) {
   if (("king" in elements || "robber" in elements) && !("king-and-robber-scoring" in out)) {
     out["king-and-robber-scoring"] = "default";
   }
+  // Client defaults (first option in FanCloisterZone models/rules.js). The engine falls back to
+  // 1/1/1 and to a "combination"-like impact when these are unset; the client always sends them.
+  if ("little-buildings" in elements && !("little-buildings-scoring" in out)) out["little-buildings-scoring"] = "3/2/1";
+  if ("meteorite" in elements && !("meteorite-impact" in out)) out["meteorite-impact"] = "standard";
   return out;
 }
 

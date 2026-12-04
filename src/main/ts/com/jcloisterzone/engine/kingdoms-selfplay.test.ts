@@ -13,7 +13,7 @@ for (const seed of [0.11, 0.37, 0.52, 0.73, 0.91]) {
     const e = new Engine(() => "");
     (e as unknown as { tileDefinitions: string[] }).tileDefinitions = [
       readFileSync("xmls/basic.xml", "utf8"),
-      readFileSync("xmls/kingdoms.xml", "utf8"),
+      readFileSync("xmls/the-kingdoms.xml", "utf8"),
     ];
     const send = (m: unknown): Record<string, unknown> | null => {
       const r = e.processInput(JSON.stringify(m));
@@ -36,7 +36,7 @@ for (const seed of [0.11, 0.37, 0.52, 0.73, 0.91]) {
       if (!action) throw new Error("no action in " + String(s.phase));
       const ai = send({ type: "AI", payload: {}, player: action.player, seq: steps }) as { payload: { type: string; payload: Record<string, unknown> } };
       const move = ai.payload;
-      if (move.type === "PLACE_TILE" && String(move.payload.tileId).startsWith("Kingdoms/")) palaces++;
+      if (move.type === "PLACE_TILE" && String(move.payload.tileId).startsWith("the-kingdoms/")) palaces++;
       const payload = move.type === "COMMIT" ? { ...move.payload, random: (steps * 0.6180339887) % 1 } : move.payload;
       const next = send({ type: move.type, payload, player: action.player });
       if (next === null) break;

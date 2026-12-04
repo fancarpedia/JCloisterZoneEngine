@@ -10,7 +10,7 @@
     "sets": {
       "basic:1": 1,
       "river/2:1": 1,
-      "fishhuts/river": 1
+      "fish-huts/river": 1
     },
     "elements": {
       "small-follower": 7,
@@ -30,7 +30,7 @@
     ],
     "ai": false,
     "addons": {
-      "fishhuts": 0
+      "fish-huts": 0
     }
   },
   "players": [
@@ -83,7 +83,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "fishhuts/fishhuts-FIRI",
+        "tileId": "fish-huts/fishhuts-FIRI",
         "rotation": "R90",
         "position": [
           1,
@@ -120,7 +120,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "fishhuts/fishhuts-IIFI",
+        "tileId": "fish-huts/fishhuts-IIFI",
         "rotation": "R180",
         "position": [
           1,
@@ -157,7 +157,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "fishhuts/fishhuts-RIIR",
+        "tileId": "fish-huts/fishhuts-RIIR",
         "rotation": "R270",
         "position": [
           0,
@@ -190,7 +190,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "fishhuts/fishhuts-IFIF",
+        "tileId": "fish-huts/fishhuts-IFIF",
         "rotation": "R0",
         "position": [
           0,
@@ -223,7 +223,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "fishhuts/fishhuts-FIFI",
+        "tileId": "fish-huts/fishhuts-FIFI",
         "rotation": "R0",
         "position": [
           2,
@@ -290,11 +290,11 @@
   "gameAnnotations": {
     "drawOrder": [
       "RI.2/III",
-      "fishhuts/fishhuts-FIRI",
-      "fishhuts/fishhuts-IIFI",
-      "fishhuts/fishhuts-RIIR",
-      "fishhuts/fishhuts-IFIF",
-      "fishhuts/fishhuts-FIFI",
+      "fish-huts/fishhuts-FIRI",
+      "fish-huts/fishhuts-IIFI",
+      "fish-huts/fishhuts-RIIR",
+      "fish-huts/fishhuts-IFIF",
+      "fish-huts/fishhuts-FIFI",
       "RI.2/RIrI"
     ],
     "endTurn": 7

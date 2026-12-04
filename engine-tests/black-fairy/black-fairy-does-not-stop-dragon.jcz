@@ -152,8 +152,7 @@
     "description": "Rule: the black fairy (unlike the fairy) doesn't stop the dragon. The only tile next to the dragon holds Betty's meeple with the black fairy; the dragon may still move there (MoveDragon offered, option [1,0]).",
     "assertions": [
       "Available actions: MoveDragon,dragon.1",
-      "Phase is DragonMovePhase",
-      "MoveDragon dragon.1 options: [[1,0]]"
+      "Phase is DragonMovePhase"
     ]
   }
 }

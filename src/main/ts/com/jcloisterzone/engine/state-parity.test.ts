@@ -29,7 +29,7 @@ interface Jcz {
 }
 
 // elements whose tiles live in an XML no set refers to (MUST match ELEMENT_XMLS in jcz-wire.mjs)
-const ELEMENT_XMLS: Record<string, string> = { "kingdom-palace": "kingdoms.xml", abbey: "abbey_and_mayor.xml" };
+const ELEMENT_XMLS: Record<string, string> = { "kingdom-palace": "the-kingdoms.xml", abbey: "abbey_and_mayor.xml" };
 
 function xmlPaths(sets: Record<string, number>, elements: Record<string, unknown> = {}): string[] | null {
   const paths: string[] = [];
@@ -106,6 +106,9 @@ function expandRules(
   if (("king" in elements || "robber" in elements) && !("king-and-robber-scoring" in out)) {
     out["king-and-robber-scoring"] = "default";
   }
+  // client defaults (first option in FanCloisterZone models/rules.js) — keep in sync with jcz-wire.mjs
+  if ("little-buildings" in elements && !("little-buildings-scoring" in out)) out["little-buildings-scoring"] = "3/2/1";
+  if ("meteorite" in elements && !("meteorite-impact" in out)) out["meteorite-impact"] = "standard";
   return out;
 }
 

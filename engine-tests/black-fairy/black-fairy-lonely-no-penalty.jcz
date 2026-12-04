@@ -228,10 +228,10 @@
       "Betty has 2 points",
       "John has 0 points",
       "Phase is GameOverPhase",
-      "Betty scored black-fairy.turn for -1 points",
+      "Betty scored black-fairy for -1 points",
       "Betty scored city for 4 points",
-      "Betty scored black-fairy.completed for -3 points",
-      "Betty scored monastery.incomplete for 2 points"
+      "Betty scored black-fairy for -3 points",
+      "Betty scored monastery for 2 points"
     ]
   }
 }

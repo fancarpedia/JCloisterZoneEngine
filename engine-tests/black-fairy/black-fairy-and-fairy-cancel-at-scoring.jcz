@@ -231,11 +231,11 @@
       "Betty has 6 points",
       "John has 0 points",
       "Phase is TilePhase",
-      "Betty scored black-fairy.turn for -1 points",
-      "Betty scored fairy.turn for 1 points",
+      "Betty scored black-fairy for -1 points",
+      "Betty scored fairy for 1 points",
       "Betty scored city for 6 points",
-      "Betty scored fairy.completed for 3 points",
-      "Betty scored black-fairy.completed for -3 points"
+      "Betty scored fairy for 3 points",
+      "Betty scored black-fairy for -3 points"
     ]
   }
 }

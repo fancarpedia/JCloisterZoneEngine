@@ -1,11 +1,14 @@
 {
-  "appVersion": "7.3.0-alpha.1",
+  "appVersion": "7.3.0-beta.2",
   "gameId": "1",
   "name": "",
   "initialRandom": 0.54751611200511,
-  "created": "2026-11-15T15:15:48.173Z",
-  "clock": 205679,
+  "created": "2026-12-04T12:32:48.144Z",
+  "clock": 267662,
   "setup": {
+    "options": {
+      "randomizeSeating": true
+    },
     "sets": {
       "basic:1": 1
     },
@@ -24,10 +27,7 @@
         "rotation": 0
       }
     ],
-    "ai": false,
-    "options": {
-      "randomizeSeating": true
-    }
+    "ai": false
   },
   "players": [
     {
@@ -157,7 +157,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "Kingdoms/KingdomPalaceBlue",
+        "tileId": "the-kingdoms/Palace Blue",
         "rotation": "R0",
         "position": [
           1,
@@ -178,7 +178,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "Kingdoms/KingdomPalaceYellow",
+        "tileId": "the-kingdoms/Palace Yellow",
         "rotation": "R0",
         "position": [
           -2,
@@ -1112,23 +1112,104 @@
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.27179781918963314
+        "random": 0.008917350806491253
       },
       "player": 1,
-      "clock": 169294
+      "clock": 176602
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/C",
+        "rotation": "R90",
+        "position": [
+          -1,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 186615
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            -1,
+            2
+          ],
+          "location": "NL.NR.SL.SR.WL.WR",
+          "feature": "Field"
+        },
+        "meepleId": "0.small.2"
+      },
+      "player": 0,
+      "clock": 187473
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.7923032994692165
+      },
+      "player": 0,
+      "clock": 188979
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/Rr",
+        "rotation": "R0",
+        "position": [
+          1,
+          -4
+        ]
+      },
+      "player": 1,
+      "clock": 202061
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            1,
+            -4
+          ],
+          "location": "SR.WL",
+          "feature": "Field"
+        },
+        "meepleId": "1.small.2"
+      },
+      "player": 1,
+      "clock": 203054
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.10451207420034403
+      },
+      "player": 1,
+      "clock": 203543
     }
   ],
+  "gameAnnotations": {
+    "endTurn": 38
+  },
   "test": {
     "description": "Kingdoms End Game",
     "assertions": [
       "John scored city for 32 points at [-1,-3].",
       "Betty scored city for 0 points at [-1,0].",
-      "Betty has 0 points.",
-      "John has 32 points.",
-      "Phase is GameOverPhase"
+      "John scored city for 6 points at [0,-1].",
+      "Betty scored monastery for 6 points at [0,1].",
+      "John scored city for 1 point at [3,-1].",
+      "John scored field for 6 points at [1,-4].",
+      "Betty scored field for 3 points at [-1,2].",
+      "Betty scored kingdom for 9 points at [-2,0].",
+      "Betty has 18 points.",
+      "John has 45 points.",
+      "Phase is GameOverPhase",
+      "Undo is not allowed"
     ]
-  },
-  "gameAnnotations": {
-    "endTurn": 38
   }
 }

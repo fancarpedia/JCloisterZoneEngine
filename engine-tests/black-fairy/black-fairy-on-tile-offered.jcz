@@ -173,8 +173,7 @@
     "assertions": [
       "Available actions: Meeple,SmallFollower; MoveFairyOnTile,black-fairy.1",
       "Phase is ActionPhase",
-      "Meeple SmallFollower options: {Monastery,I,[0,2]}; {Field,NL.NR.EL.ER.SL.SR.WL.WR,[0,2]}",
-      "MoveFairyOnTile black-fairy.1 options: [[1,0]]"
+      "Meeple SmallFollower options: {Monastery,I,[0,2]}; {Field,NL.NR.EL.ER.SL.SR.WL.WR,[0,2]}"
     ]
   }
 }

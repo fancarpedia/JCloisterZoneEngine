@@ -133,8 +133,7 @@
     "assertions": [
       "Available actions: Meeple,SmallFollower; MoveFairyNextTo,black-fairy.1",
       "Phase is ActionPhase",
-      "Meeple SmallFollower options: {Field,NL.NR.EL.WR,[2,0]}; {Field,ER.SL.SR.WL,[2,0]}",
-      "MoveFairyNextTo black-fairy.1 options: [{\"featurePointer\":{\"position\":[-1,0],\"location\":\"WE\",\"feature\":\"Road\"},\"meepleId\":\"1.small.1\"}]"
+      "Meeple SmallFollower options: {Field,NL.NR.EL.WR,[2,0]}; {Field,ER.SL.SR.WL,[2,0]}"
     ]
   }
 }

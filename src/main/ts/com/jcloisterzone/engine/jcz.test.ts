@@ -70,7 +70,7 @@ function loadXmlsForSets(sets: Record<string, number>, elements: Record<string, 
   }
   // supply tiles (abbey, Kingdom Palaces) live in an XML that may not be among the selected sets
   // (MUST match ELEMENT_XMLS in jcz-wire.mjs)
-  const ELEMENT_XMLS: Record<string, string> = { "kingdom-palace": "kingdoms.xml", abbey: "abbey_and_mayor.xml" };
+  const ELEMENT_XMLS: Record<string, string> = { "kingdom-palace": "the-kingdoms.xml", abbey: "abbey_and_mayor.xml" };
   for (const [el, file] of Object.entries(ELEMENT_XMLS)) {
     if (elements[el] !== undefined && elements[el] !== null && elements[el] !== false) files.add(file);
   }
@@ -121,6 +121,9 @@ function expandRules(
   if (("king" in elements || "robber" in elements) && !("king-and-robber-scoring" in out)) {
     out["king-and-robber-scoring"] = "default";
   }
+  // client defaults (first option in FanCloisterZone models/rules.js) — keep in sync with jcz-wire.mjs
+  if ("little-buildings" in elements && !("little-buildings-scoring" in out)) out["little-buildings-scoring"] = "3/2/1";
+  if ("meteorite" in elements && !("meteorite-impact" in out)) out["meteorite-impact"] = "standard";
   return out;
 }
 
@@ -217,6 +220,8 @@ interface Expectations {
   scores: Map<number, number>;
   /** the exhaustive set of offered action items, or null when the .jcz does not assert it */
   actions: string[] | null;
+  /** `Tile pack has N tiles`: the tiles still to draw, or null when not asserted */
+  tilePack: number | null;
 }
 
 function parseAssertions(assertions: string[], players: Array<{ name: string; slot: number }>): Expectations {
@@ -226,9 +231,11 @@ function parseAssertions(assertions: string[], players: Array<{ name: string; sl
   players.forEach((p, i) => byName.set(p.name, i));
   const scores = new Map<number, number>();
   let actions: string[] | null = null;
+  let tilePack: number | null = null;
   for (const a of assertions) {
     const trimmed = a.trim();
-    const score = /^(.+?) has (-?\d+) points?$/.exec(trimmed);
+    // many fixtures end the line with a period ("Betty has 3 points.") — the client accepts it too
+    const score = /^(.+?) has (-?\d+) points?\.?$/.exec(trimmed);
     if (score) {
       const idx = byName.get(score[1]);
       if (idx !== undefined) scores.set(idx, parseInt(score[2], 10));
@@ -239,8 +246,12 @@ function parseAssertions(assertions: string[], players: Array<{ name: string; sl
     // was awarded would otherwise slip through unnoticed.
     const acts = /^Available actions?:(.*)$/i.exec(trimmed);
     if (acts) actions = parseActionList(acts[1]);
+    // `Tile pack has N tiles` — the tiles still to draw (incl. hidden under hills), as the
+    // client's TilePackAssert reads `tilePack.size`
+    const pack = /^Tile pack has (\d+) tiles?$/.exec(trimmed);
+    if (pack) tilePack = parseInt(pack[1], 10);
   }
-  return { scores, actions };
+  return { scores, actions, tilePack };
 }
 
 const entries = discover();
@@ -274,7 +285,7 @@ for (const [dir, dirEntries] of [...byDir.entries()].sort()) {
       // A fixture whose assertions this harness cannot evaluate still replays below: that alone
       // catches a replay that throws. The rest of the lines — `Phase is ...`, `Meeple X
       // options: ...` — are verified by the CLIENT instead (FanCloisterZone
-      // src/renderer/utils/testing.js); only scores and `Available actions:` are checked here.
+      // src/renderer/utils/testing.js); only scores, `Available actions:` and `Tile pack has N tiles` are checked here.
       if (jcz.replay.some((m) => m.type === "UNDO")) {
         // this score proxy replays straight through the reducer and doesn't model undo
         // history (the Engine/Game does); such replays are covered by state-parity.
@@ -292,6 +303,9 @@ for (const [dir, dirEntries] of [...byDir.entries()].sort()) {
           // engine happens to append actions in
           const actual = actionDescriptors(state).sort();
           expect(actual, "available actions").toEqual([...expected.actions].sort());
+        }
+        if (expected.tilePack !== null) {
+          expect(state.getTilePack()?.totalSize() ?? 0, "tile pack size").toBe(expected.tilePack);
         }
       });
     }

@@ -322,8 +322,8 @@
       "John has 12 points",
       "Phase is TilePhase",
       "John scored city for 12 points",
-      "Betty scored city.no-majority for 0 points",
-      "Betty scored black-fairy.completed for -3 points"
+      "Betty scored city for 0 points",
+      "Betty scored black-fairy for -3 points"
     ]
   }
 }

@@ -152,7 +152,7 @@
     "assertions": [
       "Alice has 1 points",
       "Phase is GameOverPhase",
-      "Alice scored city.incomplete for 1 points"
+      "Alice scored city for 1 points"
     ]
   }
 }

@@ -242,8 +242,8 @@
       "Betty has -2 points",
       "John has 0 points",
       "Phase is ActionPhase",
-      "Betty scored black-fairy.turn for -1 points",
-      "Betty scored black-fairy.turn for -1 points",
+      "Betty scored black-fairy for -1 points",
+      "Betty scored black-fairy for -1 points",
       "Meeple SmallFollower options: {Field,NL.NR.EL.WR,[4,0]}; {Field,ER.SL.SR.WL,[4,0]}"
     ]
   }

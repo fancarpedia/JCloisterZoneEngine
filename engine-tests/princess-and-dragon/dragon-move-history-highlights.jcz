@@ -371,5 +371,14 @@
       "BA/RFr",
       "DG/RFr.d"
     ]
+  },
+  "test": {
+    "description": "Sample game for the dragon-move highlights in the event history: the dragon has moved to [3,0], the next tile BA/Rr is to be placed.",
+    "assertions": [
+      "Phase is TilePhase",
+      "Available actions: TilePlacement,BA/Rr",
+      "Bumsakalaka has 0 points",
+      "Tile pack has 92 tiles"
+    ]
   }
 }

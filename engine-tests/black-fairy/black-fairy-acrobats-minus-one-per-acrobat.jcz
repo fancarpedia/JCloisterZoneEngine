@@ -215,9 +215,8 @@
       "Betty has -2 points",
       "John has 0 points",
       "Phase is ActionPhase",
-      "Betty scored black-fairy.turn for -2 points",
-      "Meeple SmallFollower options: {Road,WE,[-1,0]}; {Field,NL.NR.EL.WR,[-1,0]}; {Field,ER.SL.SR.WL,[-1,0]}",
-      "MoveFairyNextTo black-fairy.1 options: [{\"featurePointer\":{\"position\":[1,0],\"location\":\"I\",\"feature\":\"Acrobats\"},\"meepleId\":\"0.small.2\"}]"
+      "Betty scored black-fairy for -2 points",
+      "Meeple SmallFollower options: {Road,WE,[-1,0]}; {Field,NL.NR.EL.WR,[-1,0]}; {Field,ER.SL.SR.WL,[-1,0]}"
     ]
   }
 }

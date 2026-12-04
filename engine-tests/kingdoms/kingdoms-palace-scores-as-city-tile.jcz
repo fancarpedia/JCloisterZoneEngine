@@ -101,7 +101,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "Kingdoms/KingdomPalaceRed",
+        "tileId": "the-kingdoms/Palace Red",
         "rotation": "R0",
         "position": [
           0,

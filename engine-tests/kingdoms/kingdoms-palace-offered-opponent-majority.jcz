@@ -317,7 +317,7 @@
   "test": {
     "description": "Kingdoms: other players' meeples in the city don't matter — Alice 1 vs Bob 2 followers in the open city: Alice's palace is offered",
     "assertions": [
-      "Available actions: TilePlacement,Kingdoms/KingdomPalaceRed",
+      "Available actions: TilePlacement,the-kingdoms/Palace Red",
       "Phase is TileFromSupplyPhase"
     ]
   }

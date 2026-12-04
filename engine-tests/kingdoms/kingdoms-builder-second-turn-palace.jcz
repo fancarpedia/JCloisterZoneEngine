@@ -178,7 +178,7 @@
   "test": {
     "description": "Kingdoms: in the second part of a builder double turn the palace may be placed instead of drawing — it is offered",
     "assertions": [
-      "Available actions: TilePlacement,Kingdoms/KingdomPalaceRed",
+      "Available actions: TilePlacement,the-kingdoms/Palace Red",
       "Phase is TileFromSupplyPhase"
     ]
   }

@@ -201,7 +201,7 @@
     ]
   },
   "test": {
-    "description": "Rule: when the city is turned into a castle, the black fairy goes into the castle with its meeple. Betty's knight has the black fairy (-1 at her turn start), she closes the 2-tile city and builds a castle; at her next turn start -1 again: -2. | ENGINE DISAGREES (kept out of the run): Betty points expected -2 actual -1",
+    "description": "The black fairy goes into the castle with its meeple: Betty's knight has the black fairy (-1 at her turn start), she closes the 2-tile city and builds a castle; at her next turn start -1 again: -2.",
     "assertions": [
       "Betty has -2 points",
       "John has 0 points"

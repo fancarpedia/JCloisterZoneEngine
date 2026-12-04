@@ -115,5 +115,13 @@
     }
   ],
   "chat": [],
-  "replay": []
+  "replay": [],
+  "test": {
+    "description": "Style sample: 9 players with every figure, flowers and the black tower — the game starts (no moves yet), the first tile BA/RFrG is to be placed.",
+    "assertions": [
+      "Phase is TilePhase",
+      "Available actions: TilePlacement,BA/RFrG",
+      "Tile pack has 116 tiles"
+    ]
+  }
 }

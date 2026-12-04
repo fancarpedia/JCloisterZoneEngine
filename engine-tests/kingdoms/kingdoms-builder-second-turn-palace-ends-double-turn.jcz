@@ -259,7 +259,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "Kingdoms/KingdomPalaceRed",
+        "tileId": "the-kingdoms/Palace Red",
         "rotation": "R0",
         "position": [
           0,
@@ -290,7 +290,7 @@
   "test": {
     "description": "Kingdoms + Builder: placing the palace in the second part of the builder's double turn ends the turn normally — next is Bob, offered his own (blue) palace",
     "assertions": [
-      "Available actions: TilePlacement,Kingdoms/KingdomPalaceBlue",
+      "Available actions: TilePlacement,the-kingdoms/Palace Blue",
       "Phase is TileFromSupplyPhase"
     ]
   }

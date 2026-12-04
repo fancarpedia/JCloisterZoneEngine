@@ -91,7 +91,7 @@
   "test": {
     "description": "Kingdoms: control for the edge rules — without the field tile at [1,2] the palace is offered at [0,2]",
     "assertions": [
-      "Available actions: TilePlacement,Kingdoms/KingdomPalaceRed",
+      "Available actions: TilePlacement,the-kingdoms/Palace Red",
       "Phase is TileFromSupplyPhase"
     ]
   }

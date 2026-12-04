@@ -11,7 +11,7 @@
       "basic:1": 1,
       "goldmines": 1,
       "river/1:1": 1,
-      "fishhuts/river": 1
+      "fish-huts/river": 1
     },
     "elements": {
       "small-follower": 7,
@@ -31,7 +31,7 @@
     ],
     "ai": false,
     "addons": {
-      "fishhuts": 0
+      "fish-huts": 0
     }
   },
   "players": [
@@ -56,7 +56,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "fishhuts/fishhuts-IIFI",
+        "tileId": "fish-huts/fishhuts-IIFI",
         "rotation": "R0",
         "position": [
           1,
@@ -93,7 +93,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "fishhuts/fishhuts-FIFI",
+        "tileId": "fish-huts/fishhuts-FIFI",
         "rotation": "R90",
         "position": [
           1,
@@ -130,7 +130,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "fishhuts/fishhuts-FIRI",
+        "tileId": "fish-huts/fishhuts-FIRI",
         "rotation": "R90",
         "position": [
           1,
@@ -157,7 +157,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "fishhuts/fishhuts-RIIR",
+        "tileId": "fish-huts/fishhuts-RIIR",
         "rotation": "R90",
         "position": [
           2,
@@ -238,7 +238,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "fishhuts/fishhuts-ICIC",
+        "tileId": "fish-huts/fishhuts-ICIC",
         "rotation": "R0",
         "position": [
           1,
@@ -265,7 +265,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "fishhuts/fishhuts-IFIF",
+        "tileId": "fish-huts/fishhuts-IFIF",
         "rotation": "R0",
         "position": [
           2,
@@ -400,7 +400,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "fishhuts/fishhuts-IIFF",
+        "tileId": "fish-huts/fishhuts-IIFF",
         "rotation": "R0",
         "position": [
           3,
@@ -454,7 +454,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "fishhuts/fishhuts-IFIF_2",
+        "tileId": "fish-huts/fishhuts-IFIF_2",
         "rotation": "R90",
         "position": [
           5,
@@ -562,7 +562,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "fishhuts/fishhuts-IFFF",
+        "tileId": "fish-huts/fishhuts-IFFF",
         "rotation": "R180",
         "position": [
           -1,
@@ -589,7 +589,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "fishhuts/fishhuts-FCCI",
+        "tileId": "fish-huts/fishhuts-FCCI",
         "rotation": "R0",
         "position": [
           7,
@@ -707,26 +707,26 @@
   },
   "gameAnnotations": {
     "drawOrder": [
-      "fishhuts/fishhuts-IIFI",
-      "fishhuts/fishhuts-FIFI",
-      "fishhuts/fishhuts-FIRI",
-      "fishhuts/fishhuts-RIIR",
+      "fish-huts/fishhuts-IIFI",
+      "fish-huts/fishhuts-FIFI",
+      "fish-huts/fishhuts-FIRI",
+      "fish-huts/fishhuts-RIIR",
       "RI.1/RIrI",
       "RI.1/CIRI",
-      "fishhuts/fishhuts-ICIC",
-      "fishhuts/fishhuts-IFIF",
+      "fish-huts/fishhuts-ICIC",
+      "fish-huts/fishhuts-IFIF",
       "RI.1/LIRI",
       "RI.1/II",
       "RI.1/RrII",
       "RI.1/II",
-      "fishhuts/fishhuts-IIFF",
+      "fish-huts/fishhuts-IIFF",
       "RI.1/CICI",
-      "fishhuts/fishhuts-IFIF_2",
+      "fish-huts/fishhuts-IFIF_2",
       "RI.1/IFI",
       "RI.1/IFI",
       "RI.1/CcII",
-      "fishhuts/fishhuts-IFFF",
-      "fishhuts/fishhuts-FCCI",
+      "fish-huts/fishhuts-IFFF",
+      "fish-huts/fishhuts-FCCI",
       "GO/CRcr",
       "BA/Rr",
       "BA/RrC"

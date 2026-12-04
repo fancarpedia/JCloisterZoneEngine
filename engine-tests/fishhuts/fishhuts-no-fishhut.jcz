@@ -9,7 +9,7 @@
     "sets": {
       "basic:1": 1,
       "river/1:1": 1,
-      "fishhuts/river": 1
+      "fish-huts/river": 1
     },
     "elements": {
       "small-follower": 7,
@@ -28,7 +28,7 @@
     "ai": false,
     "options": {},
     "addons": {
-      "fishhuts": 0
+      "fish-huts": 0
     }
   },
   "players": [
@@ -43,7 +43,7 @@
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "fishhuts/fishhuts-IIFI",
+        "tileId": "fish-huts/fishhuts-IIFI",
         "rotation": "R0",
         "position": [
           1,
@@ -56,7 +56,7 @@
   ],
   "gameAnnotations": {
     "drawOrder": [
-      "fishhuts/fishhuts-IIFI"
+      "fish-huts/fishhuts-IIFI"
     ]
   },
   "test": {
