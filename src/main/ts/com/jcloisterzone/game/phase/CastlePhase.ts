@@ -85,8 +85,15 @@ export class CastlePhase extends Phase {
     const city = state.getFeature(cityPtr) as City;
     const castle = new Castle(city.getPlaces().map((fp) => fp.setFeature(Castle as never)) as List<FeaturePointer>);
 
-    const fairyPtr = state.getNeutralFigures().getFairyDeployment();
-    const fairyMeeplePtr = fairyPtr instanceof MeeplePointer ? fairyPtr : null;
+    // the fairy AND the black fairy next to a follower of the city go into the castle with it
+    const nfs = state.getNeutralFigures();
+    const fairies = [
+      { figure: nfs.getFairy(), ptr: nfs.getFairyDeployment() },
+      { figure: nfs.getBlackFairy(), ptr: nfs.getBlackFairyDeployment() },
+    ].filter((f) => f.figure !== null && f.ptr instanceof MeeplePointer) as Array<{
+      figure: NonNullable<ReturnType<NeutralFiguresState["getFairy"]>>;
+      ptr: MeeplePointer;
+    }>;
 
     state = state.mapPlayers((ps) =>
       ps.addTokenCount(player.getIndex(), CastleCapability.CastleToken.CASTLE, -1),
@@ -95,16 +102,16 @@ export class CastlePhase extends Phase {
 
     for (const t of city.getFollowers2(state)) {
       const newFp = t._2.setFeature(Castle as never);
-      if (fairyMeeplePtr !== null && fairyMeeplePtr.asFeaturePointer().equals(t._2)) {
-        const newFairyPtr = fairyMeeplePtr.setFeaturePointer(newFp);
-        state = state.mapNeutralFigures((nf) => {
-          const fairy = nf.getFairy()!;
-          return nf.setDeployedNeutralFigures(
-            nf.getDeployedNeutralFigures().put(fairy, newFairyPtr) as ReturnType<
+      for (const { figure, ptr } of fairies) {
+        if (!ptr.asFeaturePointer().equals(t._2)) continue;
+        const newFairyPtr = ptr.setFeaturePointer(newFp);
+        state = state.mapNeutralFigures((nf) =>
+          nf.setDeployedNeutralFigures(
+            nf.getDeployedNeutralFigures().put(figure, newFairyPtr) as ReturnType<
               NeutralFiguresState["getDeployedNeutralFigures"]
             >,
-          );
-        });
+          ),
+        );
       }
       const meeples = state.getDeployedMeeples();
       state = state.setDeployedMeeples(
