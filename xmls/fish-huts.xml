@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <defs>
-  <expansion id="FISHHUTS">
-    <title>fishhuts</title>
+  <expansion id="FISH-HUTS">
+    <title>Fish Huts</title>
     <minimumVersionForAI>6.1.0-alpha.42</minimumVersionForAI>
     <sets>
-      <ref tile-set="fishhuts/river" />
+      <ref tile-set="fish-huts/river" />
     </sets>
     <impliesAllowed element="fishermen" />
     <implies element="fishhut" />
@@ -20,27 +20,27 @@
     <link url="https://www.hans-im-glueck.de/en/guide-for-authors/" title="©"  />
   </expansion>
   <tiles>
-    <tile id="fishhuts/fishhuts-CFIC" group="river-spring">
+    <tile id="fish-huts/fishhuts-CFIC" group="river-spring">
       <city>N W</city>
       <field city="N W">EL ER SL</field>
       <field city="N W">SR</field>
       <fishhut>I</fishhut>
       <river>S</river>
     </tile>
-    <tile id="fishhuts/fishhuts-FCCI" group="river-lake">
+    <tile id="fish-huts/fishhuts-FCCI" group="river-lake">
       <city>E</city>
       <city>S</city>
       <field city="E S">NL NR WL WR</field>
       <fishhut>I</fishhut>
       <river>W</river>
     </tile>
-    <tile id="fishhuts/fishhuts-FIFI" group="river">
+    <tile id="fish-huts/fishhuts-FIFI" group="river">
       <fishhut>I</fishhut>
       <field>ER SL SR WL</field>
       <field>NL NR EL WR</field>
       <river>W E</river>
     </tile>
-    <tile id="fishhuts/fishhuts-FIRI" group="river">
+    <tile id="fish-huts/fishhuts-FIRI" group="river">
       <field>SR WL</field>
       <field>ER SL</field>
       <field>NL NR EL WR</field>
@@ -48,7 +48,7 @@
       <fishhut>I</fishhut>
       <river>W E</river>
     </tile>
-    <tile id="fishhuts/fishhuts-ICIC" group="river">
+    <tile id="fish-huts/fishhuts-ICIC" group="river">
       <city>W E</city>
       <river>N S</river>
       <field city="W E">NL NR</field>
@@ -56,28 +56,28 @@
       <field city="W E">SL</field>
       <fishhut>I</fishhut>
     </tile>
-    <tile id="fishhuts/fishhuts-IFFF" group="river-lake">
+    <tile id="fish-huts/fishhuts-IFFF" group="river-lake">
       <fishhut>I</fishhut>
       <field>NL NR EL ER SL SR WL WR</field>
       <river>N</river>
     </tile>
-    <tile id="fishhuts/fishhuts-IFIF" group="river">
+    <tile id="fish-huts/fishhuts-IFIF" group="river">
       <fishhut>I</fishhut>
       <field>NL SR WL WR</field>
       <field>NR EL ER SL</field>
       <river>N S</river>
     </tile>
-    <tile id="fishhuts/fishhuts-IFIF_2" group="river">
+    <tile id="fish-huts/fishhuts-IFIF_2" group="river">
       <field>NL NR EL ER SL SR WL WR</field>
       <river>N S</river>
       <fishhut>I</fishhut>
     </tile>
-    <tile id="fishhuts/fishhuts-IIFF" group="river">
+    <tile id="fish-huts/fishhuts-IIFF" group="river">
       <field>NL NR EL ER SL SR WL WR</field>
       <river>N E</river>
       <fishhut>I</fishhut>
     </tile>
-    <tile id="fishhuts/fishhuts-IIFI" group="river-fork">
+    <tile id="fish-huts/fishhuts-IIFI" group="river-fork">
       <field>NL WR</field>
       <field>NR EL</field>
       <field>ER SL SR WL</field>
@@ -86,7 +86,7 @@
       <river end="fork">E</river>
       <river end="fork">W</river>
     </tile>
-    <tile id="fishhuts/fishhuts-IRRF" group="river-spring">
+    <tile id="fish-huts/fishhuts-IRRF" group="river-spring">
       <field>NR EL</field>
       <field>ER SL</field>
       <field>NL SR WL WR</field>
@@ -94,7 +94,7 @@
       <fishhut>I</fishhut>
       <river>N</river>
     </tile>
-    <tile id="fishhuts/fishhuts-RIIR" group="river">
+    <tile id="fish-huts/fishhuts-RIIR" group="river">
       <field>NL WR</field>
       <field>NR EL SR WL</field>
       <field>ER SL</field>
@@ -104,20 +104,20 @@
     </tile>
   </tiles>
   <sets>
-    <tile-set id="fishhuts/river">
+    <tile-set id="fish-huts/river">
       <requires group="river" />
-      <ref count="1" tile="fishhuts/fishhuts-CFIC" />
-      <ref count="1" tile="fishhuts/fishhuts-FCCI" />
-      <ref count="1" tile="fishhuts/fishhuts-FIFI" />
-      <ref count="1" tile="fishhuts/fishhuts-FIRI" />
-      <ref count="1" tile="fishhuts/fishhuts-ICIC" />
-      <ref count="1" tile="fishhuts/fishhuts-IFFF" />
-      <ref count="1" tile="fishhuts/fishhuts-IFIF" />
-      <ref count="1" tile="fishhuts/fishhuts-IFIF_2" />
-      <ref count="1" tile="fishhuts/fishhuts-IIFF" />
-      <ref count="1" tile="fishhuts/fishhuts-IIFI" />
-      <ref count="1" tile="fishhuts/fishhuts-IRRF" />
-      <ref count="1" tile="fishhuts/fishhuts-RIIR" />
+      <ref count="1" tile="fish-huts/fishhuts-CFIC" />
+      <ref count="1" tile="fish-huts/fishhuts-FCCI" />
+      <ref count="1" tile="fish-huts/fishhuts-FIFI" />
+      <ref count="1" tile="fish-huts/fishhuts-FIRI" />
+      <ref count="1" tile="fish-huts/fishhuts-ICIC" />
+      <ref count="1" tile="fish-huts/fishhuts-IFFF" />
+      <ref count="1" tile="fish-huts/fishhuts-IFIF" />
+      <ref count="1" tile="fish-huts/fishhuts-IFIF_2" />
+      <ref count="1" tile="fish-huts/fishhuts-IIFF" />
+      <ref count="1" tile="fish-huts/fishhuts-IIFI" />
+      <ref count="1" tile="fish-huts/fishhuts-IRRF" />
+      <ref count="1" tile="fish-huts/fishhuts-RIIR" />
     </tile-set>
   </sets>
 </defs>
