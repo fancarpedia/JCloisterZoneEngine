@@ -66,9 +66,12 @@ export class TunnelCapability extends Capability<VMap<FeaturePointer, PlacedTunn
     for (const token of TunnelCapability.Tunnel.values()) {
       const count = state.getPlayers().getPlayerTokenCount(player.getIndex(), token);
       if (count === 0) continue;
+      // every open end, minus — for the last token of a colour (it completes the pair) — the ends
+      // where ANY completion blocker (e.g. the donkey) would block the tunnel. It used to start
+      // EMPTY and only add ends inside the blocker loop, so without a donkey in the game the
+      // second token of a pair was never placeable (options []).
       let allowedTunnels: Set<FeaturePointer> = openTunnels;
       if (count === 1) {
-        allowedTunnels = HashSet.empty<FeaturePointer>();
         for (const cap of state.getCapabilities().toSeq()) {
           if (!isInstanceOfFeatureCompletionBlocker(cap)) continue;
           for (const fp of openTunnels) {
@@ -78,7 +81,7 @@ export class TunnelCapability extends Capability<VMap<FeaturePointer, PlacedTunn
                 : new ActionsState(player, Vector.of(new TunnelAction(openTunnels, token) as unknown as PlayerAction<unknown>), true);
             let sim = state.setPlayerActions(as);
             sim = new PlaceTunnel(token, fp).apply(sim);
-            if (!cap.isFeatureCompletionBlocked(sim, fp)) allowedTunnels = allowedTunnels.add(fp);
+            if (cap.isFeatureCompletionBlocked(sim, fp)) allowedTunnels = allowedTunnels.remove(fp);
           }
         }
       }
