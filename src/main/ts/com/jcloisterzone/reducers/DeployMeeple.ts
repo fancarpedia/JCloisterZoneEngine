@@ -1,4 +1,5 @@
 import type { FeaturePointer } from "../board/pointer/FeaturePointer.js";
+import type { Position } from "../board/Position.js";
 import { PlayEventMeta } from "../event/PlayEvent.js";
 import { MeepleDeployed } from "../event/MeepleDeployed.js";
 import { Follower } from "../figure/Follower.js";
@@ -14,6 +15,8 @@ import type { PlacementCause } from "../event/PlacementCause.js";
 export class DeployMeeple extends AbstractUndeploy {
   // the meeples this one joins on the feature, recorded on the event (TS-only, for the history)
   private alongside: ReadonlyArray<readonly [Meeple, FeaturePointer]> = [];
+  // the Magic Portal tile the meeple was deployed through, recorded on the event (TS-only)
+  private portal: Position | null = null;
 
   constructor(
     private readonly meeple: Meeple,
@@ -24,6 +27,11 @@ export class DeployMeeple extends AbstractUndeploy {
 
   withAlongside(alongside: ReadonlyArray<readonly [Meeple, FeaturePointer]>): this {
     this.alongside = alongside;
+    return this;
+  }
+
+  withPortal(portal: Position | null): this {
+    this.portal = portal;
     return this;
   }
 
@@ -55,7 +63,7 @@ export class DeployMeeple extends AbstractUndeploy {
     const movedFrom = deployedMeeples.get(this.meeple).getOrNull();
     state = state.setDeployedMeeples(deployedMeeples.put(this.meeple, this.fp) as typeof deployedMeeples);
     state = state.appendEvent(
-      new MeepleDeployed(PlayEventMeta.createWithActivePlayer(state), this.meeple, this.fp, movedFrom, this.cause, this.alongside),
+      new MeepleDeployed(PlayEventMeta.createWithActivePlayer(state), this.meeple, this.fp, movedFrom, this.cause, this.alongside, this.portal),
     );
 
     if (movedFrom !== null && this.meeple instanceof Follower) {

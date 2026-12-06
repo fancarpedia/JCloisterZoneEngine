@@ -232,15 +232,19 @@ export abstract class AbstractActionPhase extends Phase {
       throw new Error("Invalid placement of meeple " + fp.toString());
     }
     const placedTile = state.getLastPlaced()!;
+    // deployed onto another tile through the just-placed tile's Magic Portal: recorded on the
+    // event, so the history can show the meeple went through the portal
+    let portal: Position | null = null;
     if (
       fp.getFeature() !== Tower &&
       placedTile.getTile().hasModifier(PortalCapability.MAGIC_PORTAL) &&
       !fp.getPosition().equals(placedTile.getPosition())
     ) {
       state = state.addFlag(Flag.PORTAL_USED);
+      portal = placedTile.getPosition();
     }
 
-    state = new DeployMeeple(meeple, fp).apply(state);
+    state = new DeployMeeple(meeple, fp).withPortal(portal).apply(state);
     if (meeple instanceof Barn) {
       state = state.setCapabilityModel<FeaturePointer | null>(BARN_CLS, fp);
     }
