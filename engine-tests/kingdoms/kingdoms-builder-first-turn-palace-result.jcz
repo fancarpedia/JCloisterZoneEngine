@@ -1,0 +1,293 @@
+{
+  "appVersion": "7.3.1",
+  "gameId": "1",
+  "name": "",
+  "initialRandom": 0.12598845089133,
+  "created": "2026-12-06T10:36:35.340Z",
+  "clock": 84902,
+  "setup": {
+    "sets": {
+      "basic:1": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "builder": 1,
+      "kingdom-palace": 1
+    },
+    "rules": {},
+    "timer": {
+      "initial": 180,
+      "turn": 20
+    },
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "ai": false,
+    "options": {
+      "randomizeSeating": true,
+      "protocolVersion": "7.3.0",
+      "minProtocolVersion": "7.3.0"
+    },
+    "addons": {
+      "the-kingdoms": 0
+    },
+    "supply": {
+      "kingdom-palace": {
+        "count": 1,
+        "tiles": [
+          "the-kingdoms/Palace Beige",
+          "the-kingdoms/Palace Black",
+          "the-kingdoms/Palace Blue",
+          "the-kingdoms/Palace Brown",
+          "the-kingdoms/Palace Green",
+          "the-kingdoms/Palace Grey",
+          "the-kingdoms/Palace Orange",
+          "the-kingdoms/Palace Pink",
+          "the-kingdoms/Palace Purple",
+          "the-kingdoms/Palace Red",
+          "the-kingdoms/Palace White",
+          "the-kingdoms/Palace Yellow"
+        ]
+      }
+    }
+  },
+  "players": [
+    {
+      "name": "Betty",
+      "slot": 2,
+      "ai": false
+    },
+    {
+      "name": "Marie",
+      "slot": 4,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/Cccc+",
+        "rotation": "R0",
+        "position": [
+          0,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 3189
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            -1
+          ],
+          "location": "NWSE",
+          "feature": "City"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 4197
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.06772474295819399
+      },
+      "player": 0,
+      "clock": 4552
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/Ccc",
+        "rotation": "R180",
+        "position": [
+          0,
+          1
+        ]
+      },
+      "player": 1,
+      "clock": 6159
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            1
+          ],
+          "location": "_N",
+          "feature": "City"
+        },
+        "meepleId": "1.small.1"
+      },
+      "player": 1,
+      "clock": 6879
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.2944385862417699
+      },
+      "player": 1,
+      "clock": 7316
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 8484
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.24385748582140426
+      },
+      "player": 0,
+      "clock": 8567
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/Ccc",
+        "rotation": "R0",
+        "position": [
+          -1,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 10269
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            -1,
+            -1
+          ],
+          "location": "_S",
+          "feature": "City"
+        },
+        "meepleId": "0.builder.1"
+      },
+      "player": 0,
+      "clock": 12690
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.15648978397086719
+      },
+      "player": 0,
+      "clock": 13330
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 1,
+      "clock": 15680
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.003567988520286972
+      },
+      "player": 1,
+      "clock": 15787
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/C",
+        "rotation": "R90",
+        "position": [
+          -1,
+          1
+        ]
+      },
+      "player": 1,
+      "clock": 23377
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            -1,
+            1
+          ],
+          "location": "E",
+          "feature": "City"
+        },
+        "meepleId": "1.builder.1"
+      },
+      "player": 1,
+      "clock": 25970
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.824376713868406
+      },
+      "player": 1,
+      "clock": 26697
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "the-kingdoms/Palace Yellow",
+        "rotation": "R0",
+        "position": [
+          -2,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 31291
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.05004333986437104
+      },
+      "player": 0,
+      "clock": 57417
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/Cccc+",
+      "BA/Ccc",
+      "BA/Ccc"
+    ]
+  },
+  "test": {
+    "description": "Kingdoms Builder First Turn Palace Result",
+    "assertions": [
+      "Betty has 0 points.",
+      "Marie has 0 points.",
+      "Phase is TilePhase",
+      "Turn player is Betty",
+      "Active player is Betty",
+      "Player can't pass",
+      "Available actions: TilePlacement,BA/C",
+      "TilePlacement BA/C options: [0,-2] - [180]; [1,-1] - [270]; [1,1] - [270]; [0,2] - [0]; [-1,-2] - [180]; [-1,2] - [90,180,270]; [-2,1] - [0,180,270]; [-2,-2] - [180]; [-2,0] - [0]; [-3,-1] - [90]",
+      "Undo is not allowed"
+    ]
+  }
+}

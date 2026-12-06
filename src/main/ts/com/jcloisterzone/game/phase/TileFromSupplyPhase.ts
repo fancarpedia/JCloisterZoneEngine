@@ -137,6 +137,8 @@ export class TileFromSupplyPhase extends AbstractAbbeyPhase {
     const ok = placements.find((p) => p.getPosition().equals(pos) && p.getRotation() === rot);
     if (ok.isEmpty()) throw new Error(`Invalid placement ${pos},${rot}`);
     state = new PlaceTile(tile, pos, rot).apply(state);
+    // builder: the hand tile replaces the drawn tile, so it may trigger the second turn part too
+    state = BuilderCapability.onTilePlaced(state, state.getActivePlayer()!, pos);
     state = this.clearActions(state);
     state = state.setDrawnTile(null);
     return this.next(state, this.actionPhase!);
@@ -263,6 +265,9 @@ export class TileFromSupplyPhase extends AbstractAbbeyPhase {
         }
       }
     }
+    // builder: a supply tile (Kingdom Palace, bazaar tile, abbey) extending one of the player's
+    // features with their builder grants the second turn part, like a drawn tile (TilePhase)
+    state = BuilderCapability.onTilePlaced(state, player, msg.getPosition()!);
     state = this.clearActions(state);
     return state;
   }
