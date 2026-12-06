@@ -35,6 +35,28 @@ const BAZAAR_CAP_CLS = BazaarCapability as unknown as ClassToken<Capability<Baza
 const RUSSIAN_PROMOS_CLS = RussianPromosTrapCapability as unknown as ClassToken<RussianPromosTrapCapability>;
 
 /** Draws and places a tile. */
+/**
+ * The error for a refused tile placement. It names the tile the engine actually tried to place and,
+ * when the move names a different one, says so: a replay whose drawn tile differs from the recorded
+ * one means the tile pack is not the one the game was played with (an add-on or app version
+ * mismatch), not that the player made an illegal move. Starts with "Invalid placement <pos>,<rot>"
+ * as before.
+ */
+export function invalidPlacementMessage(
+  tileId: string,
+  requestedTileId: string | null | undefined,
+  pos: Position,
+  rot: unknown,
+): string {
+  let text = `Invalid placement ${pos},${rot} of tile ${tileId}`;
+  if (requestedTileId && requestedTileId !== tileId) {
+    text +=
+      ` — the move places ${requestedTileId}, but the engine drew ${tileId}:` +
+      " the tile pack differs from the one the game was played with (add-on or app version mismatch?)";
+  }
+  return text;
+}
+
 export class TilePhase extends Phase {
   static readonly simpleName = "TilePhase";
 
@@ -107,7 +129,7 @@ export class TilePhase extends Phase {
     const placement = action
       .getOptions()
       .find((tp) => tp.getPosition().equals(pos) && tp.getRotation() === rot)
-      .getOrElseThrow(() => new Error(`Invalid placement ${pos},${rot}`));
+      .getOrElseThrow(() => new Error(invalidPlacementMessage(tile.getId(), msg.getTileId(), pos, rot)));
 
     const player = state.getActivePlayer()!;
     const mandatoryBridge = placement.getMandatoryBridge();
