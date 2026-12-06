@@ -17,6 +17,7 @@ import type { ExchangeFollowerChoiceMessage } from "../../io/message/ExchangeFol
 import { ExchangeFollowerChoiceMessage as ExchangeFollowerChoiceMessageClass } from "../../io/message/ExchangeFollowerChoiceMessage.js";
 import { CaptureMeeple } from "../../reducers/CaptureMeeple.js";
 import { PrisonersExchage } from "../../reducers/PrisonersExchage.js";
+import type { PayRansomMessage } from "../../io/message/PayRansomMessage.js";
 import type { Capability } from "../Capability.js";
 import { TowerCapability } from "../capability/TowerCapability.js";
 import { ActionsState } from "../state/ActionsState.js";
@@ -88,35 +89,74 @@ export class TowerCapturePhase extends Phase {
 
     // skip exchange when the player's OWN follower was captured
     if (!player.equals(meeple.getPlayer())) {
-      const captured = this.getPrisonersCapturedBy(state, player, meeple.getPlayer());
-      // group prisoners by follower class
-      const byClass = new globalThis.Map<unknown, Follower[]>();
-      for (const f of captured) {
-        const k = f.constructor;
-        (byClass.get(k) ?? byClass.set(k, []).get(k)!).push(f);
-      }
-      if (byClass.size === 1) {
-        // only one follower type captured → exchange automatically
-        const exchangeFor = [...byClass.values()][0][0];
-        state = new PrisonersExchage(meeple, exchangeFor).apply(state);
-      } else if (byClass.size > 1) {
-        let options: Set<Follower> = HashSet.empty<Follower>();
-        for (const list of byClass.values()) options = options.add(list[0]);
-        const action = new SelectPrisonerToExchangeAction(meeple, options);
-        state = state.setPlayerActions(
-          new ActionsState(player, action as unknown as PlayerAction<unknown>, false),
-        );
-        return this.promote(state);
-      }
+      return this.exchangeOrChoose(state, player, meeple);
     }
     state = this.clearActions(state);
     return this.next(state);
   }
 
+  /** The prisoner exchange for a just captured opponent follower, from the jailer's prison AS
+   *  IT IS NOW: nothing of the player's there → no exchange; one follower type → exchanged
+   *  automatically; more types → the player chooses (SelectPrisonerToExchangeAction). */
+  private exchangeOrChoose(state: GameState, player: Player, meeple: Follower): StepResult {
+    const captured = this.getPrisonersCapturedBy(state, player, meeple.getPlayer());
+    // group prisoners by follower class
+    const byClass = new globalThis.Map<unknown, Follower[]>();
+    for (const f of captured) {
+      const k = f.constructor;
+      (byClass.get(k) ?? byClass.set(k, []).get(k)!).push(f);
+    }
+    if (byClass.size === 1) {
+      // only one follower type captured → exchange automatically
+      const exchangeFor = [...byClass.values()][0][0];
+      state = new PrisonersExchage(meeple, exchangeFor).apply(state);
+    } else if (byClass.size > 1) {
+      let options: Set<Follower> = HashSet.empty<Follower>();
+      for (const list of byClass.values()) options = options.add(list[0]);
+      const action = new SelectPrisonerToExchangeAction(meeple, options);
+      state = state.setPlayerActions(
+        new ActionsState(player, action as unknown as PlayerAction<unknown>, false),
+      );
+      return this.promote(state);
+    }
+    state = this.clearActions(state);
+    return this.next(state);
+  }
+
+  /** No ransom while the prisoner exchange choice is open: the exchange belongs to the capture
+   *  and must be settled first (a ransom paid meanwhile used to leave the bought-back follower
+   *  among the choices). The client disables the ransom click then ('exchange-pending').
+   *  Otherwise the usual ransom handling. */
+  override handlePayRansom(state: GameState, msg: PayRansomMessage): StepResult {
+    const pending = state.getPlayerActions()?.getActions()
+      .find((a) => a instanceof SelectPrisonerToExchangeAction)
+      .getOrNull() ?? null;
+    if (pending !== null) {
+      throw new Error("Ransom cannot be paid before the prisoner exchange is chosen.");
+    }
+    return super.handlePayRansom(state, msg);
+  }
+
   handleExchangeFollowerChoice(state: GameState, msg: ExchangeFollowerChoiceMessage): StepResult {
-    const action = state.getPlayerActions()!.getActions().head() as SelectPrisonerToExchangeAction;
-    const follower = action.getJustCapturedFollower();
-    const exchangeFor = state.getPlayers().findFollower(msg.getMeepleId()).get();
+    const action = (state.getPlayerActions()?.getActions()
+      .find((a) => a instanceof SelectPrisonerToExchangeAction)
+      .getOrNull() ?? null) as SelectPrisonerToExchangeAction | null;
+    if (action === null) throw new Error("No prisoner exchange is pending");
+
+    const follower = action.getJustCapturedFollower(); // the opponent's follower just captured
+    const jailer = follower.getPlayer(); // holds the prisoners to exchange for it
+    const owner = state.getActivePlayer()!; // chooses which of their own prisoners comes back
+
+    // it must be one of the offered choices...
+    const offered = action.getOptions().find((f) => f.getId() === msg.getMeepleId()).getOrNull();
+    if (offered === null) throw new Error("Not an offered prisoner: " + msg.getMeepleId());
+    // ...and STILL in the jailer's prison: a ransom paid meanwhile may have freed it, and an
+    // "exchange" for a free follower would release the captured one for nothing
+    const exchangeFor = this.getPrisonersCapturedBy(state, owner, jailer)
+      .find((f) => f.getId() === msg.getMeepleId())
+      .getOrNull();
+    if (exchangeFor === null) throw new Error("Prisoner is no longer captured: " + msg.getMeepleId());
+
     state = new PrisonersExchage(follower, exchangeFor).apply(state);
     state = this.clearActions(state);
     return this.next(state);
