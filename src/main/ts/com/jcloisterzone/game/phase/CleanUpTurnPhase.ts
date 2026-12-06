@@ -1,6 +1,7 @@
 import { HashSet } from "../../../../io/vavr/Set.js";
 import type { ClassToken } from "../../../../lang/Class.js";
 import { CoopGameLostEvent } from "../../event/CoopGameLostEvent.js";
+import { DoubleTurnEvent } from "../../event/DoubleTurnEvent.js";
 import { PlayEventMeta } from "../../event/PlayEvent.js";
 import type { RandomGenerator } from "../../random/RandomGenerator.js";
 import { SetNextPlayer } from "../../reducers/SetNextPlayer.js";
@@ -78,8 +79,19 @@ export class CleanUpTurnPhase extends Phase {
       return this.next(state, this.endPhase!);
     }
     // Skip advancing the player when the volcano lake was just placed — the same player goes again.
+    // That turn opens with a DoubleTurnEvent (a history entry of its own, saying why it was granted)
+    // in place of the PlayerTurnEvent SetNextPlayer would append.
     if (!riverVolcanoDoubleTurn) {
       state = new SetNextPlayer().apply(state);
+    } else {
+      const lake = state.getLastPlaced();
+      state = state.appendEvent(
+        new DoubleTurnEvent(
+          PlayEventMeta.createWithPlayer(state.getTurnPlayer()),
+          "river-volcano",
+          lake === null ? null : lake.getPosition(),
+        ),
+      );
     }
     return this.next(state);
   }
