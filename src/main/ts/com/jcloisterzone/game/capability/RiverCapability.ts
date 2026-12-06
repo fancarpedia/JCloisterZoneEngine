@@ -7,8 +7,10 @@ import type { PlacementOption } from "../../board/PlacementOption.js";
 import { Rotation } from "../../board/Rotation.js";
 import type { Tile } from "../../board/Tile.js";
 import { TileGroup } from "../../board/TileGroup.js";
+import { TileModifier } from "../../board/TileModifier.js";
 import type { TilePack } from "../../board/TilePack.js";
 import { River } from "../../feature/River.js";
+import { getElementStreamByTagName, type XmlElement } from "../../XmlUtils.js";
 import type { RandomGenerator } from "../../random/RandomGenerator.js";
 import { PlaceTile } from "../../reducers/PlaceTile.js";
 import { Capability } from "../Capability.js";
@@ -24,6 +26,16 @@ const RIVER_LAKE_VOLCANO = "river-lake-volcano";
 /** The River — a separate tile group drawn first, with placement rules that forbid
  *  U-turns and same-direction river junctions. Port of RiverCapability. */
 export class RiverCapability extends Capability<void> {
+  /** A river lake tile, as its XML defines it: `group="river-lake"` or a `<river end="lake">`. */
+  static readonly RIVER_LAKE = new TileModifier("RiverLake");
+
+  override initTile(state: GameState, tile: Tile, tileElement: XmlElement): Tile {
+    const lake =
+      tileElement.getAttribute("group") === "river-lake" ||
+      getElementStreamByTagName(tileElement, "river").toArray().some((el) => el.getAttribute("end") === "lake");
+    return lake ? tile.addTileModifier(RiverCapability.RIVER_LAKE) : tile;
+  }
+
   override onStartGame(state: GameState, random: RandomGenerator): GameState {
     return state.mapTilePack((pack: TilePack) => {
       pack = pack.deactivateGroup("default");
@@ -88,7 +100,10 @@ export class RiverCapability extends Capability<void> {
     }
     // The volcano lake is forced to be the last river tile; whoever places it takes another turn
     // (so they play the first tile of the now-active main deck the dragon just joined).
-    if (placedTile.getTile().hasModifier(DragonCapability.VOLCANO)) {
+    // ONLY the river lake tile with a volcano: the Princess & Dragon volcanoes of the main deck
+    // carry the same VOLCANO modifier but are no river lake tiles, and give no extra turn.
+    const tile = placedTile.getTile();
+    if (this.isVolcanoTile(tile) && tile.hasModifier(RiverCapability.RIVER_LAKE)) {
       state = state.addFlag(Flag.RIVER_VOLCANO_DOUBLE_TURN);
     }
     return state;
