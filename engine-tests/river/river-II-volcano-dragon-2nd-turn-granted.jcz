@@ -1,0 +1,180 @@
+{
+  "appVersion": "7.3.4",
+  "gameId": "1",
+  "name": "",
+  "initialRandom": 0.6880293904563943,
+  "created": "2026-12-06T15:58:20.446Z",
+  "clock": 19835,
+  "setup": {
+    "sets": {
+      "basic:1": 1,
+      "river/2:1": 1,
+      "princess-and-dragon:1": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "dragon": 1,
+      "fairy": 1,
+      "princess": true,
+      "portal": true
+    },
+    "rules": {},
+    "timer": {
+      "initial": 180,
+      "turn": 20
+    },
+    "start": [
+      {
+        "tile": "RI/s",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "ai": false,
+    "options": {
+      "randomizeSeating": true
+    },
+    "tileOverrides": {
+      "RI.2/LIFI": 0,
+      "RI.2/CIRI": 0,
+      "RI.2/II+": 0,
+      "RI.2/II": 0,
+      "RI.2/CIcI": 0,
+      "RI.2/CcII+": 0,
+      "RI.2/RrII": 0
+    }
+  },
+  "players": [
+    {
+      "name": "Betty",
+      "slot": 2,
+      "ai": false
+    },
+    {
+      "name": "Zuna",
+      "slot": 7,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "RI.2/III",
+        "rotation": "R0",
+        "position": [
+          1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 2200
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 2405
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.5383593602350738
+      },
+      "player": 0,
+      "clock": 2425
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "RI.2/RIrI",
+        "rotation": "R0",
+        "position": [
+          1,
+          -1
+        ]
+      },
+      "player": 1,
+      "clock": 3723
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 1,
+      "clock": 3811
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.8974884093553894
+      },
+      "player": 1,
+      "clock": 3816
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "RI.2/IFC",
+        "rotation": "R0",
+        "position": [
+          2,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 5952
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 6167
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.12035720929210525
+      },
+      "player": 0,
+      "clock": 6183
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "RI.2/I.v",
+        "rotation": "R270",
+        "position": [
+          1,
+          -2
+        ]
+      },
+      "player": 1,
+      "clock": 8486
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.6469994032227875
+      },
+      "player": 1,
+      "clock": 8709
+    }
+  ],
+  "test": {
+    "description": "River II Volcano Dragon 2nd Turn Granted",
+    "assertions": [
+      "Betty has 0 points.",
+      "Zuna has 0 points.",
+      "Phase is TilePhase",
+      "Turn player is Zuna",
+      "Active player is Zuna",
+      "Player can't pass",
+      "Available actions: TilePlacement,BA/Rr",
+      "TilePlacement BA/Rr options: [0,-1] - [180]; [0,1] - [0,270]; [-1,0] - [0,90]; [1,1] - [0,270]; [2,-1] - [90]; [2,1] - [0,270]; [1,-3] - [90,180]; [2,-2] - [180,270]; [0,-2] - [0,90]",
+      "Undo is not allowed"
+    ]
+  }
+}

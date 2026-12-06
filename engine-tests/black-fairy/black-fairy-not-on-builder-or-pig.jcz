@@ -7,17 +7,14 @@
   "clock": 0,
   "setup": {
     "sets": {
-      "basic:1": 1,
-      "princess-and-dragon:1": 1
+      "basic:1": 1
     },
     "elements": {
       "small-follower": 7,
       "farmers": true,
-      "portal": true,
       "black-fairy": 1,
       "builder": 1,
-      "pig": 1,
-      "dragon": 1
+      "pig": 1
     },
     "rules": {},
     "timer": null,
@@ -57,7 +54,7 @@
         ]
       },
       "player": 0,
-      "clock": 1000
+      "clock": 0
     },
     {
       "type": "DEPLOY_MEEPLE",
@@ -73,7 +70,7 @@
         "meepleId": "0.small.1"
       },
       "player": 0,
-      "clock": 2000
+      "clock": 0
     },
     {
       "type": "COMMIT",
@@ -81,12 +78,12 @@
         "random": 0
       },
       "player": 0,
-      "clock": 3000
+      "clock": 0
     },
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "DG/F.v",
+        "tileId": "BA/L",
         "rotation": "R0",
         "position": [
           1,
@@ -94,13 +91,13 @@
         ]
       },
       "player": 1,
-      "clock": 4000
+      "clock": 0
     },
     {
       "type": "PASS",
       "payload": {},
       "player": 1,
-      "clock": 5000
+      "clock": 0
     },
     {
       "type": "COMMIT",
@@ -108,7 +105,7 @@
         "random": 0
       },
       "player": 1,
-      "clock": 6000
+      "clock": 0
     },
     {
       "type": "PLACE_TILE",
@@ -121,7 +118,7 @@
         ]
       },
       "player": 0,
-      "clock": 7000
+      "clock": 0
     },
     {
       "type": "DEPLOY_MEEPLE",
@@ -137,7 +134,7 @@
         "meepleId": "0.builder.1"
       },
       "player": 0,
-      "clock": 8000
+      "clock": 0
     },
     {
       "type": "COMMIT",
@@ -145,7 +142,7 @@
         "random": 0
       },
       "player": 0,
-      "clock": 9000
+      "clock": 0
     },
     {
       "type": "PLACE_TILE",
@@ -158,13 +155,13 @@
         ]
       },
       "player": 1,
-      "clock": 10000
+      "clock": 0
     },
     {
       "type": "PASS",
       "payload": {},
       "player": 1,
-      "clock": 11000
+      "clock": 0
     },
     {
       "type": "COMMIT",
@@ -172,7 +169,7 @@
         "random": 0
       },
       "player": 1,
-      "clock": 12000
+      "clock": 0
     },
     {
       "type": "PLACE_TILE",
@@ -185,7 +182,7 @@
         ]
       },
       "player": 0,
-      "clock": 13000
+      "clock": 0
     },
     {
       "type": "DEPLOY_MEEPLE",
@@ -195,13 +192,13 @@
             0,
             1
           ],
-          "feature": "Field",
-          "location": "NL.NR.EL.ER.SL.SR.WL.WR"
+          "location": "NL.NR.EL.ER.SL.SR.WL.WR",
+          "feature": "Field"
         },
         "meepleId": "0.small.2"
       },
       "player": 0,
-      "clock": 14000
+      "clock": 0
     },
     {
       "type": "COMMIT",
@@ -209,7 +206,7 @@
         "random": 0
       },
       "player": 0,
-      "clock": 15000
+      "clock": 0
     },
     {
       "type": "PLACE_TILE",
@@ -222,13 +219,13 @@
         ]
       },
       "player": 1,
-      "clock": 16000
+      "clock": 0
     },
     {
       "type": "PASS",
       "payload": {},
       "player": 1,
-      "clock": 17000
+      "clock": 0
     },
     {
       "type": "COMMIT",
@@ -236,7 +233,7 @@
         "random": 0
       },
       "player": 1,
-      "clock": 18000
+      "clock": 0
     },
     {
       "type": "PLACE_TILE",
@@ -249,7 +246,7 @@
         ]
       },
       "player": 0,
-      "clock": 19000
+      "clock": 0
     },
     {
       "type": "DEPLOY_MEEPLE",
@@ -259,13 +256,13 @@
             2,
             1
           ],
-          "feature": "Field",
-          "location": "NL.NR.EL.ER.SL.SR.WL.WR"
+          "location": "NL.NR.EL.ER.SL.SR.WL.WR",
+          "feature": "Field"
         },
         "meepleId": "0.pig.1"
       },
       "player": 0,
-      "clock": 20000
+      "clock": 0
     },
     {
       "type": "COMMIT",
@@ -273,12 +270,12 @@
         "random": 0
       },
       "player": 0,
-      "clock": 21000
+      "clock": 0
     },
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "DG/RFr.d",
+        "tileId": "BA/RFr",
         "rotation": "R0",
         "position": [
           -1,
@@ -286,91 +283,28 @@
         ]
       },
       "player": 1,
-      "clock": 22000
-    },
-    {
-      "type": "PASS",
-      "payload": {},
-      "player": 1,
-      "clock": 23000
-    },
-    {
-      "type": "MOVE_NEUTRAL_FIGURE",
-      "payload": {
-        "figureId": "dragon.1",
-        "to": [
-          1,
-          0
-        ]
-      },
-      "player": 1,
-      "clock": 24000
-    },
-    {
-      "type": "MOVE_NEUTRAL_FIGURE",
-      "payload": {
-        "figureId": "dragon.1",
-        "to": [
-          0,
-          0
-        ]
-      },
-      "player": 0,
-      "clock": 25000
-    },
-    {
-      "type": "MOVE_NEUTRAL_FIGURE",
-      "payload": {
-        "figureId": "dragon.1",
-        "to": [
-          0,
-          1
-        ]
-      },
-      "player": 1,
-      "clock": 26000
-    },
-    {
-      "type": "COMMIT",
-      "payload": {
-        "random": 0
-      },
-      "player": 1,
-      "clock": 27000
-    },
-    {
-      "type": "PLACE_TILE",
-      "payload": {
-        "tileId": "BA/L",
-        "rotation": "R0",
-        "position": [
-          3,
-          1
-        ]
-      },
-      "player": 0,
-      "clock": 28000
+      "clock": 0
     }
   ],
   "gameAnnotations": {
     "drawOrder": [
       "BA/RFr",
-      "DG/F.v",
+      "BA/L",
       "BA/RFr",
       "BA/C",
       "BA/L",
       "BA/C",
       "BA/L",
-      "DG/RFr.d",
-      "BA/L"
+      "BA/RFr"
     ]
   },
   "test": {
-    "description": "Rule: the black fairy goes only next to followers, never next to special figures. Betty's road follower and her farmer are eaten by the dragon; only her builder (road) and her pig (field) remain on the board, so Betty is offered no MoveFairyNextTo for the black fairy.",
+    "description": "Rule: the black fairy goes only next to followers, never next to special figures. Betty has a follower and her builder on one road, and a farmer and her pig on one field (a builder or pig always shares its feature with a follower of its owner). On John's turn the black fairy may go next to Betty's two followers only — not next to her builder or pig.",
     "assertions": [
-      "Available actions: Meeple,SmallFollower",
       "Phase is ActionPhase",
-      "Meeple SmallFollower options: {Monastery,I,[3,1]}; {Field,NL.NR.EL.ER.SL.SR.WL.WR,[3,1]}"
+      "Active player is John",
+      "Available actions: Meeple,SmallFollower; MoveFairyNextTo,black-fairy.1",
+      "MoveFairyNextTo black-fairy.1 options: {0.small.1,Road,WE,[1,0]}; {0.small.2,Field,NL.NR.EL.ER.SL.SR.WL.WR,[0,1]}"
     ]
   }
 }
