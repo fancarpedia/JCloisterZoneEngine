@@ -46,6 +46,11 @@ export class Engine {
   private readonly rejected: Array<{ type: string; tileId?: string; message: string }> = [];
 
   private bulk = false;
+  /** Why GAME_SETUP failed (e.g. a forced draw order naming a tile the pack has not got), or
+   *  null. Then there is no game: the host gets an ERROR reply instead of silence — at once, or
+   *  on `%bulk off` when the setup came in bulk mode — and the game's moves are ignored. Without
+   *  it a host waiting for the setup reply waits forever (the app sat on its take-slot page). */
+  private setupError: string | null = null;
   /** Set once the game reaches GameOverPhase. Java's host loop is `while (!gameIsOver)`,
    *  so it stops reading input after the game ends; mirror that here so a trailing
    *  directive/message (e.g. a replay client's final `%bulk off` / `%state`) does NOT
@@ -62,7 +67,7 @@ export class Engine {
     if (line.length === 0) return null;
     if (this.over) return null; // game is over — Java's run loop has already stopped reading
     if (line.charAt(0) === "%") return this.parseDirective(line);
-    if (this.game === null) return this.handleGameSetup(line);
+    if (this.game === null) return this.handleGameSetupOrReport(line);
     try {
       return this.handleMessage(line);
     } catch (e) {
@@ -70,6 +75,28 @@ export class Engine {
       this.recordRejected(line, e instanceof Error ? e.message : String(e));
       throw e;
     }
+  }
+
+  /** GAME_SETUP, reporting a failure to the host (an ERROR reply) rather than throwing; once it
+   *  failed, the moves of that game that follow are ignored. */
+  private handleGameSetupOrReport(line: string): string | null {
+    if (this.setupError !== null) return null;
+    try {
+      return this.handleGameSetup(line);
+    } catch (e) {
+      this.setupError = e instanceof Error ? e.message : String(e);
+      // `#`-prefixed: a diagnostic for the host's log — the ERROR reply is what tells the user
+      console.error("#error GAME_SETUP failed: " + (e instanceof Error && e.stack ? e.stack : this.setupError));
+      return this.bulk ? null : this.setupErrorReply();
+    }
+  }
+
+  /** `{type:"ERROR", payload:{code:"game-setup", message}}` for a failed GAME_SETUP. */
+  private setupErrorReply(): string {
+    return JSON.stringify({
+      type: "ERROR",
+      payload: { code: "game-setup", message: "Game setup failed: " + this.setupError },
+    });
   }
 
   /** `{ type, tileId?, message }` — the tile id when the refused message carried one (e.g. the
@@ -94,12 +121,14 @@ export class Engine {
     switch (directive) {
       case "%bulk":
         this.bulk = value === "on";
-        // `%bulk off` flushes the current state once
+        // `%bulk off` flushes the current state once — or says the game could not be set up
+        if (!this.bulk && this.setupError !== null) return this.setupErrorReply();
         return !this.bulk && this.game !== null ? this.serialize() : null;
       case "%load":
         if (value !== null) this.tileDefinitions.push(this.loadFile(value));
         return null;
       case "%state":
+        if (this.setupError !== null) return this.setupErrorReply();
         return this.game !== null ? this.serialize() : null;
       case "%compat":
         // version-compat flag — no behavioural difference ported yet

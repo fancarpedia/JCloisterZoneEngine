@@ -56,13 +56,18 @@ export abstract class MonasticFeature extends NeighbouringTileFeature implements
   abstract getStructurePoints(state: GameState, completed: boolean): PointsExpression;
 
   override getLittleBuildingPoints(state: GameState): List<ExprItem> {
+    return this.getLittleBuildingPointsOn(state, this.getRangeTiles(state));
+  }
+
+  /** Little buildings standing on the given tiles (a range of this feature). */
+  protected getLittleBuildingPointsOn(state: GameState, tiles: Stream<PlacedTile>): List<ExprItem> {
     const buildings = state.getCapabilityModel<
       VMap<Position, LittleBuildingsCapability.LittleBuilding>
     >(LittleBuildingsCapability);
     if (buildings === null) {
       return List.empty<ExprItem>();
     }
-    const tilePositions = HashSet.ofAll(this.getRangeTiles(state).map((pt) => pt.getPosition()));
+    const tilePositions = HashSet.ofAll(tiles.map((pt) => pt.getPosition()));
     const buildingsSeq = buildings.filterKeys((pos) => tilePositions.contains(pos)).values();
     return LittleBuildingsCapability.getBuildingsPoints(state, buildingsSeq);
   }

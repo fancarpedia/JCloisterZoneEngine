@@ -1,0 +1,152 @@
+{
+  "appVersion": "7.3.0-alpha.1",
+  "gameId": "08e929664f1f42809bd853117212eb4f",
+  "name": "",
+  "initialRandom": 0.0,
+  "created": "2026-12-07T00:00:00.000Z",
+  "clock": 9000,
+  "test": {
+    "description": "Flowers on a special monastery occupied as a monk — a regular monastery (3×3 range): 1 + 3 neighbours = 4, and both blue flower fields in its range, (0,2) and the diagonal (1,2) = 2 × 3 = 6.",
+    "assertions": [
+      "Alice scored flowers for 6 points.",
+      "Alice has 10 points."
+    ]
+  },
+  "setup": {
+    "sets": {
+      "basic:1": 1,
+      "village-life": 1,
+      "monasteries": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "flowers": true,
+      "monastery": true
+    },
+    "rules": {
+      "keep-monasteries": "keep"
+    },
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "options": {},
+    "addons": {
+      "village-life": 0
+    }
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "clientId": "0552a2b5b747467db76c383bee84e64c"
+    }
+  ],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "MO/M4",
+        "rotation": "R0",
+        "position": [
+          0,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            1
+          ],
+          "feature": "Monastery",
+          "location": "I"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.0
+      },
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "village-life/fcrc.f2w",
+        "rotation": "R0",
+        "position": [
+          0,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 4000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 5000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.0
+      },
+      "player": 0,
+      "clock": 6000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "village-life/crbr.gf2",
+        "rotation": "R270",
+        "position": [
+          1,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 7000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 8000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.0
+      },
+      "player": 0,
+      "clock": 9000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "MO/M4",
+      "village-life/fcrc.f2w",
+      "village-life/crbr.gf2"
+    ],
+    "endTurn": 3
+  }
+}

@@ -67,7 +67,7 @@ function rotationsAt(counts: Record<string, number>, start: Start[], elements: R
   writeFileSync(file, xml(counts));
   const engine = new Engine((p) => readFileSync(p, "utf8"));
   engine.processInput("%load " + file);
-  const s = JSON.parse(
+  const reply = JSON.parse(
     engine.processInput(
       JSON.stringify({
         type: "GAME_SETUP",
@@ -82,7 +82,11 @@ function rotationsAt(counts: Record<string, number>, start: Start[], elements: R
         },
       }),
     )!,
-  ) as State;
+  ) as State & { type?: string; payload?: { message?: string } };
+  // a setup the engine refuses (e.g. a tile with an invalid flow) is answered with an ERROR
+  // (Engine reports a failed GAME_SETUP instead of throwing) — raise it as the test's error
+  if (reply.type === "ERROR") throw new Error(reply.payload?.message ?? "GAME_SETUP failed");
+  const s = reply as State;
   const tp = s.action.items.find((i) => i.type === "TilePlacement")!;
   expect(tp.tileId).toBe("FT/waterfall");
   const opt = tp.options!.find((o) => o.position[0] === x && o.position[1] === y);

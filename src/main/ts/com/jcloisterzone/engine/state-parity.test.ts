@@ -138,6 +138,11 @@ function wireLines(jcz: Jcz, paths: string[]): string[] {
       type: "GAME_SETUP",
       payload: {
         ...jcz.setup,
+        // per-tile counts: `tiles`, or `tileOverrides` as the app saves them (and sends as `tiles`)
+        tiles:
+          (jcz.setup as { tiles?: unknown }).tiles ??
+          (jcz.setup as { tileOverrides?: unknown }).tileOverrides ??
+          undefined,
         elements,
         rules: expandRules(jcz.setup.sets, (jcz.setup as { rules?: Record<string, unknown> }).rules ?? {}, elements),
         players: jcz.players.length,
@@ -377,6 +382,10 @@ function tsStates(jcz: Jcz, paths: string[]): string[] {
       if (!expected.includes(text)) throw e; // an unexpected refusal fails as before
       rejected.push(text);
       continue;
+    }
+    // a failed GAME_SETUP is answered with an ERROR (no game): fail with its reason
+    if (r !== null && r.startsWith('{"type":"ERROR"') && JSON.parse(r).payload?.code === "game-setup") {
+      throw new Error(JSON.parse(r).payload.message);
     }
     if (r !== null) out.push(r);
   }

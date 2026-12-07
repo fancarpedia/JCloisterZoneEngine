@@ -56,7 +56,8 @@ export class FinalScoring implements Reducer {
       const size = this.getContinuousRowSize(state, pos, loc);
       items = items.append(new ExprItem(size, "tiles." + loc.toString(), size)) as List<ExprItem>;
     }
-    return new PointsExpression("special-monastery", items).appendAll(monastery.getLittleBuildingPoints(state));
+    // the abbot scores the rows: little buildings in them (not the monk's 3×3 range)
+    return new PointsExpression("special-monastery", items).appendAll(monastery.getAbbotLittleBuildingPoints(state));
   }
 
   apply(state: GameState): GameState {
@@ -88,7 +89,7 @@ export class FinalScoring implements Reducer {
             player,
             new ScorePositionsFeaturePointer(
               follower.getDeployment(state) as FeaturePointer,
-              HashSet.ofAll(monastery.getRangeTilesWithFeature(state).map((t) => t.getPosition())),
+              HashSet.ofAll(monastery.getAbbotRangeTilesWithFeature(state).map((t) => t.getPosition())),
             ),
           ),
         ) as List<ReceivedPoints>;
@@ -99,7 +100,7 @@ export class FinalScoring implements Reducer {
       // figure bonus points (emits a — possibly empty — ScoreEvent, matching Java)
       let bonusPoints: List<ReceivedPoints> = List.empty<ReceivedPoints>();
       for (const cap of state.getCapabilities().toSeq()) {
-        bonusPoints = cap.appendFiguresBonusPoints(state, bonusPoints, monastery, true);
+        bonusPoints = cap.appendFiguresBonusPoints(state, bonusPoints, monastery, true, true);
       }
       state = new AddPoints(bonusPoints, true, true).apply(state);
     }

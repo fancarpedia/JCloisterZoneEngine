@@ -78,12 +78,16 @@ export abstract class Capability<T> {
     return state;
   }
 
+  /** Bonus points of the figures on a scored feature. `abbot` — the scoring is a special
+   *  monastery's abbot scoring (FinalScoring), not the scoring of its monks / of the feature. */
   appendFiguresBonusPoints(
     state: GameState,
     bonusPoints: List<ReceivedPoints>,
     feature: Scoreable,
     isFinal: boolean,
+    abbot: boolean = false,
   ): List<ReceivedPoints> {
+    void abbot;
     return bonusPoints;
   }
 
