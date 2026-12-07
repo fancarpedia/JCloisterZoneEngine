@@ -3,6 +3,7 @@ import type { ClassToken } from "../../../../lang/Class.js";
 import { CoopGameLostEvent } from "../../event/CoopGameLostEvent.js";
 import { DoubleTurnEvent } from "../../event/DoubleTurnEvent.js";
 import { PlayEventMeta } from "../../event/PlayEvent.js";
+import type { Player } from "../../Player.js";
 import type { RandomGenerator } from "../../random/RandomGenerator.js";
 import { SetNextPlayer } from "../../reducers/SetNextPlayer.js";
 import type { Capability } from "../Capability.js";
@@ -62,7 +63,6 @@ export class CleanUpTurnPhase extends Phase {
         return this.next(state, this.abbeyEndGamePhase!);
       }
     }
-    // TODO(bazaar): bazaar supply handling.
 
     // Keep Building loss: the turn player neither enlarged an occupied completable feature
     // nor occupied a new one — game over immediately, everyone loses. Skips the endPhase
@@ -76,7 +76,15 @@ export class CleanUpTurnPhase extends Phase {
 
     const tilePack = state.getTilePack()!;
     if (tilePack.isEmpty()) {
-      return this.next(state, this.endPhase!);
+      // Bazaar: an auction can take the last tiles of the deck — the players who won them still
+      // play them. The game goes on with the next player holding a supply tile (players without
+      // one are skipped: there is nothing for them to draw); it ends once every one is placed.
+      const holder = this.nextPlayerWithSupplyTile(state);
+      if (holder === null) {
+        return this.next(state, this.endPhase!);
+      }
+      state = new SetNextPlayer(holder).apply(state);
+      return this.next(state);
     }
     // Skip advancing the player when the volcano lake was just placed — the same player goes again.
     // That turn opens with a DoubleTurnEvent (a history entry of its own, saying why it was granted)
@@ -94,5 +102,21 @@ export class CleanUpTurnPhase extends Phase {
       );
     }
     return this.next(state);
+  }
+
+  /** The next player, in turn order after the turn player (the turn player last), who holds a
+   *  bazaar tile in their supply that can be placed; null when there is none. */
+  private nextPlayerWithSupplyTile(state: GameState): Player | null {
+    const turnPlayer = state.getTurnPlayer()!;
+    let p = turnPlayer;
+    const count = state.getPlayers().length();
+    for (let i = 0; i < count; i++) {
+      p = p.getNextPlayer(state);
+      const placeable = state
+        .getTilesInPlayerSupply(p)
+        .find((tile) => !state.getTilePlacements(tile).isEmpty());
+      if (placeable.isDefined()) return p;
+    }
+    return null;
   }
 }
