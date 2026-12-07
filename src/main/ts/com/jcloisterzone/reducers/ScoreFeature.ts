@@ -137,6 +137,14 @@ export abstract class ScoreFeature implements ScoreFeatureReducer {
     return state;
   }
 
+  // the other roads a marketplace bonus in `expr` counted (Road.getMarketplaceInvolved — duck-typed,
+  // so this reducer does not import the road), or none
+  private getMarketplaceInvolved(state: GameState, expr: PointsExpression): FeaturePointer[] {
+    if (!expr.getItems().exists((it) => it.getName().startsWith("marketplace."))) return [];
+    const road = this.feature as unknown as { getMarketplaceInvolved?: (s: GameState) => FeaturePointer[] };
+    return typeof road.getMarketplaceInvolved === "function" ? road.getMarketplaceInvolved(state) : [];
+  }
+
   apply(state: GameState): GameState {
     this.owners = this.feature.getOwners(state);
 
@@ -161,15 +169,18 @@ export abstract class ScoreFeature implements ScoreFeatureReducer {
     } else {
       for (const player of this.owners) {
         const expr = this.computeFeaturePoints(state, player);
-        receivedPoints = receivedPoints.append(
-          new ReceivedPoints(
-            expr,
-            player,
-            this.getSampleSource(state, player, this.bonusPoints),
-            this.getFeatureMeeples(state),
-            this.majorityShares,
-          ),
-        ) as List<ReceivedPoints>;
+        const rp = new ReceivedPoints(
+          expr,
+          player,
+          this.getSampleSource(state, player, this.bonusPoints),
+          this.getFeatureMeeples(state),
+          this.majorityShares,
+        );
+        // TS-only: a road's marketplace bonus counted the tiles of the other roads at its
+        // marketplaces — send those roads as `involved`, so the history can show them
+        const involved = this.getMarketplaceInvolved(state, expr);
+        if (involved.length > 0) rp.withInvolved(involved);
+        receivedPoints = receivedPoints.append(rp) as List<ReceivedPoints>;
       }
       // TS-only (Java emits nothing here): players with at least one meeple on the
       // feature but WITHOUT the majority get a 0-point "no-majority" entry, so the score

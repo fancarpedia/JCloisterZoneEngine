@@ -323,6 +323,31 @@ export class Road
     return new PointsExpression(completed ? "road" : "road.incomplete", List.ofAll(exprItems));
   }
 
+  /** TS-only (no Java counterpart): the marketplaces of this road and the places of the OTHER roads
+   *  joining them — the tiles the marketplace bonus counted, and the square that links them. Sent
+   *  with the road's points as `involved`, so the history shows them (ScoreFeature). Empty without
+   *  the Marketplace capability or marketplaces. */
+  getMarketplaceInvolved(state: GameState): FeaturePointer[] {
+    if (this.marketplaces.length() === 0 || !state.hasCapability(MarketplaceCapability as never)) return [];
+    const own = this.getPlaces();
+    const out: FeaturePointer[] = [];
+    for (const marketplaceFp of this.marketplaces) {
+      const marketplace = state.getFeature(marketplaceFp);
+      if (!(marketplace instanceof Marketplace)) continue;
+      // the marketplace square itself: it joins the roads into one shape
+      for (const fp of marketplace.getPlaces()) {
+        if (!out.some((o) => o.equals(fp))) out.push(fp);
+      }
+      for (const road of marketplace.getMarketplaceRoads(state)) {
+        for (const fp of road.getPlaces()) {
+          if (own.contains(fp) || out.some((o) => o.equals(fp))) continue;
+          out.push(fp);
+        }
+      }
+    }
+    return out;
+  }
+
   getPoints(state: GameState): PointsExpression {
     const basePoints = this.getStructurePoints(state, this.isCompleted(state));
     return this.getMageAndWitchPoints(state, basePoints).appendAll(
