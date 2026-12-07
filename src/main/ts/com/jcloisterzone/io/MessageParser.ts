@@ -137,6 +137,7 @@ export class MessageParser {
       item.rotation = s.rotation;
       return item;
     });
+    msg.randomStartRotation = payload.randomStartRotation === true;
     return msg;
   }
 

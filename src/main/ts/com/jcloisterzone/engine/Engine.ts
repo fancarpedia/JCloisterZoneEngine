@@ -19,6 +19,7 @@ import { Game } from "./Game.js";
 import { tileRotationContext, nextRotation } from "./TileRotation.js";
 import { Rotation } from "../board/Rotation.js";
 import { StateGsonBuilder } from "./StateGsonBuilder.js";
+import { rotateStartConfiguration, type RotatedStart } from "./StartRotation.js";
 
 /**
  * I/O-agnostic port of `Engine.java`'s protocol loop. Feed it one input line at a
@@ -180,6 +181,14 @@ export class Engine {
     const setupMsg = this.parser.parseSetup(payload);
     const initialRandom = setupMsg.getInitialRandom();
 
+    // a new game turns its starting configuration by a random quarter turn; the turned start goes
+    // back to the client in this response (`startRotation`) so the game's setup keeps it
+    let rotatedStart: RotatedStart | null = null;
+    if (setupMsg.isRandomStartRotation()) {
+      rotatedStart = rotateStartConfiguration(setupMsg.getStart(), initialRandom);
+      if (rotatedStart !== null) setupMsg.start = rotatedStart.start;
+    }
+
     const setup = createSetupFromMessage(setupMsg);
     this.game = new Game();
     this.reducer = new GameStatePhaseReducer(setup, initialRandom);
@@ -203,7 +212,16 @@ export class Engine {
 
     this.state = state;
     this.game.replaceState(state);
-    return this.bulk ? null : this.serialize();
+    if (this.bulk) return null;
+    const out = this.serialize();
+    if (rotatedStart === null) return out;
+    // append `startRotation` ({ rotation, start: [{ tile, x, y, rotation }] }) to the state object
+    const end = out.lastIndexOf("}");
+    const startRotation = {
+      rotation: rotatedStart.rotation,
+      start: rotatedStart.start.map((s) => ({ tile: s.tile, x: s.x, y: s.y, rotation: s.rotation })),
+    };
+    return out.slice(0, end) + ',"startRotation":' + JSON.stringify(startRotation) + out.slice(end);
   }
 
   private handleMessage(line: string): string | null {
