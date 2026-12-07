@@ -672,6 +672,12 @@ export class StateGsonBuilder {
               };
             });
           }
+          // TS-only: a field score's counted cities and castles (one pointer each) — the history
+          // lights them with the field, as it does the cities of a Kingdoms score (ptr.cities)
+          const cities = rp.getCities();
+          if (cities.length > 0) {
+            entry.cities = cities.map((fp) => this.fp(fp));
+          }
           const involvedMeeples = rp.getInvolvedMeeples();
           if (involvedMeeples.length > 0) {
             entry.involvedMeeples = involvedMeeples.map((t) => {

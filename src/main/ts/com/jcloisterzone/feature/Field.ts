@@ -179,6 +179,24 @@ export class Field extends ScoreableTileFeature implements MultiTileFeature, Mod
     return this.getCityPoints(state, "field", 4, null).appendAll(this.getLittleBuildingPoints(state));
   }
 
+  /** TS-only: what the field's points counted — one pointer per completed city and per castle it
+   *  touches (the "cities" / "castles" items of getCityPoints, besieged cities included), each once.
+   *  Sent with the field's score (ReceivedPoints.withCities) for the history highlight. */
+  getCountedCities(state: GameState): FeaturePointer[] {
+    const out: FeaturePointer[] = [];
+    const seen: Feature[] = [];
+    for (const fp of this.adjoiningCities) {
+      // a pointer can reference a city now converted to a castle (see getCityPoints)
+      const feature = state.getFeaturePartOf(fp.getPosition(), fp.getLocation()!);
+      if (feature === null || seen.includes(feature)) continue;
+      if (feature instanceof Castle || (feature instanceof City && feature.isCompleted(state))) {
+        seen.push(feature);
+        out.push(feature.getPlaces().head());
+      }
+    }
+    return out;
+  }
+
   private getCityPoints(
     state: GameState,
     exprName: string,

@@ -211,6 +211,9 @@ function stripScoredMeeples(v: unknown): void {
       delete o.hillMode;
       delete o.involved;
       delete o.involvedMeeples;
+      // a field score's counted cities / castles (a Kingdoms ptr keeps its own `cities`: it is
+      // inside `ptr`, not on the entry)
+      delete o.cities;
     }
     // TS-only enrichment on the neutral-moved event (the host meeple); Java goldens lack it
     delete o.hostMeeple;

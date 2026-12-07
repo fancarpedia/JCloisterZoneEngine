@@ -33,6 +33,10 @@ export class ReceivedPoints {
   private involved: FeaturePointer[] = [];
   /** TS-only: the followers that were counted without scoring (a meeple watchtower's neighbours). */
   private involvedMeeples: ScoredMeeple[] = [];
+  /** TS-only: a field score's counted cities — one pointer per completed city and per castle the
+   *  field touches (what its "cities" / "castles" items count). The history lights them with the
+   *  field, as a Kingdoms score lights the cities it counted. */
+  private cities: FeaturePointer[] = [];
 
   constructor(
     private readonly expression: PointsExpression,
@@ -80,6 +84,16 @@ export class ReceivedPoints {
 
   getInvolvedMeeples(): ScoredMeeple[] {
     return this.involvedMeeples;
+  }
+
+  /** Records the cities / castles a field score counted (see `cities`). */
+  withCities(cities: FeaturePointer[]): ReceivedPoints {
+    this.cities = cities;
+    return this;
+  }
+
+  getCities(): FeaturePointer[] {
+    return this.cities;
   }
 
   /** The feature's majority race (winners = owners, losers = other meeple holders) —
