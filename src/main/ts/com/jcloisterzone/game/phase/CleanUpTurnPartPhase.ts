@@ -43,7 +43,8 @@ export class CleanUpTurnPartPhase extends Phase {
           .remove(Flag.POST_WOOD_ACTION_STARTED)
           .remove(Flag.WOOD_ACTION_CONFIRMED)
           // Mini Meeple earned this turn becomes playable from the next turn part on — which
-          // deliberately includes the second part of a Builder double turn.
+          // deliberately includes the second part of a Builder double turn (WICA ruling
+          // 2026-12-08: a Mini earned with the 1st tile may be used with the 2nd).
           .remove(Flag.MINI_MEEPLE_AWARDED)
           .remove(Flag.MINI_IN_SUPPLY)
           // the next turn part places a new tile, which starts out rotatable again

@@ -1,5 +1,7 @@
 import type { Seq } from "../../../../io/vavr/Seq.js";
 import type { Arr } from "../../../../io/vavr/SeqTypes.js";
+import { EdgeType } from "../../board/EdgeType.js";
+import type { Tile } from "../../board/Tile.js";
 import { MeepleAwardedEvent } from "../../event/MeepleAwardedEvent.js";
 import { PlayEventMeta } from "../../event/PlayEvent.js";
 import type { Follower } from "../../figure/Follower.js";
@@ -16,7 +18,8 @@ import { AbbeyCapability } from "./AbbeyCapability.js";
  *
  * Placing a REGULAR tile into a hole — a position whose four orthogonal neighbours are all
  * already occupied — awards the placing player one Mini Meeple (a follower of power 0.5, see
- * MiniFollower), up to a per-game cap. The abbey tile never awards one; any other tile does,
+ * MiniFollower), up to a per-game cap. A tile that always fits, whatever its 4 neighbours show
+ * (the abbey, a town hall, …: see isAlwaysFitting), never awards one; any other tile does,
  * including one placed from a player's hand (a bazaar-won or pre-drawn tile) — those are
  * ordinary tiles, they just were not drawn this turn.
  *
@@ -30,7 +33,8 @@ import { AbbeyCapability } from "./AbbeyCapability.js";
  * so without a marker the fresh Mini would be immediately deployable. Awarding therefore also sets
  * Flag.MINI_MEEPLE_AWARDED, which ActionPhase checks to drop MiniFollower from the deployable
  * types. The flag is cleared at the turn PART end (CleanUpTurnPartPhase), so a Builder double turn
- * counts as a new turn and the Mini does become playable in its second part.
+ * counts as a new turn and the Mini does become playable in its second part — WICA ruling
+ * 2026-12-08: a Mini earned with the 1st tile may be used with the 2nd. Do not "fix" it to per-turn.
  *
  * Model: the per-player cap, taken from the `mini-follower` element. How many a player has
  * already been awarded is simply how many Minis they hold, so no per-player counter is kept.
@@ -51,14 +55,28 @@ export class MiniMeepleCapability extends Capability<number> {
     return this.setModel(state, cap);
   }
 
+  /**
+   * A tile that fits anywhere, no matter what the 4 adjacent tiles show: the abbey, and any tile
+   * whose 4 edges are all wildcards (EdgeType.ANY — a town hall, a universal-edge tile, once such
+   * tiles exist). Placing one into a hole earns no Mini (General rules).
+   */
+  static isAlwaysFitting(tile: Tile): boolean {
+    if (AbbeyCapability.isAbbey(tile)) return true;
+    return tile.getEdgePattern().getEdges().every((e) => e === EdgeType.ANY);
+  }
+
   override onTilePlaced(state: GameState, placedTile: PlacedTile): GameState {
-    // The abbey is not a regular tile — placing it into a hole awards nothing.
-    if (AbbeyCapability.isAbbey(placedTile.getTile())) return state;
+    // A tile that always fits is not a regular tile — placing it into a hole awards nothing.
+    if (MiniMeepleCapability.isAlwaysFitting(placedTile.getTile())) return state;
 
     // A hole is a position with all four orthogonal neighbours present. state.getHoles()
     // enumerates EMPTY hole positions (that is what abbey placement needs), so it is the wrong
     // tool here: by now the tile has already landed. Counting the orthogonal neighbours that
     // exist is the post-placement equivalent — Position.ADJACENT is exactly those four.
+    // This looks at ONE square tile. Tiles of another shape (German castle and Wetlands: 6 sides
+    // over 2 spaces; Wonders of Humanity; Halflings triangles) earn a Mini only if every outer edge
+    // of the whole footprint touches a tile (a space holding one triangle counts as occupied): when
+    // such an expansion is added, check the footprint here instead.
     if (state.getAdjacentTiles2(placedTile.getPosition()).size() !== 4) return state;
 
     // Undefined during `start` preplacement, which runs before onStartGame. Harmless: a start

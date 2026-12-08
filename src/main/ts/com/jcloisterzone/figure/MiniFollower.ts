@@ -1,5 +1,6 @@
 import type { Player } from "../Player.js";
 import type { FeaturePointer } from "../board/pointer/FeaturePointer.js";
+import { Acrobats } from "../feature/Acrobats.js";
 import { Garden } from "../feature/Garden.js";
 import { Tower } from "../feature/Tower.js";
 import type { Scoreable } from "../feature/Scoreable.js";
@@ -19,6 +20,13 @@ import { Follower } from "./Follower.js";
  * Extends Follower directly, NOT SmallFollower: Phantom and Ringmaster do that, and several
  * places test `constructor === SmallFollower` exactly (Player.getMeepleFromSupply,
  * LegacyRanking) — subclassing it would make a Mini read as a plain follower there.
+ *
+ * Otherwise a Mini is an ordinary follower: it is scored, eaten, captured, ransomed and exchanged
+ * like any other, always returning to its owner's supply. Majorities go through getPower, so an
+ * expansion added later (Land Surveyors' Citizen's Jury, Hans Statue, Big Highwayman, Black
+ * Dragon …) must count it through Follower.getPower and remove/score it as any follower. No effect
+ * may ever delete a MiniFollower from its owner's list: the award cap counts the Minis held, so a
+ * deleted one would let the player earn a new one.
  */
 export class MiniFollower extends Follower {
   static readonly simpleName = "MiniFollower";
@@ -43,6 +51,12 @@ export class MiniFollower extends Follower {
     // it either
     if (feature instanceof Tower) {
       return new DeploymentCheckResult("Cannot place mini follower on the tower.");
+    }
+    // never on an acrobats space (WICA ruling 2026-12-08). AcrobatsCapability offers the space to
+    // the small follower only, but refusing it here as well keeps every other path (magic portal,
+    // crop circle, a later expansion) from letting a Mini onto it
+    if (feature instanceof Acrobats) {
+      return new DeploymentCheckResult("Cannot place mini follower on acrobats.");
     }
     return super.isDeploymentAllowed(state, fp, feature);
   }

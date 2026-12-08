@@ -4,7 +4,6 @@
   "name": "mini-meeple-not-on-tower",
   "initialRandom": 0.5191767944266055,
   "created": "2026-12-01T10:00:00.000Z",
-  "clock": 0,
   "setup": {
     "sets": {
       "basic:1": 3,
@@ -79,6 +78,23 @@
     }
   ],
   "chat": [],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/L",
+      "BA/L"
+    ]
+  },
+  "clock": 5000,
+  "test": {
+    "description": "Mini Meeple cannot be placed on top of a Tower (a small follower can)",
+    "assertions": [
+      "Alice has 0 points",
+      "Available actions: Meeple,SmallFollower; Meeple,MiniFollower; TowerPiece,TOWER_PIECE",
+      "Phase is ActionPhase",
+      "Meeple SmallFollower options: {Monastery,I,[2,0]}; {Field,NL.NR.EL.ER.SL.SR.WL.WR,[2,0]}; {Tower,I,[1,1]}",
+      "Meeple MiniFollower options: {Monastery,I,[2,0]}; {Field,NL.NR.EL.ER.SL.SR.WL.WR,[2,0]}"
+    ]
+  },
   "replay": [
     {
       "type": "PLACE_TILE",
@@ -130,20 +146,5 @@
       "player": 0,
       "clock": 4000
     }
-  ],
-  "gameAnnotations": {
-    "drawOrder": [
-      "BA/L",
-      "BA/L"
-    ]
-  },
-  "test": {
-    "description": "Mini Meeple cannot be placed on top of a Tower (a small follower can)",
-    "assertions": [
-      "Alice has 0 points.",
-      "Phase is ActionPhase",
-      "Meeple SmallFollower options: {Monastery,I,[2,0]}; {Field,NL.NR.EL.ER.SL.SR.WL.WR,[2,0]}; {Tower,I,[1,1]}",
-      "Meeple MiniFollower options: {Monastery,I,[2,0]}; {Field,NL.NR.EL.ER.SL.SR.WL.WR,[2,0]}"
-    ]
-  }
+  ]
 }

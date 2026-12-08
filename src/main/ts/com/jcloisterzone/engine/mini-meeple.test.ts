@@ -13,7 +13,12 @@ import { DOMParser } from "@xmldom/xmldom";
 import { describe, it, expect } from "vitest";
 import { Player } from "../Player.js";
 import type { Scoreable } from "../feature/Scoreable.js";
+import { Acrobats } from "../feature/Acrobats.js";
 import { Tower } from "../feature/Tower.js";
+import { EdgePattern } from "../board/EdgePattern.js";
+import { EdgeType } from "../board/EdgeType.js";
+import type { Tile } from "../board/Tile.js";
+import { MiniMeepleCapability } from "../game/capability/MiniMeepleCapability.js";
 import { MiniFollower } from "../figure/MiniFollower.js";
 import type { GameState } from "../game/state/GameState.js";
 import { setDomParserFactory, type XmlDOMParser } from "../XmlUtils.js";
@@ -400,5 +405,31 @@ describe("Mini Meeple and towers", () => {
     const mini = new MiniFollower("0.mini.1", new Player(0));
     const result = mini.isDeploymentAllowed(null as unknown as GameState, null as never, new Tower());
     expect(result.result).toBe(false);
+  });
+});
+
+describe("Mini Meeple — rules made explicit in the engine", () => {
+  // E1 — WICA ruling 2026-12-08: never on an acrobats space, whatever offers it
+  it("refuses an acrobats space (isDeploymentAllowed)", () => {
+    const mini = new MiniFollower("0.mini.1", new Player(0));
+    const result = mini.isDeploymentAllowed(null as unknown as GameState, null as never, new Acrobats());
+    expect(result.result).toBe(false);
+  });
+
+  // E3 — "a tile that always fits, no matter what is depicted on the 4 adjacent tiles, does not
+  // earn a mini meeple": the abbey, and any tile whose 4 edges are wildcards
+  const tile = (id: string, edge: EdgeType): Tile =>
+    ({ getId: () => id, getEdgePattern: () => new EdgePattern(edge, edge, edge, edge) }) as unknown as Tile;
+
+  it("treats the abbey as always fitting", () => {
+    expect(MiniMeepleCapability.isAlwaysFitting(tile("AM/A", EdgeType.FIELD))).toBe(true);
+  });
+
+  it("treats a tile with 4 wildcard edges (a town hall, a universal tile) as always fitting", () => {
+    expect(MiniMeepleCapability.isAlwaysFitting(tile("XX/universal", EdgeType.ANY))).toBe(true);
+  });
+
+  it("does not treat a regular tile as always fitting", () => {
+    expect(MiniMeepleCapability.isAlwaysFitting(tile("BA/L", EdgeType.FIELD))).toBe(false);
   });
 });
