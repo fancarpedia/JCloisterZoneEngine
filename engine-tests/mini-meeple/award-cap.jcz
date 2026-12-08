@@ -2,13 +2,8 @@
   "appVersion": "7.3.0-alpha.1",
   "gameId": "mini-4",
   "name": "",
-  "initialRandom": 0.0,
+  "initialRandom": 0,
   "created": "2026-09-26T00:00:00.000Z",
-  "clock": 0,
-  "test": {
-    "description": "Mini Meeple awards stop at the per-game cap",
-    "assertions": []
-  },
   "setup": {
     "sets": {
       "basic:1": 1
@@ -139,6 +134,14 @@
       "BA/L"
     ]
   },
+  "clock": 11000,
+  "test": {
+    "description": "Mini Meeple awards stop at the per-game cap (1): the 1st hole earns one (deployed), the 2nd earns nothing",
+    "assertions": [
+      "Alice has 0 points",
+      "Available actions: Meeple,SmallFollower"
+    ]
+  },
   "replay": [
     {
       "type": "PLACE_TILE",
@@ -150,19 +153,59 @@
           0
         ]
       },
-      "player": 0
+      "player": 0,
+      "clock": 1000
     },
     {
       "type": "PASS",
       "payload": {},
-      "player": 0
+      "player": 0,
+      "clock": 2000
     },
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.0
+        "random": 0
       },
-      "player": 0
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          2,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 4000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            2,
+            0
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.mini.1"
+      },
+      "player": 0,
+      "clock": 5000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 6000
     },
     {
       "type": "PLACE_TILE",
@@ -174,19 +217,35 @@
           0
         ]
       },
-      "player": 0
+      "player": 0,
+      "clock": 7000
     },
     {
       "type": "PASS",
       "payload": {},
-      "player": 0
+      "player": 0,
+      "clock": 8000
     },
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.0
+        "random": 0
       },
-      "player": 0
+      "player": 0,
+      "clock": 9000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          2,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 10000
     }
   ]
 }

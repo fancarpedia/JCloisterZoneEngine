@@ -1,0 +1,199 @@
+{
+  "appVersion": "7.3.0-alpha.1",
+  "gameId": "b75403bd94a5446c9131b82cde547891",
+  "name": "",
+  "initialRandom": 0.0,
+  "created": "2026-12-07T00:00:00.000Z",
+  "clock": 12000,
+  "test": {
+    "description": "Little buildings and flowers in a Yaga hut's range (its 8 neighbours): the incomplete hut at game end scores 9 − 3 neighbours = 6, + 2 buildings = 8. Little buildings (1/1/1) at (0,2) and (1,2) count, the one at (2,2) is out of range; the blue flower fields at (0,2) and (1,2) give 2 × 3 = 6 (Alice holds blue).",
+    "assertions": [
+      "Alice scored flowers for 6 points.",
+      "Alice has 14 points"
+    ]
+  },
+  "setup": {
+    "sets": {
+      "basic:1": 1,
+      "village-life": 1,
+      "russian-promos/2013": 1,
+      "russian-promos/2016": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "little-buildings": 1,
+      "flowers": true
+    },
+    "rules": {
+      "little-buildings-scoring": "1/1/1"
+    },
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "options": {},
+    "addons": {
+      "village-life": 0
+    }
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "clientId": "3c377b2ccf07437b8864ecc67f3266ca"
+    }
+  ],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "RU/L",
+        "rotation": "R0",
+        "position": [
+          0,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            1
+          ],
+          "feature": "YagaHut",
+          "location": "I"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.0
+      },
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "village-life/fcrc.f2w",
+        "rotation": "R0",
+        "position": [
+          0,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 4000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "LB_SHED",
+        "pointer": [
+          0,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 5000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.0
+      },
+      "player": 0,
+      "clock": 6000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "village-life/crbr.gf2",
+        "rotation": "R270",
+        "position": [
+          1,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 7000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "LB_HOUSE",
+        "pointer": [
+          1,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 8000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.0
+      },
+      "player": 0,
+      "clock": 9000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          2,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 10000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "LB_TOWER",
+        "pointer": [
+          2,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 11000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.0
+      },
+      "player": 0,
+      "clock": 12000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "RU/L",
+      "village-life/fcrc.f2w",
+      "village-life/crbr.gf2",
+      "BA/L"
+    ],
+    "endTurn": 4
+  }
+}

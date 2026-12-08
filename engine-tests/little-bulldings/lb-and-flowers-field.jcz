@@ -1,0 +1,197 @@
+{
+  "appVersion": "7.3.0-alpha.1",
+  "gameId": "d5b2be17923d47b89d131db33d82d0e6",
+  "name": "",
+  "initialRandom": 0.0,
+  "created": "2026-12-07T00:00:00.000Z",
+  "clock": 12000,
+  "test": {
+    "description": "Little buildings and flowers on a field: the farmer at (0,1) scores the field at game end — no completed city, + the buildings on its tiles (0,2) and (-1,1) = 2 (not the one at (0,-1), another field), + its blue flower field at (0,2) = 3.",
+    "assertions": [
+      "Alice scored flowers for 3 points.",
+      "Alice has 5 points"
+    ]
+  },
+  "setup": {
+    "sets": {
+      "basic:1": 1,
+      "village-life": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "little-buildings": 1,
+      "flowers": true
+    },
+    "rules": {
+      "little-buildings-scoring": "1/1/1"
+    },
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "options": {},
+    "addons": {
+      "village-life": 0
+    }
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "clientId": "136f0db07cae4de4b55f531b959e1e52"
+    }
+  ],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          0,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            1
+          ],
+          "feature": "Field",
+          "location": "NL.NR.EL.ER.SL.SR.WL.WR"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.0
+      },
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "village-life/fcrc.f2w",
+        "rotation": "R0",
+        "position": [
+          0,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 4000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "LB_SHED",
+        "pointer": [
+          0,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 5000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.0
+      },
+      "player": 0,
+      "clock": 6000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          -1,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 7000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "LB_TOWER",
+        "pointer": [
+          -1,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 8000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.0
+      },
+      "player": 0,
+      "clock": 9000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/C",
+        "rotation": "R180",
+        "position": [
+          0,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 10000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "LB_HOUSE",
+        "pointer": [
+          0,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 11000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.0
+      },
+      "player": 0,
+      "clock": 12000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/L",
+      "village-life/fcrc.f2w",
+      "BA/L",
+      "BA/C"
+    ],
+    "endTurn": 4
+  }
+}

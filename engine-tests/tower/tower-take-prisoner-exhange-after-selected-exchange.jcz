@@ -1,0 +1,665 @@
+{
+  "appVersion": "7.3.1",
+  "gameId": "1",
+  "name": "",
+  "initialRandom": 0.20064779973907565,
+  "created": "2026-12-06T10:21:46.635Z",
+  "clock": 156366,
+  "setup": {
+    "options": {
+      "randomizeSeating": true
+    },
+    "sets": {
+      "basic:2": 1,
+      "tower:2": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "tower": 1,
+      "abbot": 1,
+      "garden": true,
+      "phantom": 1
+    },
+    "rules": {},
+    "timer": {
+      "initial": 180,
+      "turn": 20
+    },
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "ai": false
+  },
+  "players": [
+    {
+      "name": "Ariel",
+      "slot": 0,
+      "ai": false
+    },
+    {
+      "name": "Betty",
+      "slot": 2,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/CcG",
+        "rotation": "R180",
+        "position": [
+          0,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 2257
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            -1
+          ],
+          "location": "I",
+          "feature": "Garden"
+        },
+        "meepleId": "0.abbot.1"
+      },
+      "player": 0,
+      "clock": 6135
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 6948
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.6290664802424162
+      },
+      "player": 0,
+      "clock": 6956
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "TO/Cc",
+        "rotation": "R0",
+        "position": [
+          1,
+          -1
+        ]
+      },
+      "player": 1,
+      "clock": 8641
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "TOWER_PIECE",
+        "pointer": {
+          "position": [
+            1,
+            -1
+          ],
+          "feature": "Tower",
+          "location": "I"
+        }
+      },
+      "player": 1,
+      "clock": 12925
+    },
+    {
+      "type": "CAPTURE_FOLLOWER",
+      "payload": {
+        "pointer": {
+          "featurePointer": {
+            "position": [
+              0,
+              -1
+            ],
+            "location": "I",
+            "feature": "Garden"
+          },
+          "meepleId": "0.abbot.1"
+        }
+      },
+      "player": 1,
+      "clock": 14014
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            1,
+            -1
+          ],
+          "location": "NW",
+          "feature": "City"
+        },
+        "meepleId": "1.phantom.1"
+      },
+      "player": 1,
+      "clock": 18577
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.233799623819839
+      },
+      "player": 1,
+      "clock": 19000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "TO/CC.2",
+        "rotation": "R180",
+        "position": [
+          1,
+          -2
+        ]
+      },
+      "player": 0,
+      "clock": 20452
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            1,
+            -2
+          ],
+          "location": "E",
+          "feature": "City"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 25425
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 25955
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.8139832367627593
+      },
+      "player": 0,
+      "clock": 25979
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "TO/CRcr",
+        "rotation": "R0",
+        "position": [
+          2,
+          -2
+        ]
+      },
+      "player": 1,
+      "clock": 27576
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 1,
+      "clock": 31232
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.455558493334028
+      },
+      "player": 1,
+      "clock": 31239
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "TO/CcR!",
+        "rotation": "R0",
+        "position": [
+          3,
+          -2
+        ]
+      },
+      "player": 0,
+      "clock": 32760
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 33001
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.06517049126181451
+      },
+      "player": 0,
+      "clock": 33007
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "TO/CRCr.2",
+        "rotation": "R0",
+        "position": [
+          3,
+          -3
+        ]
+      },
+      "player": 1,
+      "clock": 35311
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 1,
+      "clock": 38277
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.24920408240652825
+      },
+      "player": 1,
+      "clock": 38293
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/C",
+        "rotation": "R180",
+        "position": [
+          3,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 45971
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            3,
+            -1
+          ],
+          "location": "S",
+          "feature": "City"
+        },
+        "meepleId": "0.phantom.1"
+      },
+      "player": 0,
+      "clock": 48897
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.015520235810756011
+      },
+      "player": 0,
+      "clock": 49309
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/C",
+        "rotation": "R0",
+        "position": [
+          4,
+          -1
+        ]
+      },
+      "player": 1,
+      "clock": 53136
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "TOWER_PIECE",
+        "pointer": {
+          "position": [
+            3,
+            -2
+          ],
+          "feature": "Tower",
+          "location": "I"
+        }
+      },
+      "player": 1,
+      "clock": 55864
+    },
+    {
+      "type": "CAPTURE_FOLLOWER",
+      "payload": {
+        "pointer": {
+          "featurePointer": {
+            "position": [
+              3,
+              -1
+            ],
+            "location": "S",
+            "feature": "City"
+          },
+          "meepleId": "0.phantom.1"
+        }
+      },
+      "player": 1,
+      "clock": 57108
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            4,
+            -1
+          ],
+          "location": "N",
+          "feature": "City"
+        },
+        "meepleId": "1.phantom.1"
+      },
+      "player": 1,
+      "clock": 61058
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.9123048585573013
+      },
+      "player": 1,
+      "clock": 61632
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/C",
+        "rotation": "R0",
+        "position": [
+          1,
+          -3
+        ]
+      },
+      "player": 0,
+      "clock": 65008
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            1,
+            -3
+          ],
+          "location": "N",
+          "feature": "City"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 67145
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.528525880175722
+      },
+      "player": 0,
+      "clock": 67970
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/C",
+        "rotation": "R0",
+        "position": [
+          0,
+          -2
+        ]
+      },
+      "player": 1,
+      "clock": 70263
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "TOWER_PIECE",
+        "pointer": {
+          "position": [
+            1,
+            -2
+          ],
+          "feature": "Tower",
+          "location": "I"
+        }
+      },
+      "player": 1,
+      "clock": 74363
+    },
+    {
+      "type": "CAPTURE_FOLLOWER",
+      "payload": {
+        "pointer": {
+          "featurePointer": {
+            "position": [
+              1,
+              -3
+            ],
+            "location": "N",
+            "feature": "City"
+          },
+          "meepleId": "0.small.1"
+        }
+      },
+      "player": 1,
+      "clock": 76509
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.19086932644304722
+      },
+      "player": 1,
+      "clock": 77348
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/CG",
+        "rotation": "R270",
+        "position": [
+          -1,
+          -2
+        ]
+      },
+      "player": 0,
+      "clock": 82525
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            -1,
+            -2
+          ],
+          "location": "W",
+          "feature": "City"
+        },
+        "meepleId": "0.small.2"
+      },
+      "player": 0,
+      "clock": 83981
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.18849876638822227
+      },
+      "player": 0,
+      "clock": 84881
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "TO/C",
+        "rotation": "R0",
+        "position": [
+          -1,
+          -3
+        ]
+      },
+      "player": 1,
+      "clock": 113533
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            -1,
+            -3
+          ],
+          "location": "N",
+          "feature": "City"
+        },
+        "meepleId": "1.small.1"
+      },
+      "player": 1,
+      "clock": 114869
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.5055661806571987
+      },
+      "player": 1,
+      "clock": 116995
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "TO/C",
+        "rotation": "R180",
+        "position": [
+          0,
+          -3
+        ]
+      },
+      "player": 0,
+      "clock": 118874
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "TOWER_PIECE",
+        "pointer": {
+          "position": [
+            0,
+            -3
+          ],
+          "feature": "Tower",
+          "location": "I"
+        }
+      },
+      "player": 0,
+      "clock": 120788
+    },
+    {
+      "type": "CAPTURE_FOLLOWER",
+      "payload": {
+        "pointer": {
+          "featurePointer": {
+            "position": [
+              -1,
+              -3
+            ],
+            "location": "N",
+            "feature": "City"
+          },
+          "meepleId": "1.small.1"
+        }
+      },
+      "player": 0,
+      "clock": 129977
+    },
+    {
+      "type": "EXCHANGE_FOLLOWER",
+      "payload": {
+        "meepleId": "0.phantom.1"
+      },
+      "player": 0,
+      "clock": 146222
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/CcG",
+      "TO/Cc",
+      "TO/CC.2",
+      "TO/CRcr",
+      "TO/CcR!",
+      "TO/CRCr.2",
+      "BA/C",
+      "BA/C",
+      "BA/C",
+      "BA/C",
+      "BA/CG",
+      "TO/C",
+      "TO/C",
+      "TO/CFR",
+      "TO/RCr",
+      "TO/L",
+      "TO/FG",
+      "TO/RrC",
+      "BA/RCr",
+      "BA/RCr",
+      "BA/RCr"
+    ]
+  },
+  "test": {
+    "description": "Tower Take Prisoner Exhange After Selected Exchange",
+    "assertions": [
+      "Betty scored city for 8 points at [1,-1].",
+      "Ariel scored city for 8 points at [1,-2].",
+      "Ariel has 8 points.",
+      "Ariel holds prisoners: none",
+      "Betty has 8 points.",
+      "Betty holds prisoners: {0.abbot.1,Abbot}; {0.small.1,SmallFollower}",
+      "Phase is PhantomPhase",
+      "Turn player is Ariel",
+      "Active player is Ariel",
+      "Player can pass",
+      "Available actions: Meeple,Phantom",
+      "Ransom: Ariel can pay",
+      "Meeple Phantom options: {City,S,[0,-3]}; {Field,NL.NR.EL.ER.WL.WR,[0,-3]}; {Tower,I,[1,-1]}; {Tower,I,[1,-2]}; {Tower,I,[3,-2]}; {Tower,I,[0,-3]}",
+      "Undo is allowed"
+    ]
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "appVersion": "7.3.0-alpha.1",
+  "gameId": "0131f2bb0a7d41ed90c92be7a227d3c0",
+  "name": "",
+  "initialRandom": 0.43139870994047413,
+  "created": "2026-12-07T00:00:00.000Z",
+  "clock": 4200,
+  "test": {
+    "description": "End game: Betty places a bazaar tile when exactly 2 tiles are left in the deck (2 players) — both go to the auction (John takes BA/RFr, Betty gets BA/Cc+) and the deck is empty. The game does not end yet: John places his bazaar tile below the start with a meeple on its road (1 tile), then Betty hers below it with a meeple on its city with a shield (1 tile + 1 shield). Only then the game ends: final scoring John's road 1, Betty's city 2. (Ending the game when the deck ran out would refuse both placements and leave 0:0.)",
+    "assertions": [
+      "Phase is GameOverPhase",
+      "Betty has 2 points.",
+      "John has 1 point."
+    ]
+  },
+  "setup": {
+    "options": {},
+    "sets": {
+      "basic:1": 1,
+      "bridges-castles-and-bazaars:1": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "bridge": 1,
+      "castle": 1,
+      "bazaar": true
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "ai": false
+  },
+  "players": [
+    {
+      "name": "Betty",
+      "slot": 2,
+      "ai": false
+    },
+    {
+      "name": "John",
+      "slot": 1,
+      "ai": false
+    }
+  ],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BB/CFc.b",
+        "rotation": "R90",
+        "position": [
+          0,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 2243
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 2855
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.6152782359126487
+      },
+      "player": 0,
+      "clock": 2870
+    },
+    {
+      "type": "BAZAAR_BID",
+      "payload": {
+        "supplyIndex": 0,
+        "price": 0
+      },
+      "player": 1,
+      "clock": 3100
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 3200
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/RFr",
+        "rotation": "R0",
+        "position": [
+          0,
+          1
+        ]
+      },
+      "player": 1,
+      "clock": 3500
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            1
+          ],
+          "feature": "Road",
+          "location": "WE"
+        },
+        "meepleId": "1.small.1"
+      },
+      "player": 1,
+      "clock": 3600
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.5
+      },
+      "player": 1,
+      "clock": 3700
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/Cc+",
+        "rotation": "R180",
+        "position": [
+          0,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 4000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            2
+          ],
+          "feature": "City",
+          "location": "SE"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 4100
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.5
+      },
+      "player": 0,
+      "clock": 4200
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BB/CFc.b",
+      "BA/RFr",
+      "BA/Cc+"
+    ],
+    "endTurn": 3
+  }
+}

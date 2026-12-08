@@ -113,6 +113,8 @@ export function buildWireLines(jcz, xmlPaths) {
   const elements = expandElements(jcz.setup.sets, jcz.setup.elements, xmlPaths);
   const setupPayload = {
     ...jcz.setup,
+    // per-tile counts: `tiles`, or `tileOverrides` as the app saves them (and sends as `tiles`)
+    tiles: jcz.setup.tiles ?? jcz.setup.tileOverrides ?? undefined,
     elements,
     rules: expandRules(jcz.setup.sets, jcz.setup.rules, elements),
     players: jcz.players.length,

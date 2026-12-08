@@ -1,0 +1,156 @@
+{
+  "appVersion": "7.3.5",
+  "gameId": "abbot-scoring-monastery",
+  "name": "",
+  "initialRandom": 0.5418745799929077,
+  "created": "2026-12-07T12:00:00.000Z",
+  "clock": 9000,
+  "setup": {
+    "sets": {
+      "basic:1": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "abbot": 1
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "options": {}
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          0,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            1
+          ],
+          "feature": "Monastery",
+          "location": "I"
+        },
+        "meepleId": "0.abbot.1"
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.0
+      },
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          1,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 4000
+    },
+    {
+      "type": "RETURN_MEEPLE",
+      "payload": {
+        "source": "ABBOT_RETURN",
+        "pointer": {
+          "featurePointer": {
+            "position": [
+              0,
+              1
+            ],
+            "location": "I",
+            "feature": "Monastery"
+          },
+          "meepleId": "0.abbot.1"
+        }
+      },
+      "player": 0,
+      "clock": 5000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.0
+      },
+      "player": 0,
+      "clock": 6000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          -1,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 7000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 8000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.0
+      },
+      "player": 0,
+      "clock": 9000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/L",
+      "BA/L",
+      "BA/L"
+    ],
+    "endTurn": 3
+  },
+  "test": {
+    "description": "Abbot scored during the game: the Abbot on the monastery at (0,1) is taken back on turn 2 (Abbot action, ABBOT_RETURN) and scores the incomplete monastery at once: 1 + (0,0) + (1,1) = 3. The tile placed later at (-1,1) no longer counts, and nothing is left for the final scoring.",
+    "assertions": [
+      "Alice has 3 points"
+    ]
+  }
+}

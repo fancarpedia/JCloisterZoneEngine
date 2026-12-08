@@ -58,6 +58,10 @@ function runTs(jcz, xmlPaths) {
       if (!expected.includes(text)) throw e;
       continue;
     }
+    // a failed GAME_SETUP is answered with an ERROR (no game) — never a golden
+    if (r !== null && r.startsWith('{"type":"ERROR"') && JSON.parse(r).payload?.code === "game-setup") {
+      throw new Error(JSON.parse(r).payload.message);
+    }
     if (r !== null && r.startsWith("{")) out.push(r);
   }
   return out;

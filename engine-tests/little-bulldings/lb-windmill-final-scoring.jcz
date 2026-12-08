@@ -1,0 +1,144 @@
+{
+  "appVersion": "7.3.0-alpha.1",
+  "gameId": "lb-windmill-final-scoring",
+  "name": "",
+  "initialRandom": 0.5191767944266055,
+  "created": "2026-12-08T00:00:00.000Z",
+  "clock": 7000,
+  "test": {
+    "description": "Windmill incomplete at the end, 5 tiles + a shed (1/1/1): 5 + 1 = 6",
+    "assertions": [
+      "Alice has 6 points",
+      "Bob has 0 points"
+    ]
+  },
+  "setup": {
+    "sets": {
+      "basic:1": 1
+    },
+    "tiles": {
+      "BA/L": 5
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "obelisk": 0,
+      "windmill": 1,
+      "little-buildings": 1
+    },
+    "rules": {
+      "little-buildings-scoring": "1/1/1"
+    },
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/L",
+        "x": -2,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 0,
+        "y": -1,
+        "rotation": 0
+      }
+    ],
+    "options": {}
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0
+    },
+    {
+      "name": "Bob",
+      "slot": 1
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/L",
+      "BA/L"
+    ],
+    "endTurn": 2
+  },
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          0,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            0
+          ],
+          "location": "NL.NR.EL.ER.SL.SR.WL.WR",
+          "feature": "Field"
+        },
+        "meepleId": "0.windmill.1"
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          1,
+          0
+        ]
+      },
+      "player": 1,
+      "clock": 4000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "LB_SHED",
+        "pointer": [
+          1,
+          0
+        ]
+      },
+      "player": 1,
+      "clock": 5000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 1,
+      "clock": 6000
+    }
+  ]
+}
