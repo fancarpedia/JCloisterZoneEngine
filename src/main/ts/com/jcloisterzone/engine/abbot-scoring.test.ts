@@ -28,7 +28,7 @@ type State = Record<string, unknown>;
 type Item = { type: string; source?: string; options?: Array<Record<string, unknown>> };
 type PlayEvent = Record<string, unknown> & { type: string };
 type Turn = { turn: number; player: number; events: PlayEvent[] };
-type PointsEntry = { player: number; points: number; name: string; ptr: Record<string, unknown> | null };
+type PointsEntry = { player: number; points: number; name: string; ptr: Record<string, unknown> | null; meeples?: unknown[] };
 type PlayerState = { points: number; meeples: Record<string, [number, string]> };
 
 class Game {
@@ -145,7 +145,13 @@ describe("Abbot scoring during the game", () => {
     const points = game.lastTurnPoints();
     expect(points).toHaveLength(1);
     expect(points[0]).toMatchObject({ player: 0, points: 3, name: "monastery.incomplete" });
-    expect(points[0].ptr).toMatchObject({ position: [1, 0], location: "I", feature: "Monastery" });
+    // as a regular monastery score: the counted tiles and the Abbot that earned them, for the history
+    const ptr = points[0].ptr as { featurePointer: unknown; positions: Array<[number, number]> };
+    expect(ptr.featurePointer).toMatchObject({ position: [1, 0], location: "I", feature: "Monastery" });
+    expect([...ptr.positions].sort()).toEqual([[0, 0], [1, 0], [2, 0]]);
+    expect(points[0].meeples).toEqual([
+      { type: "Abbot", player: 0, position: [1, 0], feature: "Monastery", location: "I" },
+    ]);
 
     // the Abbot is back in the supply, and the history tells it was the Abbot action
     expect(game.abbotsInSupply(0)).toBe(1);
@@ -204,7 +210,13 @@ describe("Abbot scoring during the game", () => {
     const points = game.lastTurnPoints();
     expect(points).toHaveLength(1);
     expect(points[0]).toMatchObject({ player: 0, points: 2, name: "garden.incomplete" });
-    expect(points[0].ptr).toMatchObject({ position: [-1, 0], feature: "Garden" });
+    // as a regular garden score: the counted tiles and the Abbot that earned them, for the history
+    const ptr = points[0].ptr as { featurePointer: unknown; positions: Array<[number, number]> };
+    expect(ptr.featurePointer).toMatchObject({ position: [-1, 0], feature: "Garden" });
+    expect([...ptr.positions].sort()).toEqual([[-1, 0], [0, 0]]);
+    expect(points[0].meeples).toEqual([
+      { type: "Abbot", player: 0, position: [-1, 0], feature: "Garden", location: "I" },
+    ]);
     expect(game.abbotsInSupply(0)).toBe(1);
   });
 

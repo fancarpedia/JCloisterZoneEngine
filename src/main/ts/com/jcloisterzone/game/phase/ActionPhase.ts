@@ -1,5 +1,6 @@
-import { Vector } from "../../../../io/vavr/SeqTypes.js";
-import type { Set } from "../../../../io/vavr/Set.js";
+import { List, Vector } from "../../../../io/vavr/SeqTypes.js";
+import { HashSet, type Set } from "../../../../io/vavr/Set.js";
+import { Tuple2 } from "../../../../io/vavr/Tuple.js";
 import type { ClassToken } from "../../../../lang/Class.js";
 import { Flag } from "../state/Flag.js";
 import type { PointsExpression } from "../../event/PointsExpression.js";
@@ -19,6 +20,8 @@ import { Wagon } from "../../figure/Wagon.js";
 import type { Position } from "../../board/Position.js";
 import type { BoardPointer } from "../../board/pointer/BoardPointer.js";
 import type { FeaturePointer } from "../../board/pointer/FeaturePointer.js";
+import { ScorePositionsFeaturePointer } from "../../board/pointer/ScorePositionsFeaturePointer.js";
+import { isInstanceOfRangeFeature } from "../../feature/RangeFeature.js";
 import { Tower } from "../../feature/Tower.js";
 import { TokenPlacedEvent } from "../../event/TokenPlacedEvent.js";
 import { PlayEventMeta } from "../../event/PlayEvent.js";
@@ -332,7 +335,21 @@ export class ActionPhase extends AbstractActionPhase {
 
     if (assignAbbotScore !== null) {
       const points = assignAbbotScore.getStructurePoints(state, false);
-      const rp = new ReceivedPoints(points, meeple.getPlayer(), ptr.asFeaturePointer());
+      // as a regular score of the garden / monastery does (ScoreFeature): the tiles that were
+      // counted and the Abbot that earned them, so the history shows both after the Abbot left
+      const fp = ptr.asFeaturePointer();
+      const source = isInstanceOfRangeFeature(assignAbbotScore)
+        ? new ScorePositionsFeaturePointer(
+            fp,
+            HashSet.ofAll(assignAbbotScore.getRangeTilesWithFeature(state).map((t) => t.getPosition())),
+          )
+        : fp;
+      const rp = new ReceivedPoints(
+        points,
+        meeple.getPlayer(),
+        source,
+        List.of(new Tuple2(meeple as Abbot, fp)),
+      );
       state = new AddPoints(rp, false).apply(state);
     }
     return this.next(state);
