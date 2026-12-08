@@ -13,10 +13,24 @@ import { Special } from "./Special.js";
 import type { UnaffectedByBarn } from "../game/capability/trait/UnaffectedByBarn.js";
 
 import type { FlowersBonusAffected } from "../game/capability/trait/FlowersBonusAffected.js";
+import type { LittleBuildingsBonusAffected } from "../game/capability/trait/LittleBuildingsBonusAffected.js";
 
-export class DecinskySneznik extends Special implements UnaffectedByBarn, FlowersBonusAffected {
+export class DecinskySneznik extends Special implements UnaffectedByBarn, FlowersBonusAffected, LittleBuildingsBonusAffected {
   isFlowersBonusAffected(): true {
     return true;
+  }
+
+  isLittleBuildingsBonusAffected(): true {
+    return true;
+  }
+
+  getLittleBuildingsExprName(): string {
+    return "decinsky-sneznik";
+  }
+
+  /** Děčínský Sněžník scores nothing in the final scoring, its little buildings neither */
+  isLittleBuildingsBonusAtFinal(): boolean {
+    return false;
   }
 
   static readonly simpleName = "DecinskySneznik";

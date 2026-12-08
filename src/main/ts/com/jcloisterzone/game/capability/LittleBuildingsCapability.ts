@@ -6,7 +6,12 @@ import { JavaEnum } from "../../../../lang/JavaEnum.js";
 import type { Position } from "../../board/Position.js";
 import { LittleBuildingAction } from "../../action/LittleBuildingAction.js";
 import type { PlayerAction } from "../../action/PlayerAction.js";
+import { ScoreMeeplePositionsPointer } from "../../board/pointer/ScoreMeeplePositionsPointer.js";
 import { ExprItem } from "../../event/ExprItem.js";
+import { PointsExpression } from "../../event/PointsExpression.js";
+import { ReceivedPoints } from "../../event/ScoreEvent.js";
+import type { Special } from "../../figure/Special.js";
+import { isInstanceOfLittleBuildingsBonusAffected } from "./trait/LittleBuildingsBonusAffected.js";
 import { Capability } from "../Capability.js";
 import { Rule } from "../Rule.js";
 import type { Token } from "../Token.js";
@@ -40,6 +45,39 @@ export class LittleBuildingsCapability extends Capability<
     if (options.isEmpty()) return state;
     const pos = state.getLastPlaced()!.getPosition();
     return state.appendAction(new LittleBuildingAction(options, pos) as unknown as PlayerAction<unknown>);
+  }
+
+  /**
+   * A special figure scoring an area of tiles (Obelisk, Windmill, Děčínský Sněžník) scores the
+   * little buildings on those tiles too, like a feature does — any player's buildings, 1/1/1 or
+   * 3/2/1 per the rule — as one bonus line for the figure's owner, in the same scoring.
+   */
+  override appendSpecialFiguresBonusPoints(
+    state: GameState,
+    bonusPoints: List<ReceivedPoints>,
+    figure: Special,
+    isFinal: boolean,
+  ): List<ReceivedPoints> {
+    if (!isInstanceOfLittleBuildingsBonusAffected(figure)) return bonusPoints;
+    if (isFinal && !figure.isLittleBuildingsBonusAtFinal()) return bonusPoints;
+    const model = this.getModel(state);
+    if (model === null || model === undefined) return bonusPoints;
+    let positions: Set<Position> = HashSet.empty<Position>();
+    const buildings: LittleBuildingsCapability.LittleBuilding[] = [];
+    for (const t of figure.getRangeTiles(state)) {
+      const pos = t.getPosition();
+      positions = positions.add(pos);
+      const lb = model.get(pos);
+      if (lb.isDefined()) buildings.push(lb.get());
+    }
+    if (buildings.length === 0) return bonusPoints;
+    const items = LittleBuildingsCapability.getBuildingsPoints(state, List.ofAll(buildings));
+    if (items.isEmpty()) return bonusPoints;
+    const name = figure.getLittleBuildingsExprName() + (isFinal ? ".incomplete" : "");
+    const source = new ScoreMeeplePositionsPointer(figure.getDeployment(state)!, figure.getId(), positions);
+    return bonusPoints.append(
+      new ReceivedPoints(new PointsExpression(name, items), figure.getPlayer(), source),
+    ) as List<ReceivedPoints>;
   }
 
   static getBuildingsPoints(

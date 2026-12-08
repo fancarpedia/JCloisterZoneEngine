@@ -16,9 +16,22 @@ import type { TopLeftTranslatedFigurePosition } from "./TopLeftTranslatedFigureP
 import type { UnaffectedByBarn } from "../game/capability/trait/UnaffectedByBarn.js";
 
 import type { FlowersBonusAffected } from "../game/capability/trait/FlowersBonusAffected.js";
+import type { LittleBuildingsBonusAffected } from "../game/capability/trait/LittleBuildingsBonusAffected.js";
 
-export class Obelisk extends Special implements TopLeftTranslatedFigurePosition, UnaffectedByBarn, FlowersBonusAffected {
+export class Obelisk extends Special implements TopLeftTranslatedFigurePosition, UnaffectedByBarn, FlowersBonusAffected, LittleBuildingsBonusAffected {
   isFlowersBonusAffected(): true {
+    return true;
+  }
+
+  isLittleBuildingsBonusAffected(): true {
+    return true;
+  }
+
+  getLittleBuildingsExprName(): string {
+    return "obelisk";
+  }
+
+  isLittleBuildingsBonusAtFinal(): boolean {
     return true;
   }
 
