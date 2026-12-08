@@ -125,6 +125,14 @@ export class GoldminesCapability extends Capability<GoldModel> {
         );
         // distinct source positions (Java accumulates them in a HashSet)
         ev.setSourcePositions(Vector.ofAll(HashSet.ofAll(awardedPositions.get(p.getIndex())!).toArray()));
+        // TS-only: the pieces taken off each tile (for the history to draw them back)
+        const counts = new globalThis.Map<string, [Position, number]>();
+        for (const pos of awardedPositions.get(p.getIndex())!) {
+          const c = counts.get(posKey(pos));
+          if (c) c[1]++;
+          else counts.set(posKey(pos), [pos, 1]);
+        }
+        ev.setSourceCounts([...counts.values()]);
         state = state.appendEvent(ev);
       }
     }

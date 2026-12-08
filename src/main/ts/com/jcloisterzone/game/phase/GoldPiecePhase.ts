@@ -74,7 +74,10 @@ export class GoldPiecePhase extends Phase {
     if (msg.getToken() !== GoldminesCapability.GoldToken.GOLD) {
       throw new Error("Illegal gold token");
     }
-    state = this.placeGoldToken(state, msg.getPointer() as Position);
+    // the second piece, on the neighbour the player chose: still there because the gold mine tile
+    // was placed (the cause), so the history tells it
+    const goldmine = PlacementCause.tilePlaced(state.getLastPlaced()!.getPosition());
+    state = this.placeGoldToken(state, msg.getPointer() as Position, goldmine);
     // the gold is placed relative to the tile as it lies, so the tile may no longer be turned
     state = state.addFlag(Flag.TILE_ROTATION_DISALLOWED);
     state = this.clearActions(state);

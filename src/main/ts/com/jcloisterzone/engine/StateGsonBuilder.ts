@@ -757,6 +757,9 @@ export class StateGsonBuilder {
         const positions = ev.getSourcePositions();
         if (positions !== null) {
           data.positions = positions.toArray().map((p) => this.pos(p));
+          // TS-only: the pieces taken off each tile. Stripped in parity.
+          const counts = ev.getSourceCounts();
+          if (counts !== null) data.golds = counts.map(([p, count]) => ({ position: this.pos(p), count }));
         } else {
           const feat = ev.getSourceFeature() as { getPlaces(): { head(): FeaturePointer } } | null;
           data.feature = feat === null ? null : this.fp(feat.getPlaces().head());
