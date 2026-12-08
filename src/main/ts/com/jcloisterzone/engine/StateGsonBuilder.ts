@@ -816,6 +816,10 @@ export class StateGsonBuilder {
               player: host.getPlayer().getIndex(),
             };
           }
+          // TS-only: who moved it (the player choosing where the Count goes), so the UI can say
+          // "Moved by …" when there is no cause. Stripped in parity.
+          const mover = ev.getMetadata().getTriggeringPlayerIndex();
+          if (mover !== null) entry.player = mover;
           this.putCause(entry, ev.getCause());
           turnEvents.push(entry);
         }
@@ -941,6 +945,9 @@ export class StateGsonBuilder {
         break;
       case "figure-moved":
         entry.cause = { type: cause.type, figure: cause.figureId, pointer: this.boardPtr(cause.pointer) };
+        break;
+      case "feature-scored":
+        entry.cause = { type: cause.type, pointers: cause.pointers.map((p) => this.boardPtr(p)) };
         break;
       case "rule":
         entry.cause = { type: cause.type, name: cause.name };
