@@ -17,9 +17,10 @@ export type PlacementCause =
   | { readonly type: "meeple-deployed"; readonly pointer: BoardPointer; readonly meeple: Meeple }
   /** another figure moved: the dragon eats a meeple, the big top leaves an animal token… */
   | { readonly type: "figure-moved"; readonly figureId: string; readonly pointer: BoardPointer | null }
-  /** features scored: an opponent's scoring let the turn player into the City of Carcassonne
-   *  (the sources of those scores, each once) */
-  | { readonly type: "feature-scored"; readonly pointers: readonly BoardPointer[] }
+  /** features scored (the sources of those scores, each once), and which rule acted on it:
+   *  "city-of-carcassonne" — an opponent's scoring let the turn player into the City of Carcassonne;
+   *  "wagon" — the wagon's feature scored, so the wagon moves on */
+  | { readonly type: "feature-scored"; readonly pointers: readonly BoardPointer[]; readonly rule: string }
   /** a named game rule: "count-clockwise", "meteorite", "wolf", "trap", "game-start", … */
   | { readonly type: "rule"; readonly name: string };
 
@@ -35,6 +36,10 @@ export const PlacementCause = {
     figureId,
     pointer,
   }),
-  featureScored: (pointers: readonly BoardPointer[]): PlacementCause => ({ type: "feature-scored", pointers }),
+  featureScored: (pointers: readonly BoardPointer[], rule: string): PlacementCause => ({
+    type: "feature-scored",
+    pointers,
+    rule,
+  }),
   rule: (name: string): PlacementCause => ({ type: "rule", name }),
 };

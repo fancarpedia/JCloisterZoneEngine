@@ -21,8 +21,16 @@ export class MeepleDeployed extends PlayEvent {
     private readonly alongside: ReadonlyArray<readonly [Meeple, FeaturePointer]> = [],
     /** TS-only: deployed through the Magic Portal of the tile at this position (onto another tile) */
     private readonly portal: Position | null = null,
+    /** TS-only: where it stood before it was returned to supply and deployed again in the same
+     *  turn — a wagon moving on after its feature scored. For the history only: the engine still
+     *  treats it as a deployment from supply (getMovedFrom stays null). */
+    private readonly returnedFrom: BoardPointer | null = null,
   ) {
     super(metadata);
+  }
+
+  getReturnedFrom(): BoardPointer | null {
+    return this.returnedFrom;
   }
 
   getAlongside(): ReadonlyArray<readonly [Meeple, FeaturePointer]> {

@@ -713,6 +713,9 @@ export class StateGsonBuilder {
           to: this.boardPtr(ev.getPointer()),
         };
         if (ev.getMovedFrom() !== null) data.from = this.boardPtr(ev.getMovedFrom());
+        // TS-only: a wagon moving on after its feature scored was returned and deployed again —
+        // the history shows it as moved from where it stood
+        else if (ev.getReturnedFrom() !== null) data.from = this.boardPtr(ev.getReturnedFrom());
         this.putCause(data, ev.getCause());
         // TS-only: deployed onto another tile through this tile's Magic Portal
         const portal = ev.getPortal();
@@ -950,7 +953,7 @@ export class StateGsonBuilder {
         entry.cause = { type: cause.type, figure: cause.figureId, pointer: this.boardPtr(cause.pointer) };
         break;
       case "feature-scored":
-        entry.cause = { type: cause.type, pointers: cause.pointers.map((p) => this.boardPtr(p)) };
+        entry.cause = { type: cause.type, rule: cause.rule, pointers: cause.pointers.map((p) => this.boardPtr(p)) };
         break;
       case "rule":
         entry.cause = { type: cause.type, name: cause.name };

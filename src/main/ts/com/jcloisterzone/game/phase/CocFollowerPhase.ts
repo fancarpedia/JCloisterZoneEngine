@@ -138,7 +138,7 @@ export class CocFollowerPhase extends Phase {
         pointers.push(src);
       }
     }
-    return pointers.length ? PlacementCause.featureScored(pointers) : null;
+    return pointers.length ? PlacementCause.featureScored(pointers, "city-of-carcassonne") : null;
   }
 
   protected override messageHandlers(): Map<Function, PhaseHandler> {
