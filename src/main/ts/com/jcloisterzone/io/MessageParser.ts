@@ -341,6 +341,7 @@ export class MessageParser {
       return { type: "BAZAAR_BUY_OR_SELL", payload: { value: msg.getValue() } };
     }
     if (msg instanceof TilePlacementConfirmMessage) {
+      // TS-only: the Royal Privilege token's chosen rotation
       const rotation = msg.getRotation();
       return { type: "TILE_CONFIRM", payload: rotation === null ? {} : { rotation } };
     }
