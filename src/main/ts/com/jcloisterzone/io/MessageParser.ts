@@ -141,6 +141,7 @@ export class MessageParser {
       item.rotation = s.rotation;
       return item;
     });
+    msg.randomStartRotation = payload.randomStartRotation === true;
     return msg;
   }
 
@@ -200,6 +201,8 @@ export class MessageParser {
       case "TILE_CONFIRM": {
         const m = new TilePlacementConfirmMessage();
         if (p.random !== undefined && p.random !== null) m.setRandom(p.random as number);
+        // TS-only: the Royal Privilege token's chosen rotation
+        if (p.rotation !== undefined && p.rotation !== null) m.setRotation(p.rotation as number);
         return m;
       }
       case "CIRCLE_REMOVE_OR_DEPLOY":
@@ -338,7 +341,8 @@ export class MessageParser {
       return { type: "BAZAAR_BUY_OR_SELL", payload: { value: msg.getValue() } };
     }
     if (msg instanceof TilePlacementConfirmMessage) {
-      return { type: "TILE_CONFIRM", payload: {} };
+      const rotation = msg.getRotation();
+      return { type: "TILE_CONFIRM", payload: rotation === null ? {} : { rotation } };
     }
     if (msg instanceof ShepherdPlacementConfirmMessage) {
       return { type: "SHEPHERD_CONFIRM", payload: {} };

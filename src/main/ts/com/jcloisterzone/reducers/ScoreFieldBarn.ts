@@ -32,12 +32,16 @@ export class ScoreFieldBarn implements ScoreFeatureReducer {
     const expr = this.field.getBarnPoints(state);
     let receivedPoints: List<ReceivedPoints> = List.empty<ReceivedPoints>();
     const scoredPlayers = new globalThis.Set<number>();
+    // TS-only: the cities / castles the barn's points counted, for the history highlight
+    const cities = this.field.getCountedCities(state);
 
     for (const t of barns) {
       const player = (t._1 as Barn).getPlayer();
       if (scoredPlayers.has(player.getIndex())) continue; // one barn per player scores
       this.playerPoints = this.playerPoints.put(player, expr);
-      receivedPoints = receivedPoints.append(new ReceivedPoints(expr, player, t._2)) as List<ReceivedPoints>;
+      const rp = new ReceivedPoints(expr, player, t._2);
+      if (cities.length > 0) rp.withCities(cities);
+      receivedPoints = receivedPoints.append(rp) as List<ReceivedPoints>;
       scoredPlayers.add(player.getIndex());
     }
 

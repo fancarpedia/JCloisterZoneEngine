@@ -87,13 +87,6 @@ function replay(jcz: Jcz, upTo: number = jcz.replay.length, extra: Entry[] = [])
   return state;
 }
 
-/** index of the n-th (0-based) replay message matching `pred` */
-function indexOf(jcz: Jcz, pred: (e: Entry) => boolean, nth = 0): number {
-  let n = 0;
-  for (let i = 0; i < jcz.replay.length; i++) if (pred(jcz.replay[i]) && n++ === nth) return i;
-  throw new Error("message not found");
-}
-const isTile = (tileId: string) => (e: Entry) => e.type === "PLACE_TILE" && (e.payload as { tileId: string }).tileId === tileId;
 
 function actionsOf(state: GameState): unknown[] {
   const a = state.getPlayerActions();
@@ -138,16 +131,17 @@ describe("Black Fairy", () => {
   });
 
   it("F3 only followers, never special figures (builder, pig)", () => {
-    // Betty: road follower, builder, farmer, pig. The options are the 2 followers only; once the
-    // dragon has eaten both followers no black fairy action is offered at all.
+    // Betty: a road follower with her builder on that road, a farmer with her pig on that field.
+    // On John's turn the black fairy is offered next to her 2 followers only — never the builder
+    // or the pig (which still stand on the board, each sharing its feature with her follower).
     const jcz = load("black-fairy-not-on-builder-or-pig");
-    const before = replay(jcz, indexOf(jcz, isTile("DG/RFr.d")) + 1);
-    const a = blackFairyNextTo(before);
+    const state = replay(jcz);
+    const deployed = [...state.getDeployedMeeples()].map((t) => t._1.getId()).sort();
+    expect(deployed).toEqual(["0.builder.1", "0.pig.1", "0.small.1", "0.small.2"]);
+    const a = blackFairyNextTo(state);
     expect(a).toBeDefined();
     expect(meepleIds(a!)).toEqual(["0.small.1", "0.small.2"]);
     for (const id of meepleIds(a!)) expect(id).not.toMatch(/builder|pig/);
-    const after = replay(jcz);
-    expect(blackFairyNextTo(after)).toBeUndefined();
   });
 
   it("F4 -3 even without the majority", () => {

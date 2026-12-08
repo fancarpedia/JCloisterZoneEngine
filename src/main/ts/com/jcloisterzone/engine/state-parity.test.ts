@@ -138,6 +138,11 @@ function wireLines(jcz: Jcz, paths: string[]): string[] {
       type: "GAME_SETUP",
       payload: {
         ...jcz.setup,
+        // per-tile counts: `tiles`, or `tileOverrides` as the app saves them (and sends as `tiles`)
+        tiles:
+          (jcz.setup as { tiles?: unknown }).tiles ??
+          (jcz.setup as { tileOverrides?: unknown }).tileOverrides ??
+          undefined,
         elements,
         rules: expandRules(jcz.setup.sets, (jcz.setup as { rules?: Record<string, unknown> }).rules ?? {}, elements),
         players: jcz.players.length,
@@ -206,11 +211,20 @@ function stripScoredMeeples(v: unknown): void {
       delete o.hillMode;
       delete o.involved;
       delete o.involvedMeeples;
+      // a field score's counted cities / castles (a Kingdoms ptr keeps its own `cities`: it is
+      // inside `ptr`, not on the entry)
+      delete o.cities;
     }
     // TS-only enrichment on the neutral-moved event (the host meeple); Java goldens lack it
     delete o.hostMeeple;
+    // TS-only: who moved a neutral figure
+    if (o.type === "neutral-moved") delete o.player;
+    // TS-only: the gold pieces taken off each tile
+    if (o.type === "token-received") delete o.golds;
     // TS-only: the meeples a deployed one joined (crop circle)
     delete o.alongside;
+    // TS-only: a tile on a Royal Privilege token asks for the token's rotation
+    delete o.royalPrivilege;
     for (const k of Object.keys(o)) stripScoredMeeples(o[k]);
   }
 }
@@ -377,6 +391,10 @@ function tsStates(jcz: Jcz, paths: string[]): string[] {
       if (!expected.includes(text)) throw e; // an unexpected refusal fails as before
       rejected.push(text);
       continue;
+    }
+    // a failed GAME_SETUP is answered with an ERROR (no game): fail with its reason
+    if (r !== null && r.startsWith('{"type":"ERROR"') && JSON.parse(r).payload?.code === "game-setup") {
+      throw new Error(JSON.parse(r).payload.message);
     }
     if (r !== null) out.push(r);
   }

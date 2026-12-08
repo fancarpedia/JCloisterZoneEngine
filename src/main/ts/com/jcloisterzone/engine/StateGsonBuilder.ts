@@ -40,6 +40,7 @@ import { ScoreKingdomPointer } from "../board/pointer/ScoreKingdomPointer.js";
 import { KingdomPalaceCapability, type KingdomPalaceModel } from "../game/capability/KingdomPalaceCapability.js";
 import type { BoardPointer } from "../board/pointer/BoardPointer.js";
 import { DoubleTurnEvent } from "../event/DoubleTurnEvent.js";
+import { BuilderUsedEvent } from "../event/BuilderUsedEvent.js";
 import { MeepleDeployed } from "../event/MeepleDeployed.js";
 import { MeepleReturned } from "../event/MeepleReturned.js";
 import { CastleCreated } from "../event/CastleCreated.js";
@@ -582,6 +583,8 @@ export class StateGsonBuilder {
     let hasTurn = false;
     let volcanoTile = false;
     let dragonPath: Array<[number, number]> | null = null;
+    // the builder use of the current turn part, reported when the second part it grants opens
+    let builderUsed: BuilderUsedEvent | null = null;
 
     // Hills & Sheep majority tie-break mode (game-wide, constant): how a player's `hills`
     // count is to be read — "number-of-followers" counts hill meeples toward the majority,
@@ -594,11 +597,39 @@ export class StateGsonBuilder {
 
     for (const ev of state.getEvents()) {
       if (ev instanceof PlayerTurnEvent) playerIdx = ev.getPlayer().getIndex();
+      if (ev instanceof BuilderUsedEvent) {
+        builderUsed = ev;
+        continue;
+      }
       if (ev instanceof PlayerTurnEvent || ev instanceof DoubleTurnEvent) {
         turnEvents = [];
         events.push({ turn: ++turn, player: playerIdx, events: turnEvents });
         hasTurn = true;
         dragonPath = null;
+        // TS-only: the second turn part says why it was granted — the builder whose feature the
+        // tile of the first part extended (where the builder stood, and that tile)
+        if (ev instanceof DoubleTurnEvent && builderUsed !== null) {
+          turnEvents.push({
+            type: "double-turn",
+            cause: "builder",
+            player: builderUsed.getBuilder().getPlayer().getIndex(),
+            builder: {
+              meeple: simpleName(builderUsed.getBuilder().constructor as ClassToken),
+              ...(this.fp(builderUsed.getPointer()) as Record<string, unknown>),
+            },
+            tile: this.pos(builderUsed.getTilePosition()),
+          });
+        } else if (ev instanceof DoubleTurnEvent && ev.getCause() === "river-volcano") {
+          // the river ended in its volcano lake (the dragon enters the game): its placer goes again
+          const lake = ev.getTilePosition();
+          turnEvents.push({
+            type: "double-turn",
+            cause: "river-volcano",
+            player: playerIdx,
+            tile: lake === null ? null : this.pos(lake),
+          });
+        }
+        builderUsed = null;
         continue;
       }
       if (!hasTurn || turnEvents === null) continue; // events before first turn
@@ -660,6 +691,12 @@ export class StateGsonBuilder {
               };
             });
           }
+          // TS-only: a field score's counted cities and castles (one pointer each) — the history
+          // lights them with the field, as it does the cities of a Kingdoms score (ptr.cities)
+          const cities = rp.getCities();
+          if (cities.length > 0) {
+            entry.cities = cities.map((fp) => this.fp(fp));
+          }
           const involvedMeeples = rp.getInvolvedMeeples();
           if (involvedMeeples.length > 0) {
             entry.involvedMeeples = involvedMeeples.map((t) => {
@@ -695,7 +732,13 @@ export class StateGsonBuilder {
           to: this.boardPtr(ev.getPointer()),
         };
         if (ev.getMovedFrom() !== null) data.from = this.boardPtr(ev.getMovedFrom());
+        // TS-only: a wagon moving on after its feature scored was returned and deployed again —
+        // the history shows it as moved from where it stood
+        else if (ev.getReturnedFrom() !== null) data.from = this.boardPtr(ev.getReturnedFrom());
         this.putCause(data, ev.getCause());
+        // TS-only: deployed onto another tile through this tile's Magic Portal
+        const portal = ev.getPortal();
+        if (portal !== null) data.portal = this.pos(portal);
         // TS-only: the meeples it joined on its feature (a crop circle's extra follower)
         const alongside = ev.getAlongside();
         if (alongside.length > 0) {
@@ -736,6 +779,9 @@ export class StateGsonBuilder {
         const positions = ev.getSourcePositions();
         if (positions !== null) {
           data.positions = positions.toArray().map((p) => this.pos(p));
+          // TS-only: the pieces taken off each tile. Stripped in parity.
+          const counts = ev.getSourceCounts();
+          if (counts !== null) data.golds = counts.map(([p, count]) => ({ position: this.pos(p), count }));
         } else {
           const feat = ev.getSourceFeature() as { getPlaces(): { head(): FeaturePointer } } | null;
           data.feature = feat === null ? null : this.fp(feat.getPlaces().head());
@@ -795,6 +841,10 @@ export class StateGsonBuilder {
               player: host.getPlayer().getIndex(),
             };
           }
+          // TS-only: who moved it (the player choosing where the Count goes), so the UI can say
+          // "Moved by …" when there is no cause. Stripped in parity.
+          const mover = ev.getMetadata().getTriggeringPlayerIndex();
+          if (mover !== null) entry.player = mover;
           this.putCause(entry, ev.getCause());
           turnEvents.push(entry);
         }
@@ -920,6 +970,9 @@ export class StateGsonBuilder {
         break;
       case "figure-moved":
         entry.cause = { type: cause.type, figure: cause.figureId, pointer: this.boardPtr(cause.pointer) };
+        break;
+      case "feature-scored":
+        entry.cause = { type: cause.type, rule: cause.rule, pointers: cause.pointers.map((p) => this.boardPtr(p)) };
         break;
       case "rule":
         entry.cause = { type: cause.type, name: cause.name };
@@ -1137,8 +1190,9 @@ export class StateGsonBuilder {
       return {};
     }
     if (action instanceof TilePlacementConfirmAction) {
-      // field-less action — Java's default Gson reflection emits an empty object.
-      return {};
+      // field-less action — Java's default Gson reflection emits an empty object. TS-only: a tile on
+      // a Royal Privilege token asks for the token's rotation instead of a plain confirmation.
+      return action.isRoyalPrivilege() ? { royalPrivilege: true } : {};
     }
     if (action instanceof BardsLuteAction) {
       return {

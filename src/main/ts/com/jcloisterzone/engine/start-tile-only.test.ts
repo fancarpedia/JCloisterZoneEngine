@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DOMParser } from "@xmldom/xmldom";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { setDomParserFactory, type XmlDOMParser } from "../XmlUtils.js";
 import { Engine } from "./Engine.js";
 
@@ -50,7 +50,16 @@ describe("game with only the start tile set", () => {
   it("does not crash when the start tile is missing from the pack", () => {
     // No tile definitions loaded for BA/RCr -> the pack is empty and the preplaced start
     // tile cannot be drawn. The engine must not throw; it ends the game instead.
-    const state = runSetup([START_SET]);
+    // It reports the skipped start tile on console.error — expected here, so it is captured
+    // (and checked) instead of being printed into the test output as if something failed.
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    let state: Record<string, unknown> = {};
+    try {
+      state = runSetup([START_SET]);
+      expect(consoleError).toHaveBeenCalledWith(expect.stringContaining("#start tile 'BA/RCr' is not in the tile pack"));
+    } finally {
+      consoleError.mockRestore();
+    }
     expect(state.phase).toBe("GameOverPhase");
     expect((state.tilePack as { size: number }).size).toBe(0);
     expect((state.placedTiles as unknown[]).length).toBe(0);

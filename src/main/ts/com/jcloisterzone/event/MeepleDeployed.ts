@@ -1,4 +1,5 @@
 import type { Location } from "../board/Location.js";
+import type { Position } from "../board/Position.js";
 import type { FeaturePointer } from "../board/pointer/FeaturePointer.js";
 import type { BoardPointer } from "../board/pointer/BoardPointer.js";
 import type { Meeple } from "../figure/Meeple.js";
@@ -18,12 +19,26 @@ export class MeepleDeployed extends PlayEvent {
     /** TS-only: the meeples this one joined on its feature, where they stood — e.g. a crop circle
      *  adds a follower next to the player's own: the history draws them together. */
     private readonly alongside: ReadonlyArray<readonly [Meeple, FeaturePointer]> = [],
+    /** TS-only: deployed through the Magic Portal of the tile at this position (onto another tile) */
+    private readonly portal: Position | null = null,
+    /** TS-only: where it stood before it was returned to supply and deployed again in the same
+     *  turn — a wagon moving on after its feature scored. For the history only: the engine still
+     *  treats it as a deployment from supply (getMovedFrom stays null). */
+    private readonly returnedFrom: BoardPointer | null = null,
   ) {
     super(metadata);
   }
 
+  getReturnedFrom(): BoardPointer | null {
+    return this.returnedFrom;
+  }
+
   getAlongside(): ReadonlyArray<readonly [Meeple, FeaturePointer]> {
     return this.alongside;
+  }
+
+  getPortal(): Position | null {
+    return this.portal;
   }
 
   getMeeple(): Meeple {

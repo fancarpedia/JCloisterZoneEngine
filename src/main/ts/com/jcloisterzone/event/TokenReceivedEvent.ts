@@ -11,6 +11,9 @@ export class TokenReceivedEvent extends PlayEvent {
 
   private sourceFeature: Feature | null = null;
   private sourcePositions: Vector<Position> | null = null;
+  // TS-only: how many pieces came from each source position (gold taken off several tiles), so the
+  // history can draw them back where they lay
+  private sourceCounts: ReadonlyArray<readonly [Position, number]> | null = null;
 
   constructor(
     metadata: PlayEventMeta,
@@ -41,5 +44,11 @@ export class TokenReceivedEvent extends PlayEvent {
   }
   setSourcePositions(sourcePositions: Vector<Position> | null): void {
     this.sourcePositions = sourcePositions;
+  }
+  getSourceCounts(): ReadonlyArray<readonly [Position, number]> | null {
+    return this.sourceCounts;
+  }
+  setSourceCounts(sourceCounts: ReadonlyArray<readonly [Position, number]> | null): void {
+    this.sourceCounts = sourceCounts;
   }
 }

@@ -27,6 +27,9 @@ import { RussianPromosTrapCapability } from "../capability/RussianPromosTrapCapa
 import { DeployMeepleMessage } from "../../io/message/DeployMeepleMessage.js";
 import type { PassMessage } from "../../io/message/PassMessage.js";
 import { DeployMeeple } from "../../reducers/DeployMeeple.js";
+import type { BoardPointer } from "../../board/pointer/BoardPointer.js";
+import { PlacementCause } from "../../event/PlacementCause.js";
+import { ScoreEvent } from "../../event/ScoreEvent.js";
 import type { Capability } from "../Capability.js";
 import { WagonCapability, type WagonModel } from "../capability/WagonCapability.js";
 import { ActionsState } from "../state/ActionsState.js";
@@ -164,7 +167,17 @@ export class WagonPhase extends Phase {
     const m = player.getMeepleFromSupply(state, msg.getMeepleId()!);
     if (!(m instanceof Wagon)) throw new Error("Invalid follower");
 
-    state = new DeployMeeple(m, fp).apply(state);
+    // TS-only, for the history: the wagon was returned when its feature scored, so this is a move
+    // from where it stood, caused by that scoring
+    const returned = state
+      .getEvents()
+      .findLast((ev) => ev instanceof MeepleReturned && (ev as MeepleReturned).getMeeple() === m)
+      .getOrNull() as MeepleReturned | null;
+    const origin = returned === null ? null : returned.getFrom();
+    state = new DeployMeeple(m, fp)
+      .withReturnedFrom(origin)
+      .withCause(origin === null ? null : this.scoredSources(state, origin))
+      .apply(state);
 
     const model = state.getCapabilityModel<WagonModel>(WAGON_CLS);
     if (model.find((t) => t._1.getPlayer().equals(player)).isEmpty()) {
@@ -175,6 +188,31 @@ export class WagonPhase extends Phase {
     }
     state = this.clearActions(state);
     return this.enter(state);
+  }
+
+  /** The scores of the wagon's feature this turn part (their sources, each once) — the origin's own
+   *  feature pointer when none is found. TS-only (PlacementCause). */
+  private scoredSources(state: GameState, origin: BoardPointer): PlacementCause {
+    const originFp = origin.asFeaturePointer();
+    const feature = state.getFeature(originFp);
+    const pointers: BoardPointer[] = [];
+    const keys = new globalThis.Set<string>();
+    if (feature !== null) {
+      for (const ev of state.getCurrentTurnPartEvents()) {
+        if (!(ev instanceof ScoreEvent)) continue;
+        for (const rp of ev.getPoints()) {
+          const src = rp.getSource();
+          if (src === null) continue;
+          const srcFp = src.asFeaturePointer();
+          if (!feature.getPlaces().contains(srcFp)) continue;
+          const key = srcFp.toString();
+          if (keys.has(key)) continue;
+          keys.add(key);
+          pointers.push(src);
+        }
+      }
+    }
+    return PlacementCause.featureScored(pointers.length ? pointers : [originFp], "wagon");
   }
 
   override handlePass(state: GameState, _msg: PassMessage): StepResult {

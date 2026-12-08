@@ -51,7 +51,11 @@ export class FlowersCapability extends Capability<void> {
     bonusPoints: List<ReceivedPoints>,
     feature: Scoreable,
     isFinal: boolean,
+    abbot: boolean = false,
   ): List<ReceivedPoints> {
+    // a special monastery is scored twice: its monks as a regular monastery (the 3×3 range), its
+    // abbots at game end over the rows north, east, south and west (FinalScoring, `abbot`)
+    const abbotScoring = abbot && feature instanceof Monastery && feature.isSpecialMonastery(state);
     let featureFlowers: VMap<string, number> = HashMap.empty<string, number>();
     let tiles: Stream<PlacedTile> = Stream.empty<PlacedTile>();
 
@@ -62,13 +66,7 @@ export class FlowersCapability extends Capability<void> {
       ) as Stream<PlacedTile>;
     } else if (isInstanceOfFlowersBonusAffected(feature)) {
       if (feature instanceof Monastery) {
-        if (feature.isSpecialMonastery(state)) {
-          if (isFinal) {
-            tiles = feature.getRangeTiles(state);
-          }
-        } else {
-          tiles = feature.getRangeTiles(state);
-        }
+        tiles = abbotScoring ? feature.getAbbotRangeTiles(state) : feature.getRangeTiles(state);
       } else if (isInstanceOfRangeFeature(feature)) {
         tiles = (feature as unknown as { getRangeTiles(s: GameState): Stream<PlacedTile> }).getRangeTiles(state);
       } else if (feature instanceof CompletableFeature) {
@@ -82,9 +80,11 @@ export class FlowersCapability extends Capability<void> {
     }
 
     if (!featureFlowers.isEmpty()) {
+      // the abbots for the abbot scoring; otherwise the feature's followers (on a special
+      // monastery: its monks only — abbots stand on their own AS_ABBOT pointer)
       const followers: Stream<Follower> = (
-        feature instanceof Monastery && feature.isSpecialMonastery(state)
-          ? (Stream.ofAll(feature.getMonasteryFollowers2(state)).map((t) => t._1) as Stream<Follower>)
+        abbotScoring
+          ? (Stream.ofAll((feature as Monastery).getMonasteryFollowers2(state)).map((t) => t._1) as Stream<Follower>)
           : (feature.getFollowers(state) as Stream<Follower>)
       ).distinctBy((f: Follower) => f.getPlayer()) as Stream<Follower>;
 

@@ -204,14 +204,32 @@ export class Monastery extends MonasticFeature implements ModifiedFeature, Wagon
     );
   }
 
+  /** The monk's range — the 8 surrounding tiles and its own. A special monastery occupied as a
+   *  monk is a regular monastery: the same range (its scoring highlight, little buildings, …).
+   *  The abbot's range (the rows in the four directions) is getAbbotRangeTiles. */
   override getRangeTiles(state: GameState): Stream<PlacedTile> {
-    if (this.isSpecialMonastery(state)) {
-      return this.getRangeTilesSpecialMonastery(state);
-    }
     return state
       .getAdjacentAndDiagonalTiles2(this.getPlace().getPosition())
       .map((t) => t._2)
       .append(state.getPlacedTile(this.getPlace().getPosition())!) as Stream<PlacedTile>;
+  }
+
+  /** The abbot's range on a special monastery (final scoring): the continuous rows of tiles
+   *  north, east, south and west of it (not its own tile). */
+  getAbbotRangeTiles(state: GameState): Stream<PlacedTile> {
+    return this.getRangeTilesSpecialMonastery(state);
+  }
+
+  /** Little buildings in the abbot's range (getAbbotRangeTiles). */
+  getAbbotLittleBuildingPoints(state: GameState): List<ExprItem> {
+    return this.getLittleBuildingPointsOn(state, this.getAbbotRangeTiles(state));
+  }
+
+  /** The abbot's range with the monastery tile (its final-scoring highlight). */
+  getAbbotRangeTilesWithFeature(state: GameState): Stream<PlacedTile> {
+    return this.getAbbotRangeTiles(state).append(
+      state.getPlacedTile(this.getPlace().getPosition())!,
+    ) as Stream<PlacedTile>;
   }
 
   private getRangeTilesSpecialMonastery(state: GameState): Stream<PlacedTile> {

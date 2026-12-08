@@ -22,6 +22,10 @@ export class GameSetupMessage extends AbstractMessage implements Message {
   start: GameSetupMessage.PlacedTileItem[] = [];
   gameAnnotations: Record<string, unknown> = {};
   initialRandom = 0;
+  /** Optional: turn the whole starting configuration by a random quarter turn (a new game; the
+   *  client leaves it off when replaying a game, whose `start` is already the turned one).
+   *  Count of Carcassonne configurations are never turned. See engine/StartRotation.ts. */
+  randomStartRotation = false;
 
   getSets(): Record<string, number> {
     return this.sets;
@@ -52,6 +56,9 @@ export class GameSetupMessage extends AbstractMessage implements Message {
   }
   getInitialRandom(): number {
     return this.initialRandom;
+  }
+  isRandomStartRotation(): boolean {
+    return this.randomStartRotation;
   }
 }
 

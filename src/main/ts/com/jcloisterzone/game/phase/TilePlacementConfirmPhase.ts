@@ -32,14 +32,19 @@ export class TilePlacementConfirmPhase extends Phase {
       return this.next(state);
     }
     return this.promote(
-      state.setPlayerActions(new ActionsState(state.getTurnPlayer()!, new TilePlacementConfirmAction(), false)),
+      state.setPlayerActions(new ActionsState(state.getTurnPlayer()!, new TilePlacementConfirmAction(privilege), false)),
     );
   }
 
-  handleTilePlacementConfirm(state: GameState, _msg: TilePlacementConfirmMessage): StepResult {
-    // the privilege token is evaluated first ("the game is paused, the token evaluated first")
+  handleTilePlacementConfirm(state: GameState, msg: TilePlacementConfirmMessage): StepResult {
+    // the privilege token is evaluated first ("the game is paused, the token evaluated first"),
+    // turned the way the player chose (the choice is the confirmation)
     if (RoyalPrivilegesCapability.boardTokenAt(state, state.getLastPlaced()!.getPosition()) !== null) {
-      state = RoyalPrivilegesCapability.reveal(state, this.getRandom());
+      const rotation = msg.getRotation();
+      if (rotation !== null && !(Number.isInteger(rotation) && rotation >= 0 && rotation <= 3)) {
+        throw new Error("Invalid royal privilege rotation " + String(rotation));
+      }
+      state = RoyalPrivilegesCapability.reveal(state, this.getRandom(), rotation);
     }
     if (state.hasCapability(METEORITE_CLS)) {
       state = (state.getCapabilities().get(METEORITE_CLS) as MeteoriteCapability).confirmedTilePlacement(state);

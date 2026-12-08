@@ -13,7 +13,6 @@ import { BazaarCapability } from "../capability/BazaarCapability.js";
 import type { BazaarCapabilityModel } from "../capability/BazaarCapabilityModel.js";
 import { BuilderCapability } from "../capability/BuilderCapability.js";
 import { RussianPromosTrapCapability } from "../capability/RussianPromosTrapCapability.js";
-import { Builder } from "../../figure/Builder.js";
 import { Flag } from "../state/Flag.js";
 import { PlaceBridge } from "../../reducers/PlaceBridge.js";
 import { TokenPlacedEvent } from "../../event/TokenPlacedEvent.js";
@@ -33,10 +32,31 @@ import { PlacementCause } from "../../event/PlacementCause.js";
 
 const BRIDGE_CLS = BridgeCapability as unknown as ClassToken<Capability<Set<FeaturePointer>>>;
 const BAZAAR_CAP_CLS = BazaarCapability as unknown as ClassToken<Capability<BazaarCapabilityModel>>;
-const BUILDER_PHASE_CLS = BuilderCapability as unknown as ClassToken<BuilderCapability>;
 const RUSSIAN_PROMOS_CLS = RussianPromosTrapCapability as unknown as ClassToken<RussianPromosTrapCapability>;
 
 /** Draws and places a tile. */
+/**
+ * The error for a refused tile placement. It names the tile the engine actually tried to place and,
+ * when the move names a different one, says so: a replay whose drawn tile differs from the recorded
+ * one means the tile pack is not the one the game was played with (an add-on or app version
+ * mismatch), not that the player made an illegal move. Starts with "Invalid placement <pos>,<rot>"
+ * as before.
+ */
+export function invalidPlacementMessage(
+  tileId: string,
+  requestedTileId: string | null | undefined,
+  pos: Position,
+  rot: unknown,
+): string {
+  let text = `Invalid placement ${pos},${rot} of tile ${tileId}`;
+  if (requestedTileId && requestedTileId !== tileId) {
+    text +=
+      ` — the move places ${requestedTileId}, but the engine drew ${tileId}:` +
+      " the tile pack differs from the one the game was played with (add-on or app version mismatch?)";
+  }
+  return text;
+}
+
 export class TilePhase extends Phase {
   static readonly simpleName = "TilePhase";
 
@@ -109,7 +129,7 @@ export class TilePhase extends Phase {
     const placement = action
       .getOptions()
       .find((tp) => tp.getPosition().equals(pos) && tp.getRotation() === rot)
-      .getOrElseThrow(() => new Error(`Invalid placement ${pos},${rot}`));
+      .getOrElseThrow(() => new Error(invalidPlacementMessage(tile.getId(), msg.getTileId(), pos, rot)));
 
     const player = state.getActivePlayer()!;
     const mandatoryBridge = placement.getMandatoryBridge();
@@ -151,18 +171,8 @@ export class TilePhase extends Phase {
     }
 
     // builder: extending one of your own features that holds your builder grants a 2nd turn
-    if (state.hasCapability(BUILDER_PHASE_CLS)) {
-      for (const t of state.getDeployedMeeples()) {
-        const m = t._1;
-        const builderFp = t._2;
-        if (!(m instanceof Builder) || !m.getPlayer().equals(player)) continue;
-        if (builderFp.getPosition().equals(pos)) continue;
-        if (state.getFeature(builderFp)?.getTilePositions().contains(pos)) {
-          state = (state.getCapabilities().get(BUILDER_PHASE_CLS) as BuilderCapability).useBuilder(state);
-          break;
-        }
-      }
-    }
+    // (shared with the tiles placed from the supply — TileFromSupplyPhase)
+    state = BuilderCapability.onTilePlaced(state, player, pos);
 
     const russianPromos = state.getCapabilities().get(RUSSIAN_PROMOS_CLS) as RussianPromosTrapCapability | null;
     if (russianPromos !== null) {

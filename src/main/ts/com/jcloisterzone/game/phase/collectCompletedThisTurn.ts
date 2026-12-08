@@ -34,6 +34,7 @@ import type { GameState } from "../state/GameState.js";
 export function collectCompletedThisTurn(state: GameState): Completable[] {
   const result: Completable[] = [];
   const seen = new globalThis.Set<Completable>();
+  const isMarketplaceCap = state.hasCapability(MarketplaceCapability as unknown as ClassToken<never>);
 
   const collect = (completable: Completable): void => {
     if (!completable.isCompleted(state) || seen.has(completable)) return;
@@ -45,6 +46,17 @@ export function collectCompletedThisTurn(state: GameState): Completable[] {
     }
     seen.add(completable);
     result.push(completable);
+    // A completed road at a marketplace means the marketplace closed with it: ALL of its roads
+    // complete at once, however this one was closed (tile, tunnel token, ferry, …). Done here so
+    // every path that collects a road picks the other marketplace roads up too.
+    if (isMarketplaceCap && completable instanceof Road) {
+      for (const mfp of completable.getMarketplaces()) {
+        const marketplace = state.getFeature(mfp) as Marketplace;
+        for (const marketplaceRoad of marketplace.getMarketplaceRoads(state)) {
+          collect(marketplaceRoad as unknown as Completable);
+        }
+      }
+    }
   };
 
   const lastPlaced = state.getLastPlaced()!;

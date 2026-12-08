@@ -54,6 +54,8 @@ interface Jcz {
     addons?: unknown;
     sets: Record<string, number>;
     tiles?: Record<string, number> | null;
+    /** the app saves the per-tile counts under this name (sent to the engine as `tiles`) */
+    tileOverrides?: Record<string, number> | null;
     elements: Record<string, unknown>;
     rules: Record<string, unknown>;
     start: Array<{ tile: string; x: number; y: number; rotation: number }>;
@@ -130,7 +132,8 @@ function expandRules(
 function buildSetupMessage(jcz: Jcz, xmlContents: string[]): GameSetupMessage {
   const msg = new GameSetupMessage();
   msg.sets = jcz.setup.sets;
-  msg.tiles = jcz.setup.tiles ?? null;
+  // per-tile counts: `tiles`, or `tileOverrides` as the app saves them (and sends as `tiles`)
+  msg.tiles = jcz.setup.tiles ?? jcz.setup.tileOverrides ?? null;
   const elements = expandElements(jcz.setup.sets, jcz.setup.elements ?? {}, xmlContents);
   msg.elements = elements;
   msg.rules = expandRules(jcz.setup.sets, jcz.setup.rules ?? {}, elements);
@@ -155,7 +158,7 @@ function runReplay(jcz: Jcz): GameState {
   const reducer = new GameStatePhaseReducer(setup, jcz.initialRandom);
   const builder = new GameStateBuilder(xmlContents, setup, jcz.players.length, jcz.initialRandom);
   builder.setGameAnnotations(jcz.gameAnnotations ?? null);
-  builder.setTileOverrides(jcz.setup.tiles ?? null);
+  builder.setTileOverrides(jcz.setup.tiles ?? jcz.setup.tileOverrides ?? null);
   builder.setPlayerSlots(jcz.players.map((p) => p.slot));
 
   let state = builder.createInitialState();

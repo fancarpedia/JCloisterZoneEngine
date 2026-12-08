@@ -191,9 +191,14 @@ export class RoyalPrivilegesCapability extends Capability<RoyalPrivilegesModel> 
     return [...seen.values()];
   }
 
-  /** Award min(meeples, 10) to `player` as one score event carrying the counted meeples. */
+  /**
+   * Award min(meeples, 10) to `player` as one score event carrying the counted meeples. Nothing
+   * counted brings no score event, except for the turn player (whose 0 still tells the history
+   * that the token was laid / turned over for nothing).
+   */
   static award(state: GameState, player: Player, name: string, source: Position, meeples: ScoredMeeple[]): GameState {
     const points = Math.min(meeples.length, RoyalPrivilegesCapability.MAX_POINTS);
+    if (points === 0 && player.getIndex() !== state.getTurnPlayer()?.getIndex()) return state;
     const expr = new PointsExpression(name, new ExprItem(meeples.length, "meeples", points));
     const rp = new ReceivedPoints(expr, player, source as unknown as BoardPointer, List.ofAll(meeples) as List<ScoredMeeple>);
     return new AddPoints(rp, false).apply(state);
@@ -244,10 +249,11 @@ export class RoyalPrivilegesCapability extends Capability<RoyalPrivilegesModel> 
 
   /**
    * Reveal the token lying where the turn player just put a tile (called from the tile
-   * confirmation, with its fresh random): draw its kind from its generation's unknown tokens and a
-   * random rotation, score the area for the turn player, and take the token out of the game.
+   * confirmation, with its fresh random): draw its kind from its generation's unknown tokens, turn
+   * it `rotation` quarter turns (the player's choice; drawn at random when null — older games),
+   * score the area for the turn player, and take the token out of the game.
    */
-  static reveal(state: GameState, random: RandomGenerator): GameState {
+  static reveal(state: GameState, random: RandomGenerator, chosenRotation: number | null = null): GameState {
     const pos = state.getLastPlaced()!.getPosition();
     const token = RoyalPrivilegesCapability.boardTokenAt(state, pos);
     if (token === null) return state;
@@ -260,7 +266,7 @@ export class RoyalPrivilegesCapability extends Capability<RoyalPrivilegesModel> 
       pick -= pool[type];
       type++;
     }
-    const rotation = random.getNextInt(4);
+    const rotation = chosenRotation ?? random.getNextInt(4);
     const typeId = RoyalPrivilegesCapability.TYPES[type].id;
 
     state = state.mapCapabilityModel<RoyalPrivilegesModel>(RoyalPrivilegesCapability as never, (mm) => {

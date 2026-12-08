@@ -4,6 +4,8 @@ import type { ClassToken } from "../../../../lang/Class.js";
 import { Location } from "../../board/Location.js";
 import type { Position } from "../../board/Position.js";
 import { FeaturePointer } from "../../board/pointer/FeaturePointer.js";
+import type { BoardPointer } from "../../board/pointer/BoardPointer.js";
+import { PlacementCause } from "../../event/PlacementCause.js";
 import { MeepleAction } from "../../action/MeepleAction.js";
 import type { PlayerAction } from "../../action/PlayerAction.js";
 import { ScoreEvent } from "../../event/ScoreEvent.js";
@@ -113,9 +115,30 @@ export class CocFollowerPhase extends Phase {
     if (!fp.getLocation()!.isCityOfCarcassonneQuarter()) {
       throw new Error("Only deploy to the City of Carcassonne is allowed");
     }
-    state = new DeployMeeple(m as Meeple, fp).apply(state);
+    state = new DeployMeeple(m as Meeple, fp).withCause(this.scoredSources(state)).apply(state);
     state = this.clearActions(state);
     return this.next(state, this.cocCountPhase);
+  }
+
+  /** What let the follower in: the sources of this turn part's landscape scores that gave an
+   *  opponent points (the same scores enter() checks), each once. TS-only (PlacementCause). */
+  private scoredSources(state: GameState): PlacementCause | null {
+    const player = state.getTurnPlayer()!;
+    const pointers: BoardPointer[] = [];
+    const keys = new globalThis.Set<string>();
+    for (const ev of state.getCurrentTurnPartEvents()) {
+      if (!(ev instanceof ScoreEvent) || !ev.isLandscapeSource()) continue;
+      for (const rp of ev.getPoints()) {
+        if (rp.getPoints() === 0 || rp.getPlayer().equals(player)) continue;
+        const src = rp.getSource();
+        if (src === null) continue;
+        const key = src.asFeaturePointer().toString();
+        if (keys.has(key)) continue;
+        keys.add(key);
+        pointers.push(src);
+      }
+    }
+    return pointers.length ? PlacementCause.featureScored(pointers, "city-of-carcassonne") : null;
   }
 
   protected override messageHandlers(): Map<Function, PhaseHandler> {
