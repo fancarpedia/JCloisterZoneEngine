@@ -20,6 +20,8 @@ import type { GameState } from "../state/GameState.js";
 import { Phase, type PhaseHandler } from "./Phase.js";
 import type { StepResult } from "./StepResult.js";
 import { PlacementCause } from "../../event/PlacementCause.js";
+import { DragonBlockedEvent } from "../../event/DragonBlockedEvent.js";
+import { PlayEventMeta } from "../../event/PlayEvent.js";
 
 const DRAGON_CLS = DragonCapability as unknown as ClassToken<Capability<Vector<Position>>>;
 
@@ -48,6 +50,18 @@ export class DragonMovePhase extends Phase {
 
     const availMoves = this.getAvailDragonMoves(state, visited);
     if (availMoves.isEmpty()) {
+      // TS-only: stuck before its 6 steps because the Fairy stands where it could still go
+      const fairyPosition = this.getBlockingFairyPosition(state, visited);
+      if (fairyPosition !== null) {
+        state = state.appendEvent(
+          new DragonBlockedEvent(
+            PlayEventMeta.createWithoutPlayer(),
+            state.getNeutralFigures().getDragonDeployment()!,
+            fairyPosition,
+            visited.size(),
+          ),
+        );
+      }
       return this.next(this.endDragonMove(state));
     }
 
@@ -82,6 +96,24 @@ export class DragonMovePhase extends Phase {
       result = result.add(pos);
     }
     return result;
+  }
+
+  /** The Fairy's tile when it is a neighbour the dragon could otherwise enter (placed, not the
+   *  Count's city, not visited yet), i.e. the Fairy is what keeps the dragon there; else null. */
+  getBlockingFairyPosition(state: GameState, visited: Vector<Position>): Position | null {
+    const fairyPtr = state.getNeutralFigures().getFairyDeployment();
+    if (fairyPtr === null) return null;
+    const fairyPosition = fairyPtr.getPosition();
+    const dragonPosition = state.getNeutralFigures().getDragonDeployment()!;
+    for (const offset of Position.ADJACENT.values()) {
+      const pos = dragonPosition.add(offset);
+      if (!pos.equals(fairyPosition)) continue;
+      const pt = state.getPlacedTile(pos);
+      if (pt === null || CountCapability.isTileForbidden(pt.getTile())) return null;
+      if (visited.contains(pos)) return null;
+      return fairyPosition;
+    }
+    return null;
   }
 
   handleMoveNeutralFigure(state: GameState, msg: MoveNeutralFigureMessage): StepResult {

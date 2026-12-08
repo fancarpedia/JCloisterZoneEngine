@@ -6,6 +6,7 @@ import { setDomParserFactory, type XmlDOMParser } from "../XmlUtils.js";
 import type { GameState } from "../game/state/GameState.js";
 import type { PlayerAction } from "../action/PlayerAction.js";
 import { StateGsonBuilder } from "./StateGsonBuilder.js";
+import { DragonBlockedEvent } from "../event/DragonBlockedEvent.js";
 import { GameStateBuilder } from "../game/state/GameStateBuilder.js";
 import { GameStatePhaseReducer } from "../game/GameStatePhaseReducer.js";
 import { GameSetupMessage } from "../io/message/GameSetupMessage.js";
@@ -225,6 +226,9 @@ interface Expectations {
   actions: string[] | null;
   /** `Tile pack has N tiles`: the tiles still to draw, or null when not asserted */
   tilePack: number | null;
+  /** `Fairy blocked the dragon after N steps` (N) / `Fairy did not block the dragon` ("none"):
+   *  the last DragonBlockedEvent, or null when not asserted */
+  dragonBlocked: number | "none" | null;
 }
 
 function parseAssertions(assertions: string[], players: Array<{ name: string; slot: number }>): Expectations {
@@ -235,6 +239,7 @@ function parseAssertions(assertions: string[], players: Array<{ name: string; sl
   const scores = new Map<number, number>();
   let actions: string[] | null = null;
   let tilePack: number | null = null;
+  let dragonBlocked: number | "none" | null = null;
   for (const a of assertions) {
     const trimmed = a.trim();
     // many fixtures end the line with a period ("Betty has 3 points.") — the client accepts it too
@@ -253,8 +258,11 @@ function parseAssertions(assertions: string[], players: Array<{ name: string; sl
     // client's TilePackAssert reads `tilePack.size`
     const pack = /^Tile pack has (\d+) tiles?$/.exec(trimmed);
     if (pack) tilePack = parseInt(pack[1], 10);
+    // the Fairy stopped the dragon's move early (the client's DragonBlockedAssert reads the same)
+    const dragon = /^Fairy (?:blocked the dragon after (\d+) steps?|did not block the dragon)\.?$/i.exec(trimmed);
+    if (dragon) dragonBlocked = dragon[1] === undefined ? "none" : parseInt(dragon[1], 10);
   }
-  return { scores, actions, tilePack };
+  return { scores, actions, tilePack, dragonBlocked };
 }
 
 const entries = discover();
@@ -288,7 +296,7 @@ for (const [dir, dirEntries] of [...byDir.entries()].sort()) {
       // A fixture whose assertions this harness cannot evaluate still replays below: that alone
       // catches a replay that throws. The rest of the lines — `Phase is ...`, `Meeple X
       // options: ...` — are verified by the CLIENT instead (FanCloisterZone
-      // src/renderer/utils/testing.js); only scores, `Available actions:` and `Tile pack has N tiles` are checked here.
+      // src/renderer/utils/testing.js); only scores, `Available actions:`, `Tile pack has N tiles` and `Fairy blocked the dragon after N steps` are checked here.
       if (jcz.replay.some((m) => m.type === "UNDO")) {
         // this score proxy replays straight through the reducer and doesn't model undo
         // history (the Engine/Game does); such replays are covered by state-parity.
@@ -309,6 +317,11 @@ for (const [dir, dirEntries] of [...byDir.entries()].sort()) {
         }
         if (expected.tilePack !== null) {
           expect(state.getTilePack()?.totalSize() ?? 0, "tile pack size").toBe(expected.tilePack);
+        }
+        if (expected.dragonBlocked !== null) {
+          const blocked = [...state.getEvents()].filter((e): e is DragonBlockedEvent => e instanceof DragonBlockedEvent);
+          const last = blocked.length ? blocked[blocked.length - 1].getSteps() : "none";
+          expect(last, "Fairy blocked the dragon after (steps)").toBe(expected.dragonBlocked);
         }
       });
     }

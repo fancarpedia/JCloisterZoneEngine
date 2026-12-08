@@ -40,6 +40,7 @@ import { ScoreKingdomPointer } from "../board/pointer/ScoreKingdomPointer.js";
 import { KingdomPalaceCapability, type KingdomPalaceModel } from "../game/capability/KingdomPalaceCapability.js";
 import type { BoardPointer } from "../board/pointer/BoardPointer.js";
 import { DoubleTurnEvent } from "../event/DoubleTurnEvent.js";
+import { DragonBlockedEvent } from "../event/DragonBlockedEvent.js";
 import { BuilderUsedEvent } from "../event/BuilderUsedEvent.js";
 import { MeepleDeployed } from "../event/MeepleDeployed.js";
 import { MeepleReturned } from "../event/MeepleReturned.js";
@@ -768,6 +769,15 @@ export class StateGsonBuilder {
           data.feature = feat === null ? null : this.fp(feat.getPlaces().head());
         }
         turnEvents.push(data);
+      } else if (ev instanceof DragonBlockedEvent) {
+        // TS-only: the Fairy stopped the dragon before its 6 steps (stripped in parity)
+        turnEvents.push({
+          type: "dragon-blocked",
+          figure: state.getNeutralFigures().getFairy()?.getId() ?? "fairy.1",
+          dragon: this.pos(ev.getDragonPosition()),
+          fairy: this.pos(ev.getFairyPosition()),
+          steps: ev.getSteps(),
+        });
       } else if (ev instanceof TokenPlacedEvent) {
         const data: Record<string, unknown> = {
           type: "token-placed",
