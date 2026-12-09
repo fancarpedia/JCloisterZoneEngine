@@ -1,17 +1,12 @@
 {
-  "appVersion": "7.3.0-alpha.1",
-  "gameId": "2720fbbd09b2421396b4fce97aeab8bf",
+  "appVersion": "7.3.5",
+  "gameId": "1",
   "name": "",
-  "initialRandom": 0.0,
-  "created": "2021-05-23T06:14:44.347Z",
-  "clock": 33177,
-  "test": {
-    "description": "Wind Rose scoring",
-    "assertions": [
-      "Alice has 3 points"
-    ]
-  },
+  "initialRandom": 0,
+  "created": "2026-12-09T16:45:25.035Z",
+  "clock": 82997,
   "setup": {
+    "options": {},
     "sets": {
       "basic:1": 1,
       "wind-roses": 1
@@ -29,15 +24,15 @@
         "y": 0,
         "rotation": 0
       }
-    ],
-    "options": {}
+    ]
   },
   "players": [
     {
-      "name": "Alice",
+      "name": "Ariel",
       "slot": 0
     }
   ],
+  "chat": [],
   "replay": [
     {
       "type": "PLACE_TILE",
@@ -61,7 +56,7 @@
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.0
+        "random": 0
       },
       "player": 0,
       "clock": 4269
@@ -78,12 +73,111 @@
       },
       "player": 0,
       "clock": 7142
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 9398
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.39787330603157933
+      },
+      "player": 0,
+      "clock": 9411
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "WR/Rr",
+        "rotation": "R180",
+        "position": [
+          -2,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 13438
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 14929
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.6641993606911583
+      },
+      "player": 0,
+      "clock": 14950
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "WR/Cc.1",
+        "rotation": "R0",
+        "position": [
+          0,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 16339
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 21077
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.4406622346080338
+      },
+      "player": 0,
+      "clock": 21098
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "WR/CC.2",
+        "rotation": "R270",
+        "position": [
+          -3,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 29219
     }
   ],
   "gameAnnotations": {
     "drawOrder": [
       "BA/RCr",
-      "WR/RrC"
+      "WR/RrC",
+      "WR/Rr",
+      "WR/Cc.1",
+      "WR/CC.2"
+    ]
+  },
+  "test": {
+    "description": "Wind Rose Bonus",
+    "assertions": [
+      "Ariel scored wind-rose for 3 points.",
+      "Ariel scored wind-rose for 3 points.",
+      "Ariel has 6 points.",
+      "Phase is ActionPhase",
+      "Turn player is Ariel",
+      "Active player is Ariel",
+      "Player can pass",
+      "Available actions: Meeple,SmallFollower",
+      "Meeple SmallFollower options: {City,W,[-3,0]}; {City,S,[-3,0]}; {Field,NL.NR.EL.ER,[-3,0]}",
+      "Undo is allowed"
     ]
   }
 }
