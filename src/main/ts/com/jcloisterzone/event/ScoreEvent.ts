@@ -1,6 +1,7 @@
 import { List } from "../../../io/vavr/SeqTypes.js";
 import type { Tuple2 } from "../../../io/vavr/Tuple.js";
 import type { Player } from "../Player.js";
+import type { Position } from "../board/Position.js";
 import type { BoardPointer } from "../board/pointer/BoardPointer.js";
 import type { FeaturePointer } from "../board/pointer/FeaturePointer.js";
 import type { Follower } from "../figure/Follower.js";
@@ -37,6 +38,9 @@ export class ReceivedPoints {
    *  field touches (what its "cities" / "castles" items count). The history lights them with the
    *  field, as a Kingdoms score lights the cities it counted. */
   private cities: FeaturePointer[] = [];
+  /** TS-only: whole tiles counted for the points without scoring (the wind rose a wind-rose bonus
+   *  was measured from) — the history tints them like `involved`. */
+  private involvedTiles: Position[] = [];
 
   constructor(
     private readonly expression: PointsExpression,
@@ -94,6 +98,16 @@ export class ReceivedPoints {
 
   getCities(): FeaturePointer[] {
     return this.cities;
+  }
+
+  /** Records the whole tiles counted (see `involvedTiles`). */
+  withInvolvedTiles(positions: Position[]): ReceivedPoints {
+    this.involvedTiles = positions;
+    return this;
+  }
+
+  getInvolvedTiles(): Position[] {
+    return this.involvedTiles;
   }
 
   /** The feature's majority race (winners = owners, losers = other meeple holders) —

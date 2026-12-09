@@ -215,6 +215,7 @@ function stripScoredMeeples(v: unknown): void {
       delete o.hillMode;
       delete o.involved;
       delete o.involvedMeeples;
+      delete o.involvedTiles;
       // a field score's counted cities / castles (a Kingdoms ptr keeps its own `cities`: it is
       // inside `ptr`, not on the entry)
       delete o.cities;

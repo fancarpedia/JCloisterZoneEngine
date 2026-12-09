@@ -60,7 +60,9 @@ export class WindRoseCapability extends Capability<PlacedTile> {
         "wind-rose",
         new ExprItem("wind-rose", WindRoseCapability.WIND_ROSE_POINTS),
       );
-      state = new AddPoints(new ReceivedPoints(expr, p, pt.getPosition()), false).apply(state);
+      // TS-only: the wind rose it was measured from (the start tile's, or the last blue one)
+      const received = new ReceivedPoints(expr, p, pt.getPosition()).withInvolvedTiles([ptRose.getPosition()]);
+      state = new AddPoints(received, false).apply(state);
     }
     return state;
   }

@@ -681,6 +681,11 @@ export class StateGsonBuilder {
           if (cities.length > 0) {
             entry.cities = cities.map((fp) => this.fp(fp));
           }
+          // TS-only: whole tiles counted (the wind rose a wind-rose bonus was measured from)
+          const involvedTiles = rp.getInvolvedTiles();
+          if (involvedTiles.length > 0) {
+            entry.involvedTiles = involvedTiles.map((p) => this.pos(p));
+          }
           const involvedMeeples = rp.getInvolvedMeeples();
           if (involvedMeeples.length > 0) {
             entry.involvedMeeples = involvedMeeples.map((t) => {
