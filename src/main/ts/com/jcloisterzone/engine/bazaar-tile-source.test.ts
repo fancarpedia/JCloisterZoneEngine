@@ -89,6 +89,7 @@ describe("a Bazaar tile placed from the supply is marked", () => {
   it("both won tiles are placed from the supply, the drawn bazaar tile is not", () => {
     // turn 1: Betty draws BB/CFc.b (a bazaar tile); John wins BA/RFr, Betty BA/Cc.1
     expect(placed(replay(load("bazaar-place-from-supply")))).toEqual([
+      ["BA/RCr", null], // the start tile
       ["BB/CFc.b", null],
       ["BA/RFr", "bazaar"],
       ["BA/Cc.1", "bazaar"],
@@ -97,6 +98,7 @@ describe("a Bazaar tile placed from the supply is marked", () => {
 
   it("also when the deck ran out at the auction", () => {
     expect(placed(replay(load("bazaar-last-tiles-auctioned-then-played")))).toEqual([
+      ["BA/RCr", null], // the start tile
       ["BB/CFc.b", null],
       ["BA/RFr", "bazaar"],
       ["BA/Cc+", "bazaar"],

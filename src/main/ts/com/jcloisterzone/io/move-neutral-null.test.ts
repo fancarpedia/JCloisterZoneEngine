@@ -15,7 +15,7 @@ describe("MOVE_NEUTRAL_FIGURE to null", () => {
   });
 
   it("round-trips through the wire format", () => {
-    const wire = parser.toWire(new MoveNeutralFigureMessage("mage.1", null)) as { payload: { to: unknown } };
+    const wire = parser.toWire(new MoveNeutralFigureMessage("mage.1", null)) as unknown as { payload: { to: unknown } };
     expect(wire.payload.to).toBeNull();
   });
 });

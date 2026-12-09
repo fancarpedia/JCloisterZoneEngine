@@ -43,7 +43,8 @@ function replay(jcz: Jcz, upTo: number = jcz.replay.length, extra: Entry[] = [])
   const msg = new GameSetupMessage();
   msg.sets = jcz.setup.sets as never;
   msg.tiles = (jcz.setup.tiles ?? null) as never;
-  msg.elements = jcz.setup.elements as never;
+  // the wind-roses set brings its wind-rose element, as jcz.test.ts expands it (SET_ELEMENTS)
+  msg.elements = { "wind-rose": true, ...jcz.setup.elements } as never;
   msg.rules = (jcz.setup.rules ?? {}) as never;
   msg.players = jcz.players.length;
   msg.initialRandom = jcz.initialRandom;
@@ -91,16 +92,25 @@ const windRosePoints = (state: GameState): PointsEntry[] => {
 };
 
 describe("the wind-rose bonus names its wind rose", () => {
-  it("measured from the start tile's wind rose", () => {
-    // start WR/CFR (the full rose) at 0,0; WR/RrC placed at -1,1 in its quadrant
+  it("measured from the wind rose it was placed against", () => {
+    // start WR/CFR (the full rose) at 0,0; WR/RrC placed at -1,1 in its quadrant;
+    // then WR/CC.2 placed at -3,0, measured from the WR/Rr rose at -2,0
     expect(windRosePoints(replay(load("wind-rose-bonus")))).toEqual([
       {
         player: 0,
         points: 3,
         name: "wind-rose",
-        items: [{ name: "wind-rose", points: 3 }],
+        items: [{ name: "wind-rose", points: 3, count: null }],
         ptr: [-1, 1],
         involvedTiles: [[0, 0]],
+      },
+      {
+        player: 0,
+        points: 3,
+        name: "wind-rose",
+        items: [{ name: "wind-rose", points: 3, count: null }],
+        ptr: [-3, 0],
+        involvedTiles: [[-2, 0]],
       },
     ]);
   });

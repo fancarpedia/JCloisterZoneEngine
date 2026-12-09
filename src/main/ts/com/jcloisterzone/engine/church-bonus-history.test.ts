@@ -45,7 +45,8 @@ function replay(jcz: Jcz, upTo: number = jcz.replay.length, extra: Entry[] = [])
   const msg = new GameSetupMessage();
   msg.sets = jcz.setup.sets as never;
   msg.tiles = (jcz.setup.tiles ?? null) as never;
-  msg.elements = jcz.setup.elements as never;
+  // the darmstadt set brings its church element, as jcz.test.ts expands it (SET_ELEMENTS)
+  msg.elements = { church: true, ...jcz.setup.elements } as never;
   msg.rules = (jcz.setup.rules ?? {}) as never;
   msg.players = jcz.players.length;
   msg.initialRandom = jcz.initialRandom;
