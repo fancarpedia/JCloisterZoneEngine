@@ -250,7 +250,8 @@ export class TileFromSupplyPhase extends AbstractAbbeyPhase {
           }
         }
 
-        state = new PlaceTile(placedTileDef, pos, rot).apply(state);
+        // the supply holds only tiles won at the Bazaar: the history says so
+        state = new PlaceTile(placedTileDef, pos, rot, "bazaar").apply(state);
 
         if (mandatoryBridge !== null) {
           state = state.appendEvent(

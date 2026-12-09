@@ -622,6 +622,8 @@ export class StateGsonBuilder {
           tile: ev.getTile().getId(),
           position: this.pos(ev.getPosition()),
           rotation: this.rotationToPrimitive(ev.getRotation()),
+          // TS-only: a tile won at the Bazaar, placed from the supply (stripped in parity)
+          ...(ev.getSource() !== null ? { source: ev.getSource() } : {}),
         });
         volcanoTile = ev.getTile().getTileModifiers().contains(DragonCapability.VOLCANO);
       } else if (ev instanceof TileDiscardedEvent) {

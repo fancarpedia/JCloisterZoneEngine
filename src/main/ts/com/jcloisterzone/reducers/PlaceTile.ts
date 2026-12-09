@@ -11,7 +11,7 @@ import { ShortEdge } from "../board/ShortEdge.js";
 import type { Tile } from "../board/Tile.js";
 import { FeaturePointer } from "../board/pointer/FeaturePointer.js";
 import { PlayEventMeta } from "../event/PlayEvent.js";
-import { TilePlacedEvent } from "../event/TilePlacedEvent.js";
+import { TilePlacedEvent, type TilePlacedSource } from "../event/TilePlacedEvent.js";
 import { City } from "../feature/City.js";
 import { type EdgeFeature, isInstanceOfEdgeFeature } from "../feature/EdgeFeature.js";
 import type { Feature } from "../feature/Feature.js";
@@ -42,6 +42,8 @@ export class PlaceTile implements Reducer {
     private readonly tile: Tile,
     private readonly pos: Position,
     private readonly rot: Rotation,
+    /** TS-only: where the tile came from when not drawn (a Bazaar tile from the supply) */
+    private readonly source: TilePlacedSource | null = null,
   ) {}
 
   private findMultiEdges(city: City): void {
@@ -200,7 +202,7 @@ export class PlaceTile implements Reducer {
 
     state = state.updateFeatureMap(this.fpUpdate);
     state = state.appendEvent(
-      new TilePlacedEvent(PlayEventMeta.createWithActivePlayer(state), this.tile, this.pos, this.rot),
+      new TilePlacedEvent(PlayEventMeta.createWithActivePlayer(state), this.tile, this.pos, this.rot, this.source),
     );
     for (const cap of state.getCapabilities().toSeq()) {
       state = cap.onTilePlaced(state, placedTile);
