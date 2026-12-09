@@ -32,6 +32,7 @@ import { TunnelCapability } from "../game/capability/TunnelCapability.js";
 import { FerriesCapability } from "../game/capability/FerriesCapability.js";
 import { BardsLuteCapability } from "../game/capability/BardsLuteCapability.js";
 import { CurdCheeseCapability } from "../game/capability/CurdCheeseCapability.js";
+import { RoyalPrivilegesCapability } from "../game/capability/RoyalPrivilegesCapability.js";
 import { LittleBuildingsCapability } from "../game/capability/LittleBuildingsCapability.js";
 import { TowerCapability } from "../game/capability/TowerCapability.js";
 import type { Token } from "../game/Token.js";
@@ -90,6 +91,9 @@ function resolveToken(name: string): Token {
   }
   if (name === "CURD_CHEESE") {
     return CurdCheeseCapability.CurdCheeseToken.CURD_CHEESE;
+  }
+  if (name === "ROYAL_PRIVILEGE") {
+    return RoyalPrivilegesCapability.RoyalPrivilegeToken.ROYAL_PRIVILEGE;
   }
   throw new Error("Unknown token " + name);
 }
@@ -197,6 +201,8 @@ export class MessageParser {
       case "TILE_CONFIRM": {
         const m = new TilePlacementConfirmMessage();
         if (p.random !== undefined && p.random !== null) m.setRandom(p.random as number);
+        // TS-only: the Royal Privilege token's chosen rotation
+        if (p.rotation !== undefined && p.rotation !== null) m.setRotation(p.rotation as number);
         return m;
       }
       case "CIRCLE_REMOVE_OR_DEPLOY":
@@ -335,7 +341,9 @@ export class MessageParser {
       return { type: "BAZAAR_BUY_OR_SELL", payload: { value: msg.getValue() } };
     }
     if (msg instanceof TilePlacementConfirmMessage) {
-      return { type: "TILE_CONFIRM", payload: {} };
+      // TS-only: the Royal Privilege token's chosen rotation
+      const rotation = msg.getRotation();
+      return { type: "TILE_CONFIRM", payload: rotation === null ? {} : { rotation } };
     }
     if (msg instanceof ShepherdPlacementConfirmMessage) {
       return { type: "SHEPHERD_CONFIRM", payload: {} };

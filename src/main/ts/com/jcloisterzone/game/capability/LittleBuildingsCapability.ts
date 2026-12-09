@@ -2,6 +2,7 @@ import { HashMap, type Map as VMap } from "../../../../io/vavr/Map.js";
 import { HashSet, type Set } from "../../../../io/vavr/Set.js";
 import type { Seq } from "../../../../io/vavr/Seq.js";
 import { List } from "../../../../io/vavr/SeqTypes.js";
+import { Tuple2 } from "../../../../io/vavr/Tuple.js";
 import { JavaEnum } from "../../../../lang/JavaEnum.js";
 import type { Position } from "../../board/Position.js";
 import { LittleBuildingAction } from "../../action/LittleBuildingAction.js";
@@ -9,7 +10,7 @@ import type { PlayerAction } from "../../action/PlayerAction.js";
 import { ScoreMeeplePositionsPointer } from "../../board/pointer/ScoreMeeplePositionsPointer.js";
 import { ExprItem } from "../../event/ExprItem.js";
 import { PointsExpression } from "../../event/PointsExpression.js";
-import { ReceivedPoints } from "../../event/ScoreEvent.js";
+import { ReceivedPoints, type ScoredMeeple } from "../../event/ScoreEvent.js";
 import type { Special } from "../../figure/Special.js";
 import { isInstanceOfLittleBuildingsBonusAffected } from "./trait/LittleBuildingsBonusAffected.js";
 import { Capability } from "../Capability.js";
@@ -74,9 +75,13 @@ export class LittleBuildingsCapability extends Capability<
     const items = LittleBuildingsCapability.getBuildingsPoints(state, List.ofAll(buildings));
     if (items.isEmpty()) return bonusPoints;
     const name = figure.getLittleBuildingsExprName() + (isFinal ? ".incomplete" : "");
-    const source = new ScoreMeeplePositionsPointer(figure.getDeployment(state)!, figure.getId(), positions);
+    const deployment = figure.getDeployment(state)!;
+    const source = new ScoreMeeplePositionsPointer(deployment, figure.getId(), positions);
+    // like the figure's own score: the bonus carries the figure where it stood (the history draws
+    // it there even after it has gone back to its owner)
+    const scored = List.of(new Tuple2(figure, deployment)) as unknown as List<ScoredMeeple>;
     return bonusPoints.append(
-      new ReceivedPoints(new PointsExpression(name, items), figure.getPlayer(), source),
+      new ReceivedPoints(new PointsExpression(name, items), figure.getPlayer(), source, scored),
     ) as List<ReceivedPoints>;
   }
 

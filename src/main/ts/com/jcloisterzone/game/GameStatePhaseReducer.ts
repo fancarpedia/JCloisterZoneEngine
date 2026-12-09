@@ -31,6 +31,8 @@ import { BigTopPhase } from "./phase/BigTopPhase.js";
 import { DragonPhase } from "./phase/DragonPhase.js";
 import { TilePlacementConfirmPhase } from "./phase/TilePlacementConfirmPhase.js";
 import { CourierPhase } from "./phase/CourierPhase.js";
+import { RoyalPrivilegePlacementPhase } from "./phase/RoyalPrivilegePlacementPhase.js";
+import { RoyalPrivilegesCapability } from "./capability/RoyalPrivilegesCapability.js";
 import type { Phase } from "./phase/Phase.js";
 import { RewindActionContainer } from "./phase/RewindActionContainer.js";
 import { FairyPhase } from "./phase/FairyPhase.js";
@@ -100,6 +102,10 @@ export class GameStatePhaseReducer {
     }
     const cleanUpTurnPartPhase = new CleanUpTurnPartPhase(rng, next);
     next = cleanUpTurnPartPhase;
+    // Royal Privileges: the very last step of a turn part, after the Courier (owner ruling)
+    if (setup.contains(RoyalPrivilegesCapability as never)) {
+      next = new RoyalPrivilegePlacementPhase(rng, next);
+    }
     if (setup.contains(CourierCapability as never)) {
       next = new CourierPhase(rng, next);
     }
@@ -180,7 +186,7 @@ export class GameStatePhaseReducer {
     if (setup.contains(GoldminesCapability as never)) {
       next = new GoldPiecePhase(rng, next);
     }
-    if (setup.contains(MeteoriteCapability as never)) {
+    if (setup.contains(MeteoriteCapability as never) || setup.contains(RoyalPrivilegesCapability as never)) {
       next = new TilePlacementConfirmPhase(rng, next);
     }
     const tilePhase = new TilePhase(rng, next);

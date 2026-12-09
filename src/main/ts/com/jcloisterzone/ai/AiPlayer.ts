@@ -1,5 +1,7 @@
 import { Vector } from "../../../io/vavr/SeqTypes.js";
 import { ConfirmAction } from "../action/ConfirmAction.js";
+import { TilePlacementConfirmAction } from "../action/TilePlacementConfirmAction.js";
+import { TilePlacementConfirmMessage } from "../io/message/TilePlacementConfirmMessage.js";
 import type { PlayerAction } from "../action/PlayerAction.js";
 import { CommitMessage } from "../io/message/CommitMessage.js";
 import { PassMessage } from "../io/message/PassMessage.js";
@@ -19,6 +21,10 @@ export abstract class AiPlayer {
     let messages = as.getActions().flatMap((action) => {
       if (action instanceof ConfirmAction) {
         return Vector.of(new CommitMessage() as unknown as ReplayableMessage);
+      }
+      // a field-less confirmation (crater tile, a tile on a royal privilege token)
+      if (action instanceof TilePlacementConfirmAction) {
+        return Vector.of(new TilePlacementConfirmMessage() as unknown as ReplayableMessage);
       }
       const a = action as PlayerAction<unknown>;
       return a

@@ -228,6 +228,8 @@ function stripScoredMeeples(v: unknown): void {
     if (o.type === "token-received") delete o.golds;
     // TS-only: the meeples a deployed one joined (crop circle)
     delete o.alongside;
+	// TS-only: a tile on a Royal Privilege token asks for the token's rotation
+	delete o.royalPrivilege;
     // TS-only: a tile placed from the supply (won at the Bazaar)
     if (o.type === "tile-placed") delete o.source;
     for (const k of Object.keys(o)) stripScoredMeeples(o[k]);
