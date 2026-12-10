@@ -31,11 +31,15 @@ export class KingCapability extends Capability<Model> {
   override onTurnScoring(state: GameState, completed: HashMap<Scoreable, ScoreFeatureReducer>): GameState {
     let maxCitySize = this.getModel(state)._2;
     let completedCitiesThisTurn = 0;
+    // TS-only: the cities counted by a continuous score, lit in the history
+    const counted: FeaturePointer[] = [];
     let biggestCityCompleted: City | null = null;
 
     for (const feature of completed.keySet()) {
       if (feature instanceof City) {
         completedCitiesThisTurn++;
+        const fp = state.getFeaturePointer(feature);
+        if (fp) counted.push(fp);
         const citySize = feature.getTilePositions().size();
         if (citySize > maxCitySize) {
           maxCitySize = citySize;
@@ -51,7 +55,7 @@ export class KingCapability extends Capability<Model> {
           new PointsExpression("king", new ExprItem(completedCitiesThisTurn, "cities", completedCitiesThisTurn)),
           currentHolder,
           null,
-        );
+        ).withInvolved(counted);
         state = new AddPoints(rp, false).apply(state);
       }
     }

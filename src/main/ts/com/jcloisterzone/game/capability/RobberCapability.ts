@@ -29,11 +29,15 @@ export class RobberCapability extends Capability<Model> {
   override onTurnScoring(state: GameState, completed: HashMap<Scoreable, ScoreFeatureReducer>): GameState {
     let maxRoadSize = this.getModel(state)._2;
     let completedRoadsThisTurn = 0;
+    // TS-only: the roads counted by a continuous score, lit in the history
+    const counted: FeaturePointer[] = [];
     let longestRoadCompleted: Road | null = null;
 
     for (const feature of completed.keySet()) {
       if (feature instanceof Road) {
         completedRoadsThisTurn++;
+        const fp = state.getFeaturePointer(feature);
+        if (fp) counted.push(fp);
         const roadSize = feature.getTilePositions().size();
         if (roadSize > maxRoadSize) {
           maxRoadSize = roadSize;
@@ -49,7 +53,7 @@ export class RobberCapability extends Capability<Model> {
           new PointsExpression("robber", new ExprItem(completedRoadsThisTurn, "roads", completedRoadsThisTurn)),
           currentHolder,
           null,
-        );
+        ).withInvolved(counted);
         state = new AddPoints(rp, false).apply(state);
       }
     }
