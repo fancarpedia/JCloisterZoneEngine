@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         # Node 16 = the runtime the FanCloisterZone client spawns the engine with.
-        node-version: [ '16.x' ]
+        node-version: [ '22.x' ]
 
     steps:
       - uses: actions/checkout@v4

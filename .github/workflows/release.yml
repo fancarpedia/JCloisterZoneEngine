@@ -19,7 +19,9 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '16.x'      # match the client runtime; esbuild 0.21 + --target=node16
+          # the client's build node (FanCloisterZone builds with Node 22). The bundle itself still
+          # targets node16 (esbuild --target=node16), so older app versions can run it too
+          node-version: '22.x'
           cache: 'npm'
 
       - name: Install dependencies
