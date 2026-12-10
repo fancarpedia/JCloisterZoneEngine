@@ -7,7 +7,12 @@
   "clock": 66859,
   "test": {
     "description": "Abbey element is an integer count: with abbey=3 each player starts with 3 abbey tiles (ABBEY_TILE token), placeable later via TileFromSupplyPhase. No hole forms in these six turns, so play is normal drawing throughout.",
-    "assertions": []
+    "assertions": [
+      "Alice has 0 points",
+      "Bob has 0 points",
+      "Tile pack has 65 tiles",
+      "Available actions: TilePlacement,AM/A"
+    ]
   },
   "setup": {
     "sets": {

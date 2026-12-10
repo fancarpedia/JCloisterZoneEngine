@@ -64,24 +64,6 @@
           "feature": "Road",
           "location": "WE"
         },
-        "meepleId": "0.small.1"
-      }
-    },
-    {
-      "type": "UNDO",
-      "payload": {}
-    },
-    {
-      "type": "DEPLOY_MEEPLE",
-      "payload": {
-        "pointer": {
-          "position": [
-            1,
-            0
-          ],
-          "feature": "Road",
-          "location": "WE"
-        },
         "meepleId": "0.big.1"
       }
     },
