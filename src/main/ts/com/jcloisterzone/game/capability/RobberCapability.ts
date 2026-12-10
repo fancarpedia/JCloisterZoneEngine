@@ -90,6 +90,10 @@ export class RobberCapability extends Capability<Model> {
     let itemName = "robber";
     let count: number | null = null;
     let points: number;
+    // TS-only: what the points were for, lit in the history — the Robber Baron's road, or every
+    // completed road counted
+    const robberRoad = this.getModel(state)._1;
+    let involved: FeaturePointer[] = robberRoad ? [robberRoad] : [];
     if (rule === "10/20") {
       points = 10;
     } else if (rule === "15/40") {
@@ -103,8 +107,15 @@ export class RobberCapability extends Capability<Model> {
       itemName = "roads";
       points = this.countCompletedRoads(state);
       count = points;
+      involved = [];
+      for (const r of state.getFeatures(Road)) {
+        if (!r.isCompleted(state)) continue;
+        const fp = state.getFeaturePointer(r);
+        if (fp) involved.push(fp);
+      }
     }
-    const rp = new ReceivedPoints(new PointsExpression("robber", new ExprItem(count, itemName, points)), player, null);
+    const rp = new ReceivedPoints(new PointsExpression("robber", new ExprItem(count, itemName, points)), player, null)
+      .withInvolved(involved);
     return new AddPoints(rp, false, true).apply(state);
   }
 

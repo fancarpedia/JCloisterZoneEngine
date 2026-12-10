@@ -9,6 +9,7 @@ import { TokenReceivedEvent } from "../../event/TokenReceivedEvent.js";
 import { City } from "../../feature/City.js";
 import type { Completable } from "../../feature/Completable.js";
 import { CountCapability } from "./CountCapability.js";
+import { RobberCapability } from "./RobberCapability.js";
 import type { Scoreable } from "../../feature/Scoreable.js";
 import type { RandomGenerator } from "../../random/RandomGenerator.js";
 import { AddPoints } from "../../reducers/AddPoints.js";
@@ -92,6 +93,10 @@ export class KingCapability extends Capability<Model> {
     let itemName = "king";
     let count: number | null = null;
     let points: number;
+    // TS-only: what the points were for, lit in the history — the King's city, the Robber Baron's
+    // road too for King + Robber, or every completed city counted
+    const kingCity = this.getModel(state)._1;
+    let involved: FeaturePointer[] = kingCity ? [kingCity] : [];
     if (rule === "10/20") {
       points = 10;
     } else if (rule === "15/40") {
@@ -100,6 +105,8 @@ export class KingCapability extends Capability<Model> {
         exprName = "king+robber";
         itemName = "king+robber";
         points = 40;
+        const robberRoad = state.getCapabilityModel<Model>(RobberCapability as never)?._1 ?? null;
+        if (robberRoad) involved = [...involved, robberRoad];
       } else {
         points = 15;
       }
@@ -107,10 +114,23 @@ export class KingCapability extends Capability<Model> {
       itemName = "cities";
       points = this.countCompletedCities(state);
       count = points;
+      involved = this.completedCityPointers(state);
     }
 
-    const rp = new ReceivedPoints(new PointsExpression(exprName, new ExprItem(count, itemName, points)), player, null);
+    const rp = new ReceivedPoints(new PointsExpression(exprName, new ExprItem(count, itemName, points)), player, null)
+      .withInvolved(involved);
     return new AddPoints(rp, false, true).apply(state);
+  }
+
+  /** One pointer per completed city (the City of Carcassonne has none). */
+  private completedCityPointers(state: GameState): FeaturePointer[] {
+    const out: FeaturePointer[] = [];
+    for (const c of state.getFeatures(City)) {
+      if (!c.isCompleted(state)) continue;
+      const fp = state.getFeaturePointer(c);
+      if (fp) out.push(fp);
+    }
+    return out;
   }
 
   countCompletedCities(state: GameState): number {
