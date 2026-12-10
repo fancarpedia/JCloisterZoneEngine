@@ -119,7 +119,7 @@ describe("Royal Privileges — scoring board", () => {
 });
 
 type State = Record<string, unknown>;
-type Tokens = { ROYAL_PRIVILEGE: Array<[number, number]>; ROYAL_PRIVILEGE_PILES: Record<string, number>; ROYAL_PRIVILEGE_REVEALED: Array<{ position: [number, number]; type: string; rotation: number }> };
+type Tokens = { ROYAL_PRIVILEGE: Array<[number, number]>; ROYAL_PRIVILEGE_PILES: Record<string, number>; ROYAL_PRIVILEGE_REVEALED: Array<{ position: [number, number]; type: string; rotation: number }>; ROYAL_PRIVILEGE_PENDING?: { position: [number, number]; rotation: number; id: string } };
 type Item = { type: string; options?: Array<[number, number]>; pile?: number };
 
 /** The 8 cells around a centre: placing a monastery there completes it at once (9 points). */
@@ -234,14 +234,18 @@ describe("Royal Privileges — turn flow", () => {
     g.commit();
     expect(g.state.phase).toBe("TilePhase");
 
-    // turn 4: a tile on the token's spot — the confirmation reveals it
+    // turn 4: a tile on the token's spot is not placed yet — the token is revealed first
     g.place(2, 0);
-    expect(g.state.phase).toBe("TilePlacementConfirmPhase");
+    expect(g.state.phase).toBe("TilePhase");
+    expect(g.tokens().ROYAL_PRIVILEGE_PENDING?.position).toEqual([2, 0]);
+    expect(g.tokens().ROYAL_PRIVILEGE).toEqual([[2, 0]]);
+    // the confirmation reveals the token, then places the tile
     g.send({ type: "TILE_CONFIRM", payload: { random: 0.6 }, player: 0 });
     const revealed = g.tokens().ROYAL_PRIVILEGE_REVEALED;
     expect(revealed).toHaveLength(1);
     expect(revealed[0].position).toEqual([2, 0]);
     expect(g.tokens().ROYAL_PRIVILEGE).toEqual([]);
+    expect(g.tokens().ROYAL_PRIVILEGE_PENDING).toBeUndefined();
     // the only meeple on the board stands at (0,2): offset (-2, +2) from the token
     const counted = RP.inArea(revealed[0].type, revealed[0].rotation, -2, 2) ? 1 : 0;
     expect(g.points()).toBe(18 + counted);

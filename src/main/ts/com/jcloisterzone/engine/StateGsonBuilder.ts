@@ -320,6 +320,16 @@ export class StateGsonBuilder {
           type: r.type,
           rotation: r.rotation,
         }));
+        // a tile laid on a token, held back until the token is revealed (the player is choosing
+        // the token's rotation): shaped like a placed tile, so the client can show it lying there
+        if (rp.pending) {
+          const msg = rp.pending.message as { getTileId(): string | null; getRotation(): Rotation | null };
+          out.ROYAL_PRIVILEGE_PENDING = {
+            position: this.pos(rp.pending.pos),
+            rotation: this.rotationToPrimitive(msg.getRotation()!),
+            id: msg.getTileId(),
+          };
+        }
       }
     }
     // Goldmines — gold token placements (emitted, possibly empty, when capability present)

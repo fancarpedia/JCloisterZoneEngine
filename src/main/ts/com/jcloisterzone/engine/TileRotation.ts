@@ -35,7 +35,7 @@ export interface TileRotationContext {
  * is secret, so the engine offers an opaque "place from hand" and only works the options out when
  * the reveal arrives. Do the same here - draw the tile from that state's pack by id and ask.
  */
-function legalRotations(state: GameState, tileId: string, position: Position): Rotation[] {
+export function legalRotations(state: GameState, tileId: string, position: Position): Rotation[] {
   // The placement action that offered THIS tile. Tile From Supply offers several at once (the
   // abbey, a Kingdom Palace, hand tiles…), so look through all of them and match the tile id —
   // taking just the first action, by position only, read another tile's angles (e.g. the abbey's

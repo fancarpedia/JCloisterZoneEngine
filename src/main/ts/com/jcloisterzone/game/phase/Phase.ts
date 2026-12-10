@@ -4,6 +4,11 @@ import type { Message } from "../../io/message/Message.js";
 import { PassMessage } from "../../io/message/PassMessage.js";
 import { PayRansomMessage } from "../../io/message/PayRansomMessage.js";
 import { PayRansom } from "../../reducers/PayRansom.js";
+import { PlaceTileMessage } from "../../io/message/PlaceTileMessage.js";
+import { PlacePreDrawnMessage } from "../../io/message/PlacePreDrawnMessage.js";
+import { TilePlacementConfirmMessage } from "../../io/message/TilePlacementConfirmMessage.js";
+import { legalRotations } from "../../engine/TileRotation.js";
+import { RoyalPrivilegesCapability } from "../capability/RoyalPrivilegesCapability.js";
 import { MessageNotHandledException } from "../MessageNotHandledException.js";
 import { Flag } from "../state/Flag.js";
 import type { GameState } from "../state/GameState.js";
@@ -104,6 +109,29 @@ export abstract class Phase {
 
   /** Applies a message to this phase (exact message-class match). */
   dispatchMessage(state: GameState, message: Message): StepResult {
+    // Royal Privileges: a tile laid over a face-down token is not placed yet - the token is
+    // revealed first. The placement is held back and the player asked for the token's rotation;
+    // that confirmation reveals the token and then applies the held-back placement here, as if it
+    // had just been sent (in whichever phase laid the tile: drawn, pre-drawn, from the supply, …).
+    if (message instanceof TilePlacementConfirmMessage && RoyalPrivilegesCapability.getPending(state) !== null) {
+      const revealed = RoyalPrivilegesCapability.revealPending(state, this.getRandom(), message.getRotation());
+      state = revealed.state;
+      message = revealed.message as Message;
+    } else if (message instanceof PlaceTileMessage || message instanceof PlacePreDrawnMessage) {
+      const pos = message.getPosition();
+      const rot = message.getRotation();
+      const tileId = message.getTileId();
+      if (
+        pos !== null &&
+        rot !== null &&
+        tileId !== null &&
+        RoyalPrivilegesCapability.boardTokenAt(state, pos) !== null &&
+        // only a legal placement waits for the reveal; an illegal one is refused by its handler
+        legalRotations(state, tileId, pos).some((r) => r.ordinal() === rot.ordinal())
+      ) {
+        return this.promote(RoyalPrivilegesCapability.deferPlacement(state, pos, message));
+      }
+    }
     const handler = this.messageHandlers().get((message as object).constructor as Function);
     if (!handler) {
       throw new MessageNotHandledException(

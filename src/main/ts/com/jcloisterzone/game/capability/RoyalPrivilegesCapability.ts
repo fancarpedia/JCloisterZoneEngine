@@ -10,6 +10,9 @@ import { Follower } from "../../figure/Follower.js";
 import type { Player } from "../../Player.js";
 import type { RandomGenerator } from "../../random/RandomGenerator.js";
 import { AddPoints } from "../../reducers/AddPoints.js";
+import { TilePlacementConfirmAction } from "../../action/TilePlacementConfirmAction.js";
+import { ActionsState } from "../state/ActionsState.js";
+import { Flag } from "../state/Flag.js";
 import { Capability } from "../Capability.js";
 import type { Token } from "../Token.js";
 import type { GameState } from "../state/GameState.js";
@@ -25,9 +28,11 @@ import type { GameState } from "../state/GameState.js";
  *    token (the last pile crossed) and lays it face down on an EMPTY spot with tiles on at least 2
  *    of its 4 edges. They score 1 point per meeple on the orthogonally adjacent tiles (max 10);
  *    these points never trigger another placement. No legal spot → the token stays in the pile.
- *  - A tile placed on a token's spot reveals it (TilePlacementConfirmPhase, which brings a fresh
- *    random): the token lies in a random rotation, and the turn player scores 1 point per meeple in
- *    the privileged area it shows (max 10). The token is then out of the game.
+ *  - A tile laid on a token's spot reveals it BEFORE the tile is placed: the placement is held
+ *    back (`pending`, see Phase.dispatchMessage), the player chooses the token's rotation
+ *    (TILE_CONFIRM, which brings a fresh random), the token is revealed and the turn player scores
+ *    1 point per meeple in the privileged area it shows (max 10), and only then is the tile placed,
+ *    with everything its placement sets off. The token is then out of the game.
  *  - When the last token leaves the scoring board, the revealed tokens are shuffled and dealt
  *    again (also when piles are empty and a token is revealed later). Unturned tokens stay.
  *
@@ -65,6 +70,7 @@ export class RoyalPrivilegesCapability extends Capability<RoyalPrivilegesModel> 
       turnStart: RoyalPrivilegesCapability.scores(state),
       queue: null,
       revealed: [],
+      pending: null,
     };
     return this.setModel(state, model);
   }
@@ -247,14 +253,60 @@ export class RoyalPrivilegesCapability extends Capability<RoyalPrivilegesModel> 
     );
   }
 
+  /** A token was revealed at `pos`: the tile lying there was laid on a token. */
+  static revealedAt(state: GameState, pos: Position): boolean {
+    return RoyalPrivilegesCapability.getModel(state)?.revealed.some((r) => r.pos.equals(pos)) ?? false;
+  }
+
+  /** The tile placement held back until the token under it is revealed, or null. */
+  static getPending(state: GameState): PendingPlacement | null {
+    return RoyalPrivilegesCapability.getModel(state)?.pending ?? null;
+  }
+
   /**
-   * Reveal the token lying where the turn player just put a tile (called from the tile
-   * confirmation, with its fresh random): draw its kind from its generation's unknown tokens, turn
-   * it `rotation` quarter turns (the player's choice; drawn at random when null — older games),
-   * score the area for the turn player, and take the token out of the game.
+   * Hold back the placement `message` of a tile on the token at `pos`: keep it (with the actions it
+   * answered) and ask the active player for the token's rotation instead. The board is unchanged.
    */
-  static reveal(state: GameState, random: RandomGenerator, chosenRotation: number | null = null): GameState {
-    const pos = state.getLastPlaced()!.getPosition();
+  static deferPlacement(state: GameState, pos: Position, message: unknown): GameState {
+    const actions = state.getPlayerActions();
+    state = state.mapCapabilityModel<RoyalPrivilegesModel>(RoyalPrivilegesCapability as never, (m) => ({
+      ...m,
+      pending: { pos, message, actions },
+    }));
+    return state.setPlayerActions(new ActionsState(state.getActivePlayer()!, new TilePlacementConfirmAction(true), false));
+  }
+
+  /**
+   * The rotation was chosen: reveal the token under the held-back placement and give back the
+   * actions it answered, so the placement message can now be applied as if just sent.
+   */
+  static revealPending(
+    state: GameState,
+    random: RandomGenerator,
+    rotation: number | null,
+  ): { state: GameState; message: unknown } {
+    const pending = RoyalPrivilegesCapability.getPending(state)!;
+    if (rotation !== null && !(Number.isInteger(rotation) && rotation >= 0 && rotation <= 3)) {
+      throw new Error("Invalid royal privilege rotation " + String(rotation));
+    }
+    state = RoyalPrivilegesCapability.reveal(state, random, pending.pos, rotation);
+    state = state.mapCapabilityModel<RoyalPrivilegesModel>(RoyalPrivilegesCapability as never, (m) => ({
+      ...m,
+      pending: null,
+    }));
+    // the reveal commits the tile as it lies: no more turning it (and a crater on the token rolls
+    // its impact die without asking - TilePlacementConfirmPhase)
+    state = state.addFlag(Flag.TILE_ROTATION_DISALLOWED);
+    return { state: state.setPlayerActions(pending.actions), message: pending.message };
+  }
+
+  /**
+   * Reveal the token at `pos`, where the turn player is laying a tile (with the confirmation's
+   * fresh random): draw its kind from its generation's unknown tokens, turn it `rotation` quarter
+   * turns (the player's choice; drawn at random when null — older games), score the area for the
+   * turn player, and take the token out of the game.
+   */
+  static reveal(state: GameState, random: RandomGenerator, pos: Position, chosenRotation: number | null = null): GameState {
     const token = RoyalPrivilegesCapability.boardTokenAt(state, pos);
     if (token === null) return state;
     const m = RoyalPrivilegesCapability.getModel(state)!;
@@ -317,6 +369,16 @@ export interface RoyalPrivilegesModel {
   readonly queue: ReadonlyArray<{ readonly player: number; readonly from: number; readonly to: number }> | null;
   /** Every reveal of the game, for the client (position, kind, rotation). */
   readonly revealed: ReadonlyArray<{ readonly pos: Position; readonly type: string; readonly rotation: number }>;
+  /** A tile placement on a token, held back until the token is revealed; null = none. */
+  readonly pending?: PendingPlacement | null;
+}
+
+/** A tile placement waiting for the reveal of the token at `pos`: the placement message and the
+ *  actions it answered (given back before it is applied). */
+export interface PendingPlacement {
+  readonly pos: Position;
+  readonly message: unknown;
+  readonly actions: ActionsState | null;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
