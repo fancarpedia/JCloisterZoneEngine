@@ -229,6 +229,15 @@ export class Engine {
 
     // UNDO reverts to the last markUndo snapshot (port of Engine.java UndoMessage path)
     if (entry.type === "UNDO") {
+      // Never undo into the previous turn. A move made for the turn before (Royal Privileges: the
+      // token another player's scoring gave this player, laid while that turn ends) leaves an undo
+      // point when the same player then starts their own turn; stepping back over it would take
+      // back the previous turn. Only the moves of the current turn can be undone.
+      const previous = this.game!.peekUndo()?.getState().getTurnPlayer() ?? null;
+      const current = this.state!.getTurnPlayer();
+      if (previous !== null && current !== null && !previous.equals(current)) {
+        return this.error("UNDO", "Undo is not available, it is the first move of the player's turn");
+      }
       this.game!.undo();
       this.state = this.game!.getState();
       return this.bulk ? null : this.serialize();
@@ -332,13 +341,13 @@ export class Engine {
   private handleRotateTile(payload: Record<string, unknown>): string | null {
     const ctx = tileRotationContext(this.game!);
     if (ctx === null) {
-      return this.error("the placed tile cannot be rotated");
+      return this.error("ROTATE_TILE", "the placed tile cannot be rotated");
     }
     const target = payload.rotation === undefined || payload.rotation === null
       ? nextRotation(ctx)
       : Rotation.valueOf(payload.rotation as string);
     if (!ctx.rotations.some((r) => r.ordinal() === target.ordinal())) {
-      return this.error("that rotation is not legal here");
+      return this.error("ROTATE_TILE", "that rotation is not legal here");
     }
 
     // Re-place the SAME way it was placed. A pre-draw tile came from the player's secret hand and
@@ -360,8 +369,8 @@ export class Engine {
     return this.bulk ? null : this.serialize();
   }
 
-  private error(message: string): string | null {
-    this.rejected.push({ type: "ROTATE_TILE", message });
+  private error(type: string, message: string): string | null {
+    this.rejected.push({ type, message });
     return this.bulk ? null : JSON.stringify({ type: "ERROR", payload: { message } });
   }
 
