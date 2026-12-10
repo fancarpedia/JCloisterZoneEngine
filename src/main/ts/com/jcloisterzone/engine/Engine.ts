@@ -238,10 +238,10 @@ export class Engine {
 
     // UNDO reverts to the last markUndo snapshot (port of Engine.java UndoMessage path)
     if (entry.type === "UNDO") {
-      // Never undo into the previous turn. A move made for the turn before (Royal Privileges: the
-      // token another player's scoring gave this player, laid while that turn ends) leaves an undo
-      // point when the same player then starts their own turn; stepping back over it would take
-      // back the previous turn. Only the moves of the current turn can be undone.
+      // Never undo into the previous turn. A move that ends a turn clears the undo history (see
+      // undoAllowed below), so this only guards against a snapshot that slipped through: stepping
+      // back over it would take back the previous turn. Only the moves of the current turn can be
+      // undone.
       const previous = this.game!.peekUndo()?.getState().getTurnPlayer() ?? null;
       const current = this.state!.getTurnPlayer();
       if (previous !== null && current !== null && !previous.equals(current)) {
@@ -259,6 +259,7 @@ export class Engine {
 
     const msg = this.parser.parse(entry);
     const oldActivePlayer = this.state!.getActivePlayer();
+    const oldTurnPlayer = this.state!.getTurnPlayer();
 
     // AI request: compute (but don't apply) the active player's move and reply with an
     // AI_MESSAGE wrapping it. The state is unchanged; the client applies the move itself.
@@ -304,17 +305,25 @@ export class Engine {
     // and place a different one; the server restores it to the hand. (Only the DRAW is final, and
     // that is a server-side deal that never reaches the engine replay.)
     const newActivePlayer = this.state.getActivePlayer();
+    const newTurnPlayer = this.state.getTurnPlayer();
     const isDragonMove =
       msg instanceof MoveNeutralFigureMessage && (msg.getFigureId() ?? "").includes("dragon");
     // A message that declares itself non-undoable (SCORE_FIRST) never leaves an undo point.
     // This matters even though COMMIT has already emptied the stack by the time scoring runs:
     // without it SCORE_FIRST (same player, no random) would push a FRESH undo point and the turn
     // player could retake the choice after seeing what it gave away.
+    // A move after which another player's turn has begun is never undoable either. A turn usually
+    // ends with a COMMIT, whose random already clears the history; but Royal Privileges ends it
+    // with a PLACE_TOKEN of the player whose turn comes next (active before and after it), and
+    // that undo point let the new turn's player take back the previous turn.
+    const sameTurn =
+      oldTurnPlayer === null ? newTurnPlayer === null : newTurnPlayer !== null && newTurnPlayer.equals(oldTurnPlayer);
     const undoAllowed =
       (!isRandomChanging || msgRandom === null || msgRandom === undefined) &&
       newActivePlayer !== null &&
       oldActivePlayer !== null &&
       newActivePlayer.equals(oldActivePlayer) &&
+      sameTurn &&
       !isDragonMove &&
       !isInstanceOfNonUndoableMessage(msg);
 
