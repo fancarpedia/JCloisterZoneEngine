@@ -107,6 +107,9 @@ describe("ROTATE_TILE", () => {
   it("is refused when nothing has been placed", () => {
     const res = JSON.parse(engine.processInput(JSON.stringify({ type: "ROTATE_TILE", payload: { rotation: "R90" } }))!);
     expect(res.type).toBe("ERROR");
+    // a code the client translates (errors.<code>), with the English text as the fallback
+    expect(res.payload.code).toBe("rotate-tile-not-possible");
+    expect(res.payload.message).toBe("The placed tile cannot be rotated");
   });
 
   it("is refused once the placement is no longer the last move", () => {
@@ -116,6 +119,7 @@ describe("ROTATE_TILE", () => {
     send("PASS", {});
     const res = JSON.parse(engine.processInput(JSON.stringify({ type: "ROTATE_TILE", payload: { rotation: "R90" } }))!);
     expect(res.type).toBe("ERROR");
+    expect(res.payload.code).toBe("rotate-tile-not-possible");
   });
 });
 
@@ -190,5 +194,7 @@ describe("ROTATE_TILE without an explicit angle", () => {
     if (illegal === undefined) return; // this square happens to allow all four
     const res = JSON.parse(engine.processInput(JSON.stringify({ type: "ROTATE_TILE", payload: { rotation: "R" + illegal } }))!);
     expect(res.type).toBe("ERROR");
+    expect(res.payload.code).toBe("rotate-tile-illegal");
+    expect(res.payload.message).toBe("That rotation is not legal here");
   });
 });
