@@ -92,11 +92,20 @@ export class Engine {
     }
   }
 
-  /** `{type:"ERROR", payload:{code:"game-setup", message}}` for a failed GAME_SETUP. */
+  /** The ERROR reply for a failed GAME_SETUP (see {@link errorReply}). */
   private setupErrorReply(): string {
+    return Engine.errorReply("game-setup", "Game setup failed: " + this.setupError, { error: this.setupError });
+  }
+
+  /**
+   * `{type:"ERROR", payload:{code, message, params?}}` - the one shape of every engine error.
+   * `code` is a stable id: the client shows the locale text `errors.<code>` (filled with `params`)
+   * when its locale has it, and the English `message` otherwise.
+   */
+  private static errorReply(code: string, message: string, params?: Record<string, unknown>): string {
     return JSON.stringify({
       type: "ERROR",
-      payload: { code: "game-setup", message: "Game setup failed: " + this.setupError },
+      payload: params === undefined ? { code, message } : { code, message, params },
     });
   }
 
@@ -236,7 +245,7 @@ export class Engine {
       const previous = this.game!.peekUndo()?.getState().getTurnPlayer() ?? null;
       const current = this.state!.getTurnPlayer();
       if (previous !== null && current !== null && !previous.equals(current)) {
-        return this.error("UNDO", "Undo is not available, it is the first move of the player's turn");
+        return this.error("UNDO", "undo-previous-turn", "Undo is not available, it is the first move of the player's turn");
       }
       this.game!.undo();
       this.state = this.game!.getState();
@@ -341,13 +350,13 @@ export class Engine {
   private handleRotateTile(payload: Record<string, unknown>): string | null {
     const ctx = tileRotationContext(this.game!);
     if (ctx === null) {
-      return this.error("ROTATE_TILE", "the placed tile cannot be rotated");
+      return this.error("ROTATE_TILE", "rotate-tile-not-possible", "The placed tile cannot be rotated");
     }
     const target = payload.rotation === undefined || payload.rotation === null
       ? nextRotation(ctx)
       : Rotation.valueOf(payload.rotation as string);
     if (!ctx.rotations.some((r) => r.ordinal() === target.ordinal())) {
-      return this.error("ROTATE_TILE", "that rotation is not legal here");
+      return this.error("ROTATE_TILE", "rotate-tile-illegal", "That rotation is not legal here");
     }
 
     // Re-place the SAME way it was placed. A pre-draw tile came from the player's secret hand and
@@ -369,9 +378,10 @@ export class Engine {
     return this.bulk ? null : this.serialize();
   }
 
-  private error(type: string, message: string): string | null {
+  /** Refuse the `type` message: record it in `rejected` and reply with the ERROR (see errorReply). */
+  private error(type: string, code: string, message: string, params?: Record<string, unknown>): string | null {
     this.rejected.push({ type, message });
-    return this.bulk ? null : JSON.stringify({ type: "ERROR", payload: { message } });
+    return this.bulk ? null : Engine.errorReply(code, message, params);
   }
 
   private serialize(): string {
