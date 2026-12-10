@@ -1,18 +1,12 @@
 {
-  "appVersion": "7.3.0-alpha.1",
-  "gameId": "10f9cd7f9d844ded8de5c596f2efdeda",
+  "appVersion": "7.4.0-alpha.7",
+  "gameId": "1",
   "name": "",
-  "initialRandom": 0.0,
-  "created": "2021-05-22T18:00:08.652Z",
-  "clock": 78836,
-  "test": {
-    "description": "Challenged monastery gets 0 points",
-    "assertions": [
-      "Alice has 9 points",
-      "Bob has 0 points"
-    ]
-  },
+  "initialRandom": 0,
+  "created": "2026-12-10T22:53:31.357Z",
+  "clock": 144992,
   "setup": {
+    "options": {},
     "sets": {
       "basic:1": 1,
       "cult/6": 1
@@ -31,19 +25,19 @@
         "y": 0,
         "rotation": 0
       }
-    ],
-    "options": {}
+    ]
   },
   "players": [
     {
-      "name": "Alice",
+      "name": "Ariel",
       "slot": 0
     },
     {
-      "name": "Bob",
+      "name": "John",
       "slot": 1
     }
   ],
+  "chat": [],
   "replay": [
     {
       "type": "PLACE_TILE",
@@ -77,7 +71,7 @@
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.0
+        "random": 0
       },
       "player": 0,
       "clock": 3212
@@ -114,7 +108,7 @@
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.0
+        "random": 0
       },
       "player": 1,
       "clock": 14194
@@ -151,7 +145,7 @@
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.0
+        "random": 0
       },
       "player": 0,
       "clock": 34681
@@ -178,7 +172,7 @@
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.0
+        "random": 0
       },
       "player": 1,
       "clock": 38980
@@ -205,7 +199,7 @@
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.0
+        "random": 0
       },
       "player": 0,
       "clock": 41775
@@ -232,7 +226,7 @@
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.0
+        "random": 0
       },
       "player": 1,
       "clock": 48853
@@ -259,7 +253,7 @@
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.0
+        "random": 0
       },
       "player": 0,
       "clock": 50387
@@ -286,7 +280,7 @@
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.0
+        "random": 0
       },
       "player": 1,
       "clock": 52790
@@ -313,7 +307,7 @@
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.0
+        "random": 0
       },
       "player": 0,
       "clock": 55889
@@ -340,7 +334,7 @@
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.0
+        "random": 0
       },
       "player": 1,
       "clock": 57935
@@ -367,10 +361,128 @@
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.0
+        "random": 0
       },
       "player": 0,
       "clock": 63063
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "CU/SC",
+        "rotation": "R0",
+        "position": [
+          -2,
+          0
+        ]
+      },
+      "player": 1,
+      "clock": 68960
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            -2,
+            0
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "1.small.1"
+      },
+      "player": 1,
+      "clock": 69974
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.8775977805907146
+      },
+      "player": 1,
+      "clock": 70383
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/Rr",
+        "rotation": "R0",
+        "position": [
+          -1,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 73517
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 73792
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.2755339460035464
+      },
+      "player": 0,
+      "clock": 73800
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/Cc.1",
+        "rotation": "R180",
+        "position": [
+          -2,
+          -1
+        ]
+      },
+      "player": 1,
+      "clock": 75533
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 1,
+      "clock": 75790
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.7092077823720909
+      },
+      "player": 1,
+      "clock": 75805
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/RFr",
+        "rotation": "R0",
+        "position": [
+          -2,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 77366
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 79467
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.12943563710183992
+      },
+      "player": 0,
+      "clock": 79480
     }
   ],
   "gameAnnotations": {
@@ -385,7 +497,26 @@
       "BA/CFc+",
       "BA/RRRR",
       "BA/RFr",
-      "BA/C"
+      "BA/C",
+      "CU/SC"
+    ]
+  },
+  "test": {
+    "description": "Challenged Monastery",
+    "assertions": [
+      "Ariel scored shrine for 9 points at [1,0].",
+      "John scored monastery for 0 points at [0,1].",
+      "Ariel scored monastery for 9 points at [-1,0].",
+      "John scored shrine for 0 points at [-2,0].",
+      "Ariel has 18 points.",
+      "John has 0 points.",
+      "Phase is TilePhase",
+      "Turn player is John",
+      "Active player is John",
+      "Player can't pass",
+      "Available actions: TilePlacement,BA/CFC.2",
+      "TilePlacement BA/CFC.2 options: [0,2] - [90,270]; [0,-2] - [90,270]; [1,-2] - [0,180]; [-1,-2] - [90,270]; [2,2] - [90,270]; [2,-2] - [0,180]; [-3,0] - [0,180]; [-2,-2] - [90,270]; [-3,-1] - [0,180]; [-2,2] - [90,270]",
+      "Undo is not allowed"
     ]
   }
 }
