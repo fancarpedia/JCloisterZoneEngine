@@ -4,7 +4,10 @@ import type { PlacementOption } from "../../board/PlacementOption.js";
 import { Position } from "../../board/Position.js";
 import { FeaturePointer } from "../../board/pointer/FeaturePointer.js";
 import type { Tile } from "../../board/Tile.js";
+import { List } from "../../../../io/vavr/SeqTypes.js";
+import { Tuple2 } from "../../../../io/vavr/Tuple.js";
 import { ExprItem } from "../../event/ExprItem.js";
+import type { Follower } from "../../figure/Follower.js";
 import { PointsExpression } from "../../event/PointsExpression.js";
 import { ScoreEvent, ReceivedPoints } from "../../event/ScoreEvent.js";
 import { Monastery } from "../../feature/Monastery.js";
@@ -66,6 +69,8 @@ export class ShrineCapability extends Capability<void> {
     const completedSet = completedMonasteries[0] ?? null;
 
     const challenged: Monastery[] = [];
+    // the completed monastery / shrine that challenged each one (the history shows it with the 0)
+    const challengers = new globalThis.Map<Monastery, Monastery>();
     const seen = new globalThis.Set<Monastery>();
     for (const monastery of completedMonasteries) {
       const pos = monastery.getPlace().getPosition();
@@ -75,19 +80,27 @@ export class ShrineCapability extends Capability<void> {
         if (seen.has(c)) continue;
         seen.add(c);
         challenged.push(c);
+        challengers.set(c, monastery);
       }
     }
 
     for (const monastery of challenged) {
       const meeple = monastery.getMeeples(state).getOrNull();
       if (meeple === null) continue;
+      const deployment = meeple.getDeployment(state)!;
       const expr = new PointsExpression(
         monastery.isShrine(state) ? "shrine.challenged" : "monastery.challenged",
         new ExprItem("shrine-challenge", 0),
       );
-      state = state.appendEvent(
-        new ScoreEvent(new ReceivedPoints(expr, meeple.getPlayer(), meeple.getDeployment(state)!), true, false),
-      );
+      // TS-only: the returned meeple where it stood, and the winner as counted (amber in the history)
+      const winner = challengers.get(monastery);
+      const points = new ReceivedPoints(
+        expr,
+        meeple.getPlayer(),
+        deployment,
+        List.of(new Tuple2(meeple as Follower, deployment)),
+      ).withInvolved(winner ? [winner.getPlace()] : []);
+      state = state.appendEvent(new ScoreEvent(points, true, false));
       state = new UndeployMeeples(
         monastery,
         true,

@@ -112,6 +112,13 @@ export class Monastery extends MonasticFeature implements ModifiedFeature, Wagon
     return this.hasModifier(state, Monastery.SHRINE);
   }
 
+  /** The tile shows a shrine (`<monastery shrine="true">`), whether or not the challenge element
+   *  ("shrine") is on. Without that element a shrine is scored as a monastery, but its score is
+   *  still named after what the player sees on the tile. The challenge rule uses isShrine. */
+  showsShrine(): boolean {
+    return this.modifiers.get(Monastery.SHRINE as FeatureModifier<unknown>).getOrElse(false) === true;
+  }
+
   isSpecialMonastery(state: GameState): boolean {
     return this.hasModifier(state, Monastery.SPECIAL_MONASTERY);
   }
@@ -197,7 +204,7 @@ export class Monastery extends MonasticFeature implements ModifiedFeature, Wagon
     if (completed && adjacentVineyards > 0) {
       exprItems.push(new ExprItem(adjacentVineyards, "vineyards", adjacentVineyards * 3));
     }
-    const baseName = this.isShrine(state) ? "shrine" : "monastery";
+    const baseName = this.showsShrine() ? "shrine" : "monastery";
     return new PointsExpression(
       completed ? baseName : baseName + ".incomplete",
       List.ofAll(exprItems),
