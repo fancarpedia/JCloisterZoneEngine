@@ -124,3 +124,52 @@ describe("undo in the turn after a Royal Privilege token", () => {
     expect(states[10].undo.allowed).toBe(true);
   });
 });
+
+/** A recorded game from engine-tests, replayed through the Engine (undo is decided there). */
+function playFixture(file: string, xmlFiles: string[], rules: Record<string, unknown> = {}): State[] {
+  const jcz = JSON.parse(readFileSync(join(REPO, "engine-tests", file), "utf8")) as {
+    initialRandom: number;
+    setup: { sets: unknown; elements: unknown; start: unknown[]; rules?: Record<string, unknown> };
+    gameAnnotations: { drawOrder?: string[]; endTurn?: number };
+    replay: Entry[];
+  };
+  const ann = jcz.gameAnnotations;
+  return playGame(xmlFiles, {
+    initialRandom: jcz.initialRandom,
+    gameAnnotations: {
+      tilePack: {
+        className: "com.jcloisterzone.debug.ForcedDrawTilePack",
+        params: { drawOrder: ann.drawOrder ?? [], drawLimit: ann.endTurn ?? null },
+      },
+    },
+    sets: jcz.setup.sets,
+    elements: jcz.setup.elements,
+    rules: { ...(jcz.setup.rules ?? {}), ...rules },
+    start: jcz.setup.start,
+  }, jcz.replay);
+}
+
+// OPEN (2026-12-12): the previous turn ends with another player's move that carries no random, so the
+// next turn player's own moves count as "another player moved since the last random" and cannot be
+// undone for the whole turn. Server 1.84 refuses the same UNDO ('the player changed mid-turn'), so
+// both must change together, e.g. with the engine telling the server which moves end a turn. These
+// tests state the wanted behaviour and are expected to fail until then (it.fails).
+describe("OPEN: undo in the turn after another player ended the previous one without a random", () => {
+  it.fails("bazaar: after Alice's PASS ends the auction, Betty may undo the tile she placed", () => {
+    // #3 Alice COMMIT (random), #4 Betty BAZAAR_BID, #5 Alice PASS (auction over, Betty's turn),
+    // #6 Betty PLACE_TILE, #7 Betty PASS
+    const states = playFixture("bridge-bazaar-and-castles/bazaar-place-from-supply.jcz", ["basic.xml", "bridges_castles_and_bazaars.xml"]);
+    expect(states[5].turnPlayer).toBe(1);
+    expect(states[5].undo.allowed).toBe(true); // after #6, Betty's tile
+  });
+
+  it.fails("courier: after Betty's courier move ends her turn, Alice may undo the tile she placed", () => {
+    // #6 Betty COMMIT (random), #7 Betty DEPLOY_MEEPLE, #8 Betty PASS (Alice's turn),
+    // #9 Alice PLACE_TILE, #10 Alice DEPLOY_MEEPLE
+    const states = playFixture("courier/courier-not-moving-to-coc.jcz", ["basic.xml", "the-courier.xml", "count.xml"], {
+      "coc-final-scoring": "market-only",
+    });
+    expect(states[8].turnPlayer).toBe(0);
+    expect(states[8].undo.allowed).toBe(true); // after #9, Alice's tile
+  });
+});
