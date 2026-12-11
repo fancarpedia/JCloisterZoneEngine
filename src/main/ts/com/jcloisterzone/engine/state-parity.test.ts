@@ -209,7 +209,8 @@ function stripScoredMeeples(v: unknown): void {
   }
   if (v !== null && typeof v === "object") {
     const o = v as Record<string, unknown>;
-    if ("ptr" in o) {
+    // a score entry: one with a place (`ptr`), or one without (King / Robber Baron: name, items)
+    if ("ptr" in o || ("items" in o && "player" in o && "points" in o)) {
       delete o.meeples;
       delete o.majority;
       delete o.hillMode;
