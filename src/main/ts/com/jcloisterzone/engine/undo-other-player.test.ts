@@ -10,6 +10,7 @@ import { DOMParser } from "@xmldom/xmldom";
 import { describe, it, expect } from "vitest";
 import { setDomParserFactory, type XmlDOMParser } from "../XmlUtils.js";
 import { Engine } from "./Engine.js";
+import { Game } from "./Game.js";
 
 setDomParserFactory(() => new DOMParser() as unknown as XmlDOMParser);
 
@@ -61,5 +62,30 @@ describe("undo after another player's move", () => {
   it("is refused once a second player moved since the last random", () => {
     expect(states[9].turnPlayer).toBe(1);
     expect(states[9].undo.allowed).toBe(false); // Alice returned a meeple after Betty's move
+  });
+});
+
+describe("Undo restores who moved since the last random", () => {
+  it("an undone move no longer counts, so a later move by another player still allows undo", () => {
+    const game = new Game();
+    game.recordMove(true, 0); // a random: nobody moved since
+    game.markUndo(); // save point before Alice's move
+    game.recordMove(false, 0); // Alice moved
+    game.undo(); // Alice takes it back
+    game.markUndo(); // save point before Betty's move
+    game.recordMove(false, 1); // Betty moved: she is the only mover since the random
+    expect(game.isUndoBlocked()).toBe(false);
+    expect(game.isUndoAllowed()).toBe(true);
+  });
+
+  it("two players moving since the last random still blocks undo", () => {
+    const game = new Game();
+    game.recordMove(true, 0);
+    game.markUndo();
+    game.recordMove(false, 0);
+    game.markUndo();
+    game.recordMove(false, 1);
+    expect(game.isUndoBlocked()).toBe(true);
+    expect(game.isUndoAllowed()).toBe(false);
   });
 });

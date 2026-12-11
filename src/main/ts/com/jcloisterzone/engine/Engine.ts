@@ -60,7 +60,6 @@ export class Engine {
   /** Who made the moves since the last random (the server's "final" move): the player index,
    *  null while there is none, or "many" once a second player moved. UNDO is allowed only while
    *  one player made them all, as the server (1.82+ undoRefusal) only accepts such an UNDO. */
-  private moversSinceRandom: number | null | "many" = null;
   private readonly tileDefinitions: string[] = [];
 
   /** `loadFile` resolves a `%load <arg>` argument to the tile-definition XML text.
@@ -325,15 +324,6 @@ export class Engine {
     // that undo point let the new turn's player take back the previous turn.
     const sameTurn =
       oldTurnPlayer === null ? newTurnPlayer === null : newTurnPlayer !== null && newTurnPlayer.equals(oldTurnPlayer);
-    // Another player moved since the last random (e.g. a crop circle or wagon round in someone
-    // else's turn): from then on nobody may undo until the next random, matching the server.
-    if (msgRandom !== null && msgRandom !== undefined) {
-      this.moversSinceRandom = null;
-    } else if (oldActivePlayer !== null) {
-      const mover = oldActivePlayer.getIndex();
-      if (this.moversSinceRandom === null) this.moversSinceRandom = mover;
-      else if (this.moversSinceRandom !== mover) this.moversSinceRandom = "many";
-    }
     const undoAllowed =
       (!isRandomChanging || msgRandom === null || msgRandom === undefined) &&
       newActivePlayer !== null &&
@@ -345,8 +335,10 @@ export class Engine {
 
     if (undoAllowed) this.game!.markUndo();
     else this.game!.clearUndo();
-    // the save points stay (ROTATE_TILE turns the placed tile from them), only UNDO is refused
-    this.game!.setUndoBlocked(this.moversSinceRandom === "many");
+    // Another player moved since the last random (e.g. a crop circle or wagon round in someone
+    // else's turn): from then on nobody may undo until the next random, matching the server. The
+    // save points stay (ROTATE_TILE turns the placed tile from them), only UNDO is refused.
+    this.game!.recordMove(msgRandom !== null && msgRandom !== undefined, oldActivePlayer?.getIndex() ?? null);
 
     this.game!.replaceState(this.state);
     // every parsed game message is replayable in Stage 0
