@@ -76,14 +76,24 @@ export class RoyalPrivilegePlacementPhase extends Phase {
       throw new Error("Invalid royal privilege placement " + String(pos));
     }
     const player = actions!.getPlayer();
+    // the score move that earned it (the queue's head), for the history's scoring board (TS-only)
+    const item = state.getCapabilityModel<RoyalPrivilegesModel>(CLS).queue![0];
+    const scoreTrack = {
+      from: item.from,
+      to: item.to,
+      pile: RoyalPrivilegesCapability.PILE_PLACES[action.getPile()]!,
+    };
     state = this.clearActions(state);
     state = state.mapCapabilityModel<RoyalPrivilegesModel>(CLS, (m) => ({ ...m, queue: m.queue!.slice(1) }));
-    // the history shows the laid token (before the points it brings, which place() appends)
+    // the history shows the laid token with the score move that earned it (before the points it
+    // brings, which place() appends)
     state = state.appendEvent(
       new TokenPlacedEvent(
         PlayEventMeta.createWithPlayer(player),
         RoyalPrivilegesCapability.RoyalPrivilegeToken.ROYAL_PRIVILEGE,
         pos as unknown as BoardPointer,
+        null,
+        scoreTrack,
       ),
     );
     state = RoyalPrivilegesCapability.place(state, player, action.getPile(), pos);

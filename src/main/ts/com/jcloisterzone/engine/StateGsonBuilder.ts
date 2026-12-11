@@ -821,6 +821,9 @@ export class StateGsonBuilder {
           to: this.boardPtr(ev.getPointer()),
         };
         this.putCause(data, ev.getCause());
+        // Royal Privileges: the score move that earned the token (TS-only)
+        const track = ev.getScoreTrack();
+        if (track !== null) data.scoreTrack = { from: track.from, to: track.to, pile: track.pile };
         turnEvents.push(data);
       } else if (ev instanceof NeutralFigureMoved) {
         if (volcanoTile) {
