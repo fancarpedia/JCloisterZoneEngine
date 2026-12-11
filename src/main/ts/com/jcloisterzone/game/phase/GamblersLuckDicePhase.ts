@@ -7,12 +7,14 @@ import type { Position } from "../../board/Position.js";
 import type { FeaturePointer } from "../../board/pointer/FeaturePointer.js";
 import { DiceSixRollEvent } from "../../event/DiceSixRollEvent.js";
 import { PlayEventMeta } from "../../event/PlayEvent.js";
+import { Castle } from "../../feature/Castle.js";
 import { City } from "../../feature/City.js";
 import type { Feature } from "../../feature/Feature.js";
 import type { FeatureModifier } from "../../feature/modifier/FeatureModifier.js";
 import type { RandomGenerator } from "../../random/RandomGenerator.js";
 import { GamblersLuckCapability } from "../capability/GamblersLuckCapability.js";
 import { FamiliesCapability } from "../capability/FamiliesCapability.js";
+import { Rule } from "../Rule.js";
 import type { GameState } from "../state/GameState.js";
 import { Phase } from "./Phase.js";
 import type { StepResult } from "./StepResult.js";
@@ -26,7 +28,7 @@ const T = GamblersLuckCapability.GamblersLuckShieldToken;
 /** die value → [pennants gained (null = eliminates pennants), family colour, token]. */
 const DICE_REGULAR = new globalThis.Map<number, DiceRow>([
   [1, [1, "grey", T.GAMBLERSLUCKSHIELD_1]],
-  [2, [2, "grey" /* both */, T.GAMBLERSLUCKSHIELD_2]],
+  [2, [2, "grey", T.GAMBLERSLUCKSHIELD_2]],
   [3, [3, "grey", T.GAMBLERSLUCKSHIELD_3]],
   [4, [null, null, T.GAMBLERSLUCKSHIELD_X]],
   [5, [0, null, T.GAMBLERSLUCKSHIELD_0]],
@@ -52,7 +54,10 @@ const CAP_CLS = GamblersLuckCapability as unknown as ClassToken<GamblersLuckCapa
 
 /** After the action commit, rolls a d6 for every gamblers-luck shield on the placed
  *  tile: the result becomes a shield token (+ random extra rotation for the client)
- *  and rewrites the tile's city pennants / family modifiers accordingly. */
+ *  and rewrites the tile's city pennants / family modifiers accordingly.
+ *  - With the Mayor in play the Mayor table (3 = X) is used, unless the rule
+ *    `gamblers-luck-mayor-table` is set to false (absent = true, as the client default).
+ *  - A shield whose city was turned into a castle this turn is not rolled: the city is gone. */
 export class GamblersLuckDicePhase extends Phase {
   static readonly simpleName = "GamblersLuckDicePhase";
 
@@ -70,13 +75,29 @@ export class GamblersLuckDicePhase extends Phase {
     }
 
     let model = cap.getModel(state) as VMap<FeaturePointer, Tuple2<ShieldToken, number>>;
-    const dice =
-      state.getElements().get("mayor").getOrNull() !== null &&
-      state.getElements().get("mayor").getOrNull() !== undefined
-        ? DICE_MAYOR
-        : DICE_REGULAR;
+    const mayor = state.getElements().get("mayor").getOrNull();
+    const mayorTable = state.getRules().get(Rule.GAMBLERS_LUCK_MAYOR_TABLE).getOrElse(true) !== false;
+    const dice = mayor !== null && mayor !== undefined && mayorTable ? DICE_MAYOR : DICE_REGULAR;
+
+    // the tile's cities (initial feature pointer + city) that are now part of a castle
+    const castled = new globalThis.Set<FeaturePointer>();
+    for (const cityEntry of state.getPlacedTile(pos)!.getTile().getInitialFeatures()) {
+      if (!(cityEntry._2 instanceof City)) continue;
+      const cityOnBoard = cityEntry._1.setPosition(pos).rotateCW(state.getPlacedTile(pos)!.getRotation());
+      const f = state.getFeature(cityOnBoard);
+      if (f === null || f instanceof Castle) castled.add(cityEntry._1);
+    }
+    const inCastle = (shieldFp: FeaturePointer): boolean => {
+      for (const cityEntry of state.getPlacedTile(pos)!.getTile().getInitialFeatures()) {
+        if (!(cityEntry._2 instanceof City) || !castled.has(cityEntry._1)) continue;
+        const initialShields = cityEntry._2.getModifier(state, City.GAMBLERS_LUCK_SHIELDS, Stream.empty<FeaturePointer>());
+        if (initialShields.exists((s) => s.setPosition(pos).equals(shieldFp))) return true;
+      }
+      return false;
+    };
 
     for (const shield of shields) {
+      if (inCastle(shield._1)) continue;
       const diceValue = this.getRandom().getNextInt(6) + 1;
       const randomRotation = this.getRandom().getNextInt(8) - 5;
       model = model.put(shield._1, new Tuple2(dice.get(diceValue)![2], randomRotation));
@@ -92,7 +113,7 @@ export class GamblersLuckDicePhase extends Phase {
     state = cap.setModel(state, model);
 
     for (const cityEntry of state.getPlacedTile(pos)!.getTile().getInitialFeatures()) {
-      if (!(cityEntry._2 instanceof City)) continue;
+      if (!(cityEntry._2 instanceof City) || castled.has(cityEntry._1)) continue;
       const city = cityEntry._2;
       const initialShields = city.getModifier(
         state,

@@ -127,6 +127,8 @@ function expandRules(
   // client defaults (first option in FanCloisterZone models/rules.js) — keep in sync with jcz-wire.mjs
   if ("little-buildings" in elements && !("little-buildings-scoring" in out)) out["little-buildings-scoring"] = "3/2/1";
   if ("meteorite" in elements && !("meteorite-impact" in out)) out["meteorite-impact"] = "standard";
+  if ("tunnel" in elements && !("tunnelize-other-expansions" in out)) out["tunnelize-other-expansions"] = true;
+  if ("tunnel" in elements && !("more-tunnel-tokens" in out)) out["more-tunnel-tokens"] = "3/2";
   return out;
 }
 
@@ -229,6 +231,8 @@ interface Expectations {
   /** `Fairy blocked the dragon after N steps` (N) / `Fairy did not block the dragon` ("none"):
    *  the last DragonBlockedEvent, or null when not asserted */
   dragonBlocked: number | "none" | null;
+  /** `Player can pass` (true) / `Player can't pass` (false), or null when not asserted */
+  canPass: boolean | null;
 }
 
 function parseAssertions(assertions: string[], players: Array<{ name: string; slot: number }>): Expectations {
@@ -240,6 +244,7 @@ function parseAssertions(assertions: string[], players: Array<{ name: string; sl
   let actions: string[] | null = null;
   let tilePack: number | null = null;
   let dragonBlocked: number | "none" | null = null;
+  let canPass: boolean | null = null;
   for (const a of assertions) {
     const trimmed = a.trim();
     // many fixtures end the line with a period ("Betty has 3 points.") — the client accepts it too
@@ -261,8 +266,11 @@ function parseAssertions(assertions: string[], players: Array<{ name: string; sl
     // the Fairy stopped the dragon's move early (the client's DragonBlockedAssert reads the same)
     const dragon = /^Fairy (?:blocked the dragon after (\d+) steps?|did not block the dragon)\.?$/i.exec(trimmed);
     if (dragon) dragonBlocked = dragon[1] === undefined ? "none" : parseInt(dragon[1], 10);
+    // the client's PassAssert reads the same `action.canPass`
+    if (trimmed === "Player can pass") canPass = true;
+    if (trimmed === "Player can't pass") canPass = false;
   }
-  return { scores, actions, tilePack, dragonBlocked };
+  return { scores, actions, tilePack, dragonBlocked, canPass };
 }
 
 const entries = discover();
@@ -296,7 +304,7 @@ for (const [dir, dirEntries] of [...byDir.entries()].sort()) {
       // A fixture whose assertions this harness cannot evaluate still replays below: that alone
       // catches a replay that throws. The rest of the lines — `Phase is ...`, `Meeple X
       // options: ...` — are verified by the CLIENT instead (FanCloisterZone
-      // src/renderer/utils/testing.js); only scores, `Available actions:`, `Tile pack has N tiles` and `Fairy blocked the dragon after N steps` are checked here.
+      // src/renderer/utils/testing.js); only scores, `Available actions:`, `Tile pack has N tiles`, `Fairy blocked the dragon after N steps` and `Player can / can't pass` are checked here.
       if (jcz.replay.some((m) => m.type === "UNDO")) {
         // this score proxy replays straight through the reducer and doesn't model undo
         // history (the Engine/Game does); such replays are covered by state-parity.
@@ -322,6 +330,12 @@ for (const [dir, dirEntries] of [...byDir.entries()].sort()) {
           const blocked = [...state.getEvents()].filter((e): e is DragonBlockedEvent => e instanceof DragonBlockedEvent);
           const last = blocked.length ? blocked[blocked.length - 1].getSteps() : "none";
           expect(last, "Fairy blocked the dragon after (steps)").toBe(expected.dragonBlocked);
+        }
+        if (expected.canPass !== null) {
+          // like the client's PassAssert, an assertion with no action in the state fails
+          const actions = state.getPlayerActions();
+          expect(actions, "player actions (for Player can / can't pass)").not.toBeNull();
+          expect(actions!.isPassAllowed(), "player can pass").toBe(expected.canPass);
         }
       });
     }

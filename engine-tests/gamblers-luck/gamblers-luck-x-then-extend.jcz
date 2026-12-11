@@ -1,0 +1,136 @@
+{
+  "appVersion": "7.4.0",
+  "gameId": "1",
+  "name": "",
+  "initialRandom": 0.5,
+  "created": "2026-12-11T00:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "options": {},
+    "sets": {
+      "basic:1": 1,
+      "gamblers-luck": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "gamblersluck": true
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ]
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0
+    },
+    {
+      "name": "Betty",
+      "slot": 1
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "gamblers-luck/cfrc.w",
+        "rotation": "R180",
+        "position": [
+          0,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 28500
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            -1
+          ],
+          "location": "SE",
+          "feature": "City"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 29000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.55
+      },
+      "player": 0,
+      "clock": 29500
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/CFc+",
+        "rotation": "R0",
+        "position": [
+          1,
+          -1
+        ]
+      },
+      "player": 1,
+      "clock": 30000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.5
+      },
+      "player": 1,
+      "clock": 31000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/C",
+        "rotation": "R270",
+        "position": [
+          2,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 31500
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.5
+      },
+      "player": 0,
+      "clock": 32500
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "gamblers-luck/cfrc.w",
+      "BA/CFc+",
+      "BA/C"
+    ]
+  },
+  "test": {
+    "description": "X rolled on an open city: a coat of arms on a tile added later is lost as well (4 tiles only)",
+    "assertions": [
+      "Alice scored city for 8 points.",
+      "Alice has 8 points.",
+      "Betty has 0 points."
+    ]
+  }
+}

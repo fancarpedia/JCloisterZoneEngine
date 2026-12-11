@@ -1,0 +1,94 @@
+{
+  "appVersion": "7.4.0",
+  "gameId": "1",
+  "name": "",
+  "initialRandom": 0.5,
+  "created": "2026-12-11T00:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "options": {},
+    "sets": {
+      "basic:1": 1,
+      "gamblers-luck": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "gamblersluck": true
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ]
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0
+    },
+    {
+      "name": "Betty",
+      "slot": 1
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "gamblers-luck/cfrc.w",
+        "rotation": "R180",
+        "position": [
+          0,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 42500
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            -1
+          ],
+          "location": "SE",
+          "feature": "City"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 43000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.4
+      },
+      "player": 0,
+      "clock": 43500
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "gamblers-luck/cfrc.w",
+      "#END"
+    ]
+  },
+  "test": {
+    "description": "Final scoring of an incomplete city with a 3 token: 2 tiles + 3 coats of arms, 1 point each",
+    "assertions": [
+      "Alice scored city for 5 points.",
+      "Alice has 5 points.",
+      "Betty has 0 points.",
+      "Phase is GameOverPhase"
+    ]
+  }
+}

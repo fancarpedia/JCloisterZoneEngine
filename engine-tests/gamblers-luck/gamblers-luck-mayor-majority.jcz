@@ -14,7 +14,8 @@
     "elements": {
       "small-follower": 7,
       "farmers": true,
-      "mayor": 1
+      "mayor": 1,
+      "gamblersluck": true
     },
     "rules": {},
     "timer": null,
@@ -25,10 +26,7 @@
         "y": 0,
         "rotation": 0
       }
-    ],
-    "addons": {
-      "gamblers-luck": 0
-    }
+    ]
   },
   "players": [
     {

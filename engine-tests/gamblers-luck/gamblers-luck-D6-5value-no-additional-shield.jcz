@@ -13,7 +13,8 @@
     },
     "elements": {
       "small-follower": 7,
-      "farmers": true
+      "farmers": true,
+      "gamblersluck": true
     },
     "rules": {},
     "timer": null,
@@ -24,10 +25,7 @@
         "y": 0,
         "rotation": 0
       }
-    ],
-    "addons": {
-      "gamblers-luck": 0
-    }
+    ]
   },
   "players": [
     {

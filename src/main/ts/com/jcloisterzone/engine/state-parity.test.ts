@@ -109,6 +109,8 @@ function expandRules(
   // client defaults (first option in FanCloisterZone models/rules.js) — keep in sync with jcz-wire.mjs
   if ("little-buildings" in elements && !("little-buildings-scoring" in out)) out["little-buildings-scoring"] = "3/2/1";
   if ("meteorite" in elements && !("meteorite-impact" in out)) out["meteorite-impact"] = "standard";
+  if ("tunnel" in elements && !("tunnelize-other-expansions" in out)) out["tunnelize-other-expansions"] = true;
+  if ("tunnel" in elements && !("more-tunnel-tokens" in out)) out["more-tunnel-tokens"] = "3/2";
   return out;
 }
 

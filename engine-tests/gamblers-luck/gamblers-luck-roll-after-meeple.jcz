@@ -1,0 +1,68 @@
+{
+  "appVersion": "7.4.0",
+  "gameId": "1",
+  "name": "",
+  "initialRandom": 0.5,
+  "created": "2026-12-11T00:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "options": {},
+    "sets": {
+      "basic:1": 1,
+      "gamblers-luck": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "gamblersluck": true
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ]
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0
+    },
+    {
+      "name": "Betty",
+      "slot": 1
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "gamblers-luck/cfrc.w",
+        "rotation": "R180",
+        "position": [
+          0,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 42000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "gamblers-luck/cfrc.w",
+      "BA/C"
+    ]
+  },
+  "test": {
+    "description": "The meeple step of a Gambler's Luck tile: only the small follower on the city or the road, never on the shield; no die rolled yet (passing is allowed)",
+    "assertions": [
+      "Available actions: Meeple,SmallFollower",
+      "Player can pass"
+    ]
+  }
+}

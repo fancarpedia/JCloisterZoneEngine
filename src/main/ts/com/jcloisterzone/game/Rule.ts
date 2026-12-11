@@ -30,6 +30,8 @@ export class Rule extends JavaEnum {
   static readonly BLACK_FAIRY_PLACEMENT = new Rule("BLACK_FAIRY_PLACEMENT", 23, "black-fairy-placement", "string", ["next-follower", "on-tile"]);
   // Bards of Carcassonne, advanced variant: each note adds its bonus (notes stack); basic: one bonus
   static readonly BARDS_NOTES_STACK = new Rule("BARDS_NOTES_STACK", 24, "bards-notes-stack", "boolean", null);
+  // Gambler's Luck with the Mayor: roll on the Mayor table (3 = X). Absent = true (client default).
+  static readonly GAMBLERS_LUCK_MAYOR_TABLE = new Rule("GAMBLERS_LUCK_MAYOR_TABLE", 25, "gamblers-luck-mayor-table", "boolean", null);
 
   private readonly key: string | null;
   private readonly type: RuleType;
@@ -49,6 +51,7 @@ export class Rule extends JavaEnum {
     Rule.LABYRINTH_VARIANT, Rule.LITTLE_BUILDINGS_SCORING, Rule.KING_AND_ROBBER_SCORING, Rule.TINY_CITY_SCORING,
     Rule.COC_FINAL_SCORING, Rule.COUNT_MOVE, Rule.INN_AND_CATHEDRAL_FINAL_SCORING, Rule.VINEYARDS_FOR_GARDEN,
     Rule.ROBBERS_SON_ACTION, Rule.METEORITE_IMPACT, Rule.BLACK_FAIRY_PLACEMENT, Rule.BARDS_NOTES_STACK,
+    Rule.GAMBLERS_LUCK_MAYOR_TABLE,
   ];
 
   static values(): readonly Rule[] {

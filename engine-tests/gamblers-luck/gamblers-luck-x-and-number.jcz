@@ -1,0 +1,142 @@
+{
+  "appVersion": "7.4.0",
+  "gameId": "1",
+  "name": "",
+  "initialRandom": 0.5,
+  "created": "2026-12-11T00:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "options": {},
+    "sets": {
+      "basic:1": 1,
+      "gamblers-luck": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "gamblersluck": true
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ]
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0
+    },
+    {
+      "name": "Betty",
+      "slot": 1
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "gamblers-luck/cfrc.w",
+        "rotation": "R180",
+        "position": [
+          0,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 37500
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            -1
+          ],
+          "location": "SE",
+          "feature": "City"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 38000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.4
+      },
+      "player": 0,
+      "clock": 38500
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "gamblers-luck/fcrc",
+        "rotation": "R0",
+        "position": [
+          1,
+          -1
+        ]
+      },
+      "player": 1,
+      "clock": 39000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 1,
+      "clock": 39500
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.55
+      },
+      "player": 1,
+      "clock": 40000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/C",
+        "rotation": "R270",
+        "position": [
+          2,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 40500
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.5
+      },
+      "player": 0,
+      "clock": 41500
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "gamblers-luck/cfrc.w",
+      "gamblers-luck/fcrc",
+      "BA/C"
+    ]
+  },
+  "test": {
+    "description": "Two Gambler's Luck tiles in one city, dice 3 and 4: the X wins, no coat of arms counts (4 tiles only)",
+    "assertions": [
+      "Alice scored city for 8 points.",
+      "Alice has 8 points.",
+      "Betty has 0 points."
+    ]
+  }
+}

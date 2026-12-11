@@ -14,7 +14,8 @@
     "elements": {
       "small-follower": 7,
       "farmers": true,
-      "families": true
+      "families": true,
+      "gamblersluck": true
     },
     "rules": {},
     "timer": null,
@@ -26,11 +27,7 @@
         "rotation": 0
       }
     ],
-    "options": {},
-    "addons": {
-      "family-feud": 3,
-      "gamblers-luck": 0
-    }
+    "options": {}
   },
   "players": [
     {
