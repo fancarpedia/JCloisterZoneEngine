@@ -24,10 +24,7 @@
         "y": 0,
         "rotation": 0
       }
-    ],
-    "addons": {
-      "family-feud": 0
-    }
+    ]
   },
   "players": [
     {
@@ -152,7 +149,7 @@
     "endTurn": 3
   },
   "test": {
-    "description": "Connect Famillies No Rules",
+    "description": "Without the Families element an orange tile may join a blue city; the completed city scores both coats of arms (12 points)",
     "assertions": [
       "Ariel scored city for 12 points.",
       "Ariel scored field for 3 points.",

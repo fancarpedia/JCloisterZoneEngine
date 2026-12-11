@@ -1,0 +1,198 @@
+{
+  "appVersion": "7.4.0",
+  "gameId": "1",
+  "name": "",
+  "initialRandom": 0.5,
+  "created": "2026-12-11T00:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "options": {},
+    "sets": {
+      "basic:1": 1,
+      "family-feud": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "families": true
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ]
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0
+    },
+    {
+      "name": "Betty",
+      "slot": 1
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/Cc+",
+        "rotation": "R180",
+        "position": [
+          0,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 15000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            -1
+          ],
+          "location": "SE",
+          "feature": "City"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 15500
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.5
+      },
+      "player": 0,
+      "clock": 16000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "family-feud/crfr.=",
+        "rotation": "R0",
+        "position": [
+          1,
+          0
+        ]
+      },
+      "player": 1,
+      "clock": 16500
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            1,
+            0
+          ],
+          "location": "N",
+          "feature": "City"
+        },
+        "meepleId": "1.small.1"
+      },
+      "player": 1,
+      "clock": 17000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.5
+      },
+      "player": 1,
+      "clock": 17500
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "family-feud/cccc+=",
+        "rotation": "R180",
+        "position": [
+          1,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 18000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.5
+      },
+      "player": 0,
+      "clock": 19000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/C",
+        "rotation": "R180",
+        "position": [
+          1,
+          -2
+        ]
+      },
+      "player": 1,
+      "clock": 19500
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.5
+      },
+      "player": 1,
+      "clock": 20500
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/C",
+        "rotation": "R270",
+        "position": [
+          2,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 21000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.5
+      },
+      "player": 0,
+      "clock": 22000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/Cc+",
+      "family-feud/crfr.=",
+      "family-feud/cccc+=",
+      "BA/C",
+      "BA/C"
+    ]
+  },
+  "test": {
+    "description": "family-feud/cccc+= continues a blue city with its blue half and an orange city with its orange half; the two cities stay separate: blue 12 points (4 tiles + 2 coats of arms), orange 10 points (3 tiles + 2 coats of arms)",
+    "assertions": [
+      "Alice scored city for 12 points.",
+      "Betty scored city for 10 points.",
+      "Alice has 12 points.",
+      "Betty has 10 points.",
+      "Tile pack has 95 tiles"
+    ]
+  }
+}

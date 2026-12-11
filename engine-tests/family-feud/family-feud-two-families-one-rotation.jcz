@@ -1,21 +1,19 @@
 {
-  "appVersion": "7.3.0-alpha.1",
+  "appVersion": "7.4.0",
   "gameId": "1",
   "name": "",
-  "initialRandom": 0.471964313714621,
-  "created": "2026-02-13T09:49:42.689Z",
-  "clock": 74106,
+  "initialRandom": 0.5,
+  "created": "2026-12-11T00:00:00.000Z",
+  "clock": 0,
   "setup": {
     "options": {},
     "sets": {
       "basic:1": 1,
-      "gamblers-luck": 1
+      "family-feud": 1
     },
     "elements": {
       "small-follower": 7,
-      "farmers": true,
-      "mayor": 1,
-      "gamblersluck": true
+      "families": true
     },
     "rules": {},
     "timer": null,
@@ -30,11 +28,11 @@
   },
   "players": [
     {
-      "name": "Betty",
-      "slot": 2
+      "name": "Alice",
+      "slot": 0
     },
     {
-      "name": "John",
+      "name": "Betty",
       "slot": 1
     }
   ],
@@ -44,14 +42,14 @@
       "type": "PLACE_TILE",
       "payload": {
         "tileId": "BA/Cc+",
-        "rotation": "R270",
+        "rotation": "R180",
         "position": [
           0,
           -1
         ]
       },
       "player": 0,
-      "clock": 16404
+      "clock": 15000
     },
     {
       "type": "DEPLOY_MEEPLE",
@@ -61,103 +59,77 @@
             0,
             -1
           ],
-          "location": "SW",
+          "location": "SE",
           "feature": "City"
         },
         "meepleId": "0.small.1"
       },
       "player": 0,
-      "clock": 17370
+      "clock": 15500
     },
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.15758284821842006
+        "random": 0.5
       },
       "player": 0,
-      "clock": 18027
+      "clock": 16000
     },
     {
       "type": "PLACE_TILE",
       "payload": {
-        "tileId": "BA/CRr",
+        "tileId": "family-feud/crfr.=",
         "rotation": "R0",
         "position": [
-          -1,
+          1,
           0
         ]
       },
       "player": 1,
-      "clock": 19100
+      "clock": 16500
     },
     {
       "type": "DEPLOY_MEEPLE",
       "payload": {
         "pointer": {
           "position": [
-            -1,
+            1,
             0
           ],
           "location": "N",
           "feature": "City"
         },
-        "meepleId": "1.mayor.1"
+        "meepleId": "1.small.1"
       },
       "player": 1,
-      "clock": 21110
+      "clock": 17000
     },
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.12281860804149791
+        "random": 0.5
       },
       "player": 1,
-      "clock": 21727
-    },
-    {
-      "type": "PLACE_TILE",
-      "payload": {
-        "tileId": "gamblers-luck/cfrc.w",
-        "rotation": "R180",
-        "position": [
-          -1,
-          -1
-        ]
-      },
-      "player": 0,
-      "clock": 22502
-    },
-    {
-      "type": "PASS",
-      "payload": {},
-      "player": 0,
-      "clock": 23262
-    },
-    {
-      "type": "COMMIT",
-      "payload": {
-        "random": 0.38753012757550254
-      },
-      "player": 0,
-      "clock": 23266
+      "clock": 17500
     }
   ],
   "gameAnnotations": {
     "drawOrder": [
       "BA/Cc+",
-      "BA/CRr",
-      "gamblers-luck/cfrc.w"
-    ],
-    "endTurn": 3
+      "family-feud/crfr.=",
+      "family-feud/cccc+=",
+      "BA/C",
+      "BA/C"
+    ]
   },
   "test": {
-    "description": "Mayor game, die 3 = X (Mayor table): John's mayor has strength 0, Betty's small follower takes the city, 8 points (4 tiles only)",
+    "description": "family-feud/cccc+= next to an open blue city (west) and an open orange city (south) can be placed only with its blue half to the blue city and its orange half to the orange city: one spot, rotation 180",
     "assertions": [
-      "Betty scored city for 8 points.",
-      "Betty has 8 points.",
-      "John has 0 points.",
-      "Phase is GameOverPhase",
-      "Undo is not allowed"
+      "Available actions: TilePlacement,family-feud/cccc+=",
+      "TilePlacement family-feud/cccc+= options: [1,-1] - [180]",
+      "Tile pack has 98 tiles",
+      "Alice has 0 points.",
+      "Betty has 0 points."
     ]
   }
 }

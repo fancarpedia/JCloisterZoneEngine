@@ -5,5 +5,5 @@
     "rootDir": "src/main/ts"
   },
   "include": ["src/main/ts"],
-  "exclude": ["**/*.test.ts"]
+  "exclude": ["**/*.test.ts", "**/*.test-helper.ts"]
 }

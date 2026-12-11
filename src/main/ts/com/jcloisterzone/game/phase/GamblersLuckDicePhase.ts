@@ -133,9 +133,7 @@ export class GamblersLuckDicePhase extends Phase {
           eliminatedPennants = true;
         } else if (diceRow[0] > 0) {
           newShields += diceRow[0];
-          if (family === null || family !== "both") {
-            family = diceRow[1];
-          }
+          family = diceRow[1];
         }
       }
       let modifiers: ModMap = city.getModifiers();

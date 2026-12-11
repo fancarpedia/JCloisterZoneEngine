@@ -1,13 +1,4 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { DOMParser } from "@xmldom/xmldom";
 import { describe, it, expect } from "vitest";
-import { setDomParserFactory, type XmlDOMParser } from "../XmlUtils.js";
-import { GameStateBuilder } from "../game/state/GameStateBuilder.js";
-import { GameStatePhaseReducer } from "../game/GameStatePhaseReducer.js";
-import { GameSetupMessage } from "../io/message/GameSetupMessage.js";
-import { MessageParser } from "../io/MessageParser.js";
-import { createSetupFromMessage } from "./EngineSetup.js";
 import { Position } from "../board/Position.js";
 import { Location } from "../board/Location.js";
 import { FeaturePointer } from "../board/pointer/FeaturePointer.js";
@@ -16,72 +7,11 @@ import { FamiliesCapability } from "../game/capability/FamiliesCapability.js";
 import { DiceSixRollEvent } from "../event/DiceSixRollEvent.js";
 import { CastleCreated } from "../event/CastleCreated.js";
 import type { GameState } from "../game/state/GameState.js";
-
-setDomParserFactory(() => new DOMParser() as unknown as XmlDOMParser);
+import { loadFixture, replayFixture as replay, type Jcz } from "./fixture-replay.test-helper.js";
 
 // Gambler's Luck rules (wikicarpedia), checked on the fixtures in engine-tests/gamblers-luck/.
 
-const REPO = process.cwd();
-const SET_XML: Record<string, string> = {
-  basic: "basic.xml",
-  "gamblers-luck": "gamblers-luck.xml",
-  "family-feud": "family-feud.xml",
-  "bridges-castles-and-bazaars": "bridges_castles_and_bazaars.xml",
-};
-
-type Entry = { type: string; payload: unknown; player?: number };
-type Jcz = {
-  setup: { sets: Record<string, number>; elements: Record<string, unknown>; rules?: Record<string, unknown>;
-    start: { tile: string; x: number; y: number; rotation: number }[] };
-  players: unknown[];
-  initialRandom: number;
-  gameAnnotations?: unknown;
-  replay: Entry[];
-};
-
-const load = (name: string): Jcz =>
-  JSON.parse(readFileSync(join(REPO, "engine-tests", "gamblers-luck", name + ".jcz"), "utf8"));
-
-/** Replay the first `upTo` messages of a fixture (all by default); `patchXml` may rewrite a set's XML. */
-function replay(jcz: Jcz, upTo: number = jcz.replay.length, patchXml = (_set: string, xml: string) => xml): GameState {
-  const xmlContents = Object.keys(jcz.setup.sets).map((k) =>
-    patchXml(k.split(":")[0], readFileSync(join(REPO, "xmls", SET_XML[k.split(":")[0]]), "utf8")),
-  );
-  const msg = new GameSetupMessage();
-  msg.sets = jcz.setup.sets as never;
-  msg.elements = jcz.setup.elements as never;
-  msg.rules = (jcz.setup.rules ?? {}) as never;
-  msg.players = jcz.players.length;
-  msg.initialRandom = jcz.initialRandom;
-  msg.start = jcz.setup.start.map((s) => {
-    const item = new GameSetupMessage.PlacedTileItem();
-    item.tile = s.tile;
-    item.x = s.x;
-    item.y = s.y;
-    item.rotation = s.rotation;
-    return item;
-  });
-  const setup = createSetupFromMessage(msg);
-  const reducer = new GameStatePhaseReducer(setup, jcz.initialRandom);
-  const builder = new GameStateBuilder(xmlContents, setup, jcz.players.length, jcz.initialRandom);
-  builder.setGameAnnotations((jcz.gameAnnotations ?? null) as never);
-  let state = builder.createInitialState();
-  const firstPhase = reducer.getFirstPhase();
-  state = state.setPhase(firstPhase);
-  state = reducer.applyStepResult(firstPhase.enter(state));
-
-  const parser = new MessageParser();
-  for (const entry of jcz.replay.slice(0, upTo)) {
-    const m = parser.parse(entry as never);
-    const rnd = (m as { getRandom?: () => number | null }).getRandom;
-    if (typeof rnd === "function") {
-      const r = rnd.call(m);
-      if (r !== null && r !== undefined) reducer.getRandomGenerator().setRandom(r);
-    }
-    state = reducer.apply(state, m);
-  }
-  return state;
-}
+const load = (name: string): Jcz => loadFixture("gamblers-luck", name);
 
 /** The city on the Gambler's Luck tile at (0,-1) or (0,-2), before it is completed. */
 function cityAt(state: GameState, x: number, y: number, loc: string): City {
@@ -112,8 +42,9 @@ describe("Gambler's Luck", () => {
   });
 
   it("B1 with gamblers-luck-mayor-table off, a Mayor game rolls on the regular table", () => {
-    const state = replay(load("gamblers-luck-mayor-table-optional"));
-    expect(state.getPlayers().getScore().toArray()[ALICE]).toBe(12);
+    // Ariel's mayor city, die 3 = 3 coats of arms on the regular table: 3 tiles + 3 coats of arms
+    const state = replay(load("gamblers-luck-mayor-D3-standard-die"));
+    expect(state.getPlayers().getScore().toArray()[0]).toBe(12);
   });
 
   it("E3 a shield whose city became a castle this turn is not rolled", () => {
