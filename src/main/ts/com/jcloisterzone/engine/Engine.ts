@@ -9,6 +9,8 @@ import type { ReplayableMessage } from "../io/message/ReplayableMessage.js";
 import { isInstanceOfRandomChangingMessage } from "../io/message/RandomChangingMessage.js";
 import { AiMessage } from "../io/message/AiMessage.js";
 import { MoveNeutralFigureMessage } from "../io/message/MoveNeutralFigureMessage.js";
+import { PlaceTokenMessage } from "../io/message/PlaceTokenMessage.js";
+import { RoyalPrivilegesCapability } from "../game/capability/RoyalPrivilegesCapability.js";
 import { isInstanceOfNonUndoableMessage } from "../io/message/NonUndoableMessage.js";
 import { PlaceTileMessage } from "../io/message/PlaceTileMessage.js";
 import { PlacePreDrawnMessage } from "../io/message/PlacePreDrawnMessage.js";
@@ -338,7 +340,15 @@ export class Engine {
     // Another player moved since the last random (e.g. a crop circle or wagon round in someone
     // else's turn): from then on nobody may undo until the next random, matching the server. The
     // save points stay (ROTATE_TILE turns the placed tile from them), only UNDO is refused.
-    this.game!.recordMove(msgRandom !== null && msgRandom !== undefined, oldActivePlayer?.getIndex() ?? null);
+    // A Royal Privilege token starts the count over too: it is laid after the COMMIT's random and
+    // ends that turn, so it must not block the next player's undo (server 1.84 does the same).
+    const isRoyalPrivilegeToken =
+      msg instanceof PlaceTokenMessage &&
+      msg.getToken() === RoyalPrivilegesCapability.RoyalPrivilegeToken.ROYAL_PRIVILEGE;
+    this.game!.recordMove(
+      (msgRandom !== null && msgRandom !== undefined) || isRoyalPrivilegeToken,
+      oldActivePlayer?.getIndex() ?? null,
+    );
 
     this.game!.replaceState(this.state);
     // every parsed game message is replayable in Stage 0

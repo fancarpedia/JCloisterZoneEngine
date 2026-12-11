@@ -25,27 +25,26 @@ const fixture = JSON.parse(
 ) as { initialRandom: number; replay: Entry[] };
 
 /** Every state after the setup: [i] = after replay move i. */
-function play(): State[] {
+function playGame(xmlFiles: string[], setup: Record<string, unknown>, replay: Entry[]): State[] {
   const engine = new Engine(() => "");
-  (engine as unknown as { tileDefinitions: string[] }).tileDefinitions = [xml("basic.xml"), xml("corn_circles.xml")];
-  engine.processInput(JSON.stringify({
-    type: "GAME_SETUP",
-    payload: {
-      initialRandom: fixture.initialRandom,
-      players: 2,
-      gameAnnotations: {
-        tilePack: {
-          className: "com.jcloisterzone.debug.ForcedDrawTilePack",
-          params: { drawOrder: ["BA/CFc+", "CC.1/CC.2"], drawLimit: 2 },
-        },
+  (engine as unknown as { tileDefinitions: string[] }).tileDefinitions = xmlFiles.map(xml);
+  engine.processInput(JSON.stringify({ type: "GAME_SETUP", payload: { players: 2, rules: {}, ...setup } }));
+  return replay.map((m) => JSON.parse(engine.processInput(JSON.stringify(m))!) as State);
+}
+
+function play(): State[] {
+  return playGame(["basic.xml", "corn_circles.xml"], {
+    initialRandom: fixture.initialRandom,
+    gameAnnotations: {
+      tilePack: {
+        className: "com.jcloisterzone.debug.ForcedDrawTilePack",
+        params: { drawOrder: ["BA/CFc+", "CC.1/CC.2"], drawLimit: 2 },
       },
-      sets: { "basic:1": 1, "corn-circles/1": 1 },
-      elements: { "small-follower": 7, farmers: true, phantom: 1, "corn-circle": true },
-      rules: {},
-      start: [{ tile: "BA/RCr", x: 0, y: 0, rotation: 0 }],
     },
-  }));
-  return fixture.replay.map((m) => JSON.parse(engine.processInput(JSON.stringify(m))!) as State);
+    sets: { "basic:1": 1, "corn-circles/1": 1 },
+    elements: { "small-follower": 7, farmers: true, phantom: 1, "corn-circle": true },
+    start: [{ tile: "BA/RCr", x: 0, y: 0, rotation: 0 }],
+  }, fixture.replay);
 }
 
 describe("undo after another player's move", () => {
@@ -87,5 +86,41 @@ describe("Undo restores who moved since the last random", () => {
     game.recordMove(false, 1);
     expect(game.isUndoBlocked()).toBe(true);
     expect(game.isUndoAllowed()).toBe(false);
+  });
+});
+
+describe("undo in the turn after a Royal Privilege token", () => {
+  // Alice's second monastery (18 points) crosses a pile: after her COMMIT she lays the token, which
+  // ends her turn without a random. Betty's own moves in the next turn must still be undoable.
+  const rp = JSON.parse(
+    readFileSync(join(REPO, "engine-tests", "royal-privileges", "token-revealed-whole-board.jcz"), "utf8"),
+  ) as { initialRandom: number; setup: { start: unknown[] } };
+  const L = (player: number, x: number, y: number): Entry =>
+    ({ type: "PLACE_TILE", payload: { tileId: "BA/L", rotation: "R0", position: [x, y] }, player });
+  const monk = (player: number, x: number, y: number): Entry => ({
+    type: "DEPLOY_MEEPLE",
+    payload: { pointer: { position: [x, y], location: "I", feature: "Monastery" }, meepleId: `${player}.small.1` },
+    player,
+  });
+  const states = playGame(["basic.xml"], {
+    initialRandom: rp.initialRandom,
+    gameAnnotations: {
+      tilePack: { className: "com.jcloisterzone.debug.ForcedDrawTilePack", params: { drawOrder: ["BA/L", "BA/L", "BA/L", "BA/L"] } },
+    },
+    sets: { "basic:1": 1 },
+    tiles: { "BA/L": 30 },
+    elements: { "small-follower": 7, farmers: true, "royal-privileges": true },
+    start: rp.setup.start,
+  }, [
+    L(0, 0, 0), monk(0, 0, 0), { type: "COMMIT", payload: { random: 0.3 }, player: 0 },
+    L(1, 0, 2), { type: "PASS", payload: {}, player: 1 }, { type: "COMMIT", payload: { random: 0.3 }, player: 1 },
+    L(0, 4, 0), monk(0, 4, 0), { type: "COMMIT", payload: { random: 0.3 }, player: 0 },
+    { type: "PLACE_TOKEN", payload: { token: "ROYAL_PRIVILEGE", pointer: [2, 0] }, player: 0 },
+    L(1, 0, 3),
+  ]);
+
+  it("Betty may undo the tile she placed after Alice laid the token", () => {
+    expect(states[10].turnPlayer).toBe(1);
+    expect(states[10].undo.allowed).toBe(true);
   });
 });

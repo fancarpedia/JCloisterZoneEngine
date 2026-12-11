@@ -31,9 +31,10 @@ export class Game {
     this.undoMovers = List.empty<number | "many" | null>();
   }
 
-  /** Record an applied move: a random starts over, otherwise `mover` (the player who was active) is added. */
-  recordMove(usedRandom: boolean, mover: number | null): void {
-    if (usedRandom) this.moversSinceRandom = null;
+  /** Record an applied move: a random (or a Royal Privilege token) starts over, otherwise `mover`
+   *  (the player who was active) is added. */
+  recordMove(startsOver: boolean, mover: number | null): void {
+    if (startsOver) this.moversSinceRandom = null;
     else if (mover === null) return;
     else if (this.moversSinceRandom === null) this.moversSinceRandom = mover;
     else if (this.moversSinceRandom !== mover) this.moversSinceRandom = "many";
