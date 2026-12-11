@@ -8,6 +8,8 @@ export class Game {
   private state!: GameState;
   private replay: List<ReplayableMessage> = List.empty<ReplayableMessage>();
   private undoHistory: List<UndoHistoryItem> = List.empty<UndoHistoryItem>();
+  /** UNDO refused although save points exist (another player moved since the last random). */
+  private undoBlocked = false;
 
   replaceState(state: GameState): void {
     this.state = state;
@@ -24,7 +26,15 @@ export class Game {
   }
 
   isUndoAllowed(): boolean {
-    return !this.undoHistory.isEmpty();
+    return !this.undoBlocked && !this.undoHistory.isEmpty();
+  }
+
+  setUndoBlocked(blocked: boolean): void {
+    this.undoBlocked = blocked;
+  }
+
+  isUndoBlocked(): boolean {
+    return this.undoBlocked;
   }
 
   getUndoDepth(): number {

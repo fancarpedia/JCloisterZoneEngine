@@ -57,6 +57,10 @@ export class Engine {
    *  directive/message (e.g. a replay client's final `%bulk off` / `%state`) does NOT
    *  re-emit the final state (which would surface as a duplicate JSON to the client). */
   private over = false;
+  /** Who made the moves since the last random (the server's "final" move): the player index,
+   *  null while there is none, or "many" once a second player moved. UNDO is allowed only while
+   *  one player made them all, as the server (1.82+ undoRefusal) only accepts such an UNDO. */
+  private moversSinceRandom: number | null | "many" = null;
   private readonly tileDefinitions: string[] = [];
 
   /** `loadFile` resolves a `%load <arg>` argument to the tile-definition XML text.
@@ -242,6 +246,9 @@ export class Engine {
       // undoAllowed below), so this only guards against a snapshot that slipped through: stepping
       // back over it would take back the previous turn. Only the moves of the current turn can be
       // undone.
+      if (this.game!.isUndoBlocked()) {
+        return this.error("UNDO", "undo-player-changed", "Undo is not available, another player moved since the last random");
+      }
       const previous = this.game!.peekUndo()?.getState().getTurnPlayer() ?? null;
       const current = this.state!.getTurnPlayer();
       if (previous !== null && current !== null && !previous.equals(current)) {
@@ -318,6 +325,15 @@ export class Engine {
     // that undo point let the new turn's player take back the previous turn.
     const sameTurn =
       oldTurnPlayer === null ? newTurnPlayer === null : newTurnPlayer !== null && newTurnPlayer.equals(oldTurnPlayer);
+    // Another player moved since the last random (e.g. a crop circle or wagon round in someone
+    // else's turn): from then on nobody may undo until the next random, matching the server.
+    if (msgRandom !== null && msgRandom !== undefined) {
+      this.moversSinceRandom = null;
+    } else if (oldActivePlayer !== null) {
+      const mover = oldActivePlayer.getIndex();
+      if (this.moversSinceRandom === null) this.moversSinceRandom = mover;
+      else if (this.moversSinceRandom !== mover) this.moversSinceRandom = "many";
+    }
     const undoAllowed =
       (!isRandomChanging || msgRandom === null || msgRandom === undefined) &&
       newActivePlayer !== null &&
@@ -329,6 +345,8 @@ export class Engine {
 
     if (undoAllowed) this.game!.markUndo();
     else this.game!.clearUndo();
+    // the save points stay (ROTATE_TILE turns the placed tile from them), only UNDO is refused
+    this.game!.setUndoBlocked(this.moversSinceRandom === "many");
 
     this.game!.replaceState(this.state);
     // every parsed game message is replayable in Stage 0
