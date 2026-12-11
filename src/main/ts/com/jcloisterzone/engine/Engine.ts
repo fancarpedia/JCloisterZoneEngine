@@ -358,7 +358,8 @@ export class Engine {
    */
   private handleRotateTile(payload: Record<string, unknown>): string | null {
     const ctx = tileRotationContext(this.game!);
-    if (ctx === null) {
+    // a single legal angle: published so the client can show the button disabled, never turned
+    if (ctx === null || ctx.rotations.length < 2) {
       return this.error("ROTATE_TILE", "rotate-tile-not-possible", "The placed tile cannot be rotated");
     }
     const target = payload.rotation === undefined || payload.rotation === null

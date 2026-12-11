@@ -87,8 +87,10 @@ export function legalRotations(state: GameState, tileId: string, position: Posit
  * survive a reload, a reconnect or a game loaded from a save - the client keeps no state of its
  * own about it.
  *
- * Null when the tile is committed as it lies (TILE_ROTATION_DISALLOWED), when the placement is no
- * longer the last move, or when the square admits only the one angle.
+ * Null when the tile is committed as it lies (TILE_ROTATION_DISALLOWED) or when the placement is
+ * no longer the last move. A square that admits only the one angle still yields the context, with
+ * a single entry in `rotations`: the client shows the Rotate button disabled then, and ROTATE_TILE
+ * refuses it.
  */
 export function tileRotationContext(game: Game): TileRotationContext | null {
   const state = game.getState();
@@ -129,7 +131,7 @@ export function tileRotationContext(game: Game): TileRotationContext | null {
   const rotations = legalRotations(base.getState(), tileId, position)
     .filter((r, i, all) => all.findIndex((x) => x.ordinal() === r.ordinal()) === i)
     .sort((a, b) => a.ordinal() - b.ordinal());
-  if (rotations.length < 2) {
+  if (rotations.length === 0) {
     return null;
   }
 
