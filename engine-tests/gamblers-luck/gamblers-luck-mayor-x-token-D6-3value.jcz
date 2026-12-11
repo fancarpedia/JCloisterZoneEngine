@@ -151,7 +151,7 @@
     "endTurn": 3
   },
   "test": {
-    "description": "Gamblers Luck Mayor X Token",
+    "description": "Mayor game, die 3 = X (Mayor table): John's mayor has strength 0, Betty's small follower takes the city, 8 points (4 tiles only)",
     "assertions": [
       "Betty scored city for 8 points.",
       "Betty has 8 points.",

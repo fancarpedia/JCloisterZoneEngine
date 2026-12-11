@@ -151,7 +151,7 @@
     "endTurn": 3
   },
   "test": {
-    "description": "Gamblers Luck Mayor Majority",
+    "description": "Mayor game, die 1 (Mayor table): John's mayor (1 printed coat of arms + 1 from the token = strength 2) beats Betty's small follower; 12 points (4 tiles + 2 coats of arms)",
     "assertions": [
       "John scored city for 12 points.",
       "Betty has 0 points.",

@@ -3,10 +3,9 @@
   "gameId": "1",
   "name": "",
   "initialRandom": 0.3178977468553623,
-  "created": "2026-02-11T21:53:18.006Z",
-  "clock": 98625,
+  "created": "2026-02-11T21:50:24.439Z",
+  "clock": 105672,
   "setup": {
-    "options": {},
     "sets": {
       "basic:1": 1,
       "family-feud": 1,
@@ -27,7 +26,8 @@
         "y": 0,
         "rotation": 0
       }
-    ]
+    ],
+    "options": {}
   },
   "players": [
     {
@@ -207,48 +207,21 @@
         ]
       },
       "player": 1,
-      "clock": 49346
+      "clock": 50350
     },
     {
       "type": "PASS",
       "payload": {},
       "player": 1,
-      "clock": 50170
+      "clock": 52538
     },
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.4281679423270759
+        "random": 0.6747498869332604
       },
       "player": 1,
-      "clock": 50173
-    },
-    {
-      "type": "PLACE_TILE",
-      "payload": {
-        "tileId": "BA/Cc+",
-        "rotation": "R0",
-        "position": [
-          -1,
-          -3
-        ]
-      },
-      "player": 0,
-      "clock": 72152
-    },
-    {
-      "type": "PASS",
-      "payload": {},
-      "player": 0,
-      "clock": 75360
-    },
-    {
-      "type": "COMMIT",
-      "payload": {
-        "random": 0.6157259109773723
-      },
-      "player": 0,
-      "clock": 75364
+      "clock": 52541
     }
   ],
   "gameAnnotations": {
@@ -264,13 +237,14 @@
     "endTurn": 7
   },
   "test": {
-    "description": "Family Gamblers 3 Erby Koniec",
+    "description": "Families, die 5 (no coat of arms added): where the coat-of-arms tile BA/Cc+ can be placed",
     "assertions": [
-      "Betty scored city for 9 points.",
-      "John scored city for 3 points.",
-      "Betty has 9 points.",
-      "John has 3 points.",
-      "Phase is GameOverPhase",
+      "Betty has 0 points.",
+      "John has 0 points.",
+      "Phase is TilePhase",
+      "Player can't pass",
+      "Available action TilePlacement for BA/Cc+",
+      "TilePlacement BA/Cc+ options: [-1,-3] - [0,90]; [-3,-1] - [0,270]; [-2,1] - [180,270]; [-1,1] - [180,270]; [0,1] - [180,270]",
       "Undo is not allowed"
     ]
   }

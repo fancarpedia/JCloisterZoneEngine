@@ -236,7 +236,7 @@
     "endTurn": 6
   },
   "test": {
-    "description": "Gamblers Luck Watchtowers D6 6value No Additional Shields",
+    "description": "Watchtowers, die 6: no coat of arms added, only the printed one counts for the watchtowers (2 points each); each city scores 4 points",
     "assertions": [
       "John scored watchtower for 2 points.",
       "John scored city for 4 points.",

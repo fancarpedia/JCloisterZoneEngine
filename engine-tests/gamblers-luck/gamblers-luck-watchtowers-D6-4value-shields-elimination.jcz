@@ -236,7 +236,7 @@
     "endTurn": 6
   },
   "test": {
-    "description": "Gamblers Luck Watchtowers D6 4value Shields Elimination",
+    "description": "Watchtowers, die 4 (X): the coats of arms are lost, so the watchtowers score nothing; each city scores 4 points",
     "assertions": [
       "John scored city for 4 points.",
       "Betty scored city for 4 points.",

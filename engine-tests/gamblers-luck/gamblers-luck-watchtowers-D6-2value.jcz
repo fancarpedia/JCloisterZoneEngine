@@ -236,7 +236,7 @@
     "endTurn": 6
   },
   "test": {
-    "description": "Gamblers Luck Watchtowers D6 2value",
+    "description": "Watchtowers, die 2: the 2 coats of arms of the token count for both watchtowers (6 points each); each city scores 4 points",
     "assertions": [
       "John scored watchtower for 6 points.",
       "John scored city for 4 points.",

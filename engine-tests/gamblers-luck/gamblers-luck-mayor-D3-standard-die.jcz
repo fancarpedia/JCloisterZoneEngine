@@ -1,0 +1,130 @@
+{
+  "appVersion": "7.4.0-alpha.10",
+  "gameId": "1",
+  "name": "",
+  "initialRandom": 0.9212976956433765,
+  "created": "2026-12-11T21:22:22.710Z",
+  "clock": 71005,
+  "setup": {
+    "options": {
+      "randomizeSeating": true
+    },
+    "sets": {
+      "basic:1": 1,
+      "gamblers-luck": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "mayor": 1,
+      "gamblersluck": true
+    },
+    "rules": {
+      "gamblers-luck-mayor-table": false
+    },
+    "timer": {
+      "initial": 180,
+      "turn": 20
+    },
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 270
+      }
+    ],
+    "ai": false,
+    "startRotated": true
+  },
+  "players": [
+    {
+      "name": "Ariel",
+      "slot": 0,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "gamblers-luck/fcrc",
+        "rotation": "R0",
+        "position": [
+          -1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 2802
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            -1,
+            0
+          ],
+          "location": "WE",
+          "feature": "City"
+        },
+        "meepleId": "0.mayor.1"
+      },
+      "player": 0,
+      "clock": 6697
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.37334501220018634
+      },
+      "player": 0,
+      "clock": 9308
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/CRr",
+        "rotation": "R90",
+        "position": [
+          -2,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 12019
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 12216
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.20397827217655495
+      },
+      "player": 0,
+      "clock": 14561
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "gamblers-luck/fcrc",
+      "BA/CRr",
+      "#END"
+    ]
+  },
+  "test": {
+    "description": "Mayor game with the rule gamblers-luck-mayor-table off: die 3 uses the regular table, so 3 coats of arms; Ariel's city scores 12 points (3 tiles + 3 coats of arms)",
+    "assertions": [
+      "Ariel scored city for 12 points at [-1,0].",
+      "Ariel has 12 points.",
+      "Phase is GameOverPhase",
+      "Undo is not allowed"
+    ]
+  }
+}

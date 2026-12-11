@@ -150,7 +150,7 @@
     "endTurn": 3
   },
   "test": {
-    "description": "Gamblers Luck D6 4value Eliminated Shields",
+    "description": "Die 4 (X): the printed coat of arms is lost too; Betty and John share the city, 8 points each (4 tiles only)",
     "assertions": [
       "Betty scored city for 8 points.",
       "John scored city for 8 points.",

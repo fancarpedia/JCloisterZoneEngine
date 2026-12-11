@@ -3,8 +3,8 @@
   "gameId": "1",
   "name": "",
   "initialRandom": 0.3178977468553623,
-  "created": "2026-02-11T21:51:33.675Z",
-  "clock": 76007,
+  "created": "2026-02-11T21:54:42.020Z",
+  "clock": 62888,
   "setup": {
     "options": {},
     "sets": {
@@ -207,21 +207,21 @@
         ]
       },
       "player": 1,
-      "clock": 49884
+      "clock": 50100
     },
     {
       "type": "PASS",
       "payload": {},
       "player": 1,
-      "clock": 51613
+      "clock": 50950
     },
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.6650857426241619
+        "random": 0.3090840701565063
       },
       "player": 1,
-      "clock": 51617
+      "clock": 50953
     }
   ],
   "gameAnnotations": {
@@ -237,14 +237,14 @@
     "endTurn": 7
   },
   "test": {
-    "description": "Family Gamblers X",
+    "description": "Families, die 2 (2 coats of arms): where the coat-of-arms tile BA/Cc+ can be placed",
     "assertions": [
       "Betty has 0 points.",
       "John has 0 points.",
       "Phase is TilePhase",
       "Player can't pass",
       "Available action TilePlacement for BA/Cc+",
-      "TilePlacement BA/Cc+ options: [-2,-2] - [180]; [-2,1] - [180,270]; [-1,1] - [180,270]; [0,1] - [180,270]; [-1,-3] - [0,90]; [-3,-1] - [0,270]",
+      "TilePlacement BA/Cc+ options: [-2,1] - [180,270]; [-1,1] - [180,270]; [0,1] - [180,270]; [-1,-3] - [0,90]; [-3,-1] - [0,270]",
       "Undo is not allowed"
     ]
   }

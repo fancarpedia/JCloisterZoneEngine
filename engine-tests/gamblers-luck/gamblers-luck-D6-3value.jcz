@@ -150,7 +150,7 @@
     "endTurn": 3
   },
   "test": {
-    "description": "Gamblers Luck D6 3value",
+    "description": "Die 3: 3 coats of arms are added to the 1 printed one; Betty and John share the city, 16 points each (4 tiles + 4 coats of arms)",
     "assertions": [
       "Betty scored city for 16 points.",
       "John scored city for 16 points.",

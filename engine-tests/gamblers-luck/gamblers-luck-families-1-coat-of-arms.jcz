@@ -3,8 +3,8 @@
   "gameId": "1",
   "name": "",
   "initialRandom": 0.3178977468553623,
-  "created": "2026-02-11T21:54:42.020Z",
-  "clock": 62888,
+  "created": "2026-02-11T21:53:42.011Z",
+  "clock": 66939,
   "setup": {
     "options": {},
     "sets": {
@@ -207,21 +207,21 @@
         ]
       },
       "player": 1,
-      "clock": 50100
+      "clock": 49546
     },
     {
       "type": "PASS",
       "payload": {},
       "player": 1,
-      "clock": 50950
+      "clock": 50312
     },
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.3090840701565063
+        "random": 0.04484987039065902
       },
       "player": 1,
-      "clock": 50953
+      "clock": 50317
     }
   ],
   "gameAnnotations": {
@@ -237,7 +237,7 @@
     "endTurn": 7
   },
   "test": {
-    "description": "Family Gamblers 2 Erby",
+    "description": "Families, die 1 (1 coat of arms): where the coat-of-arms tile BA/Cc+ can be placed",
     "assertions": [
       "Betty has 0 points.",
       "John has 0 points.",

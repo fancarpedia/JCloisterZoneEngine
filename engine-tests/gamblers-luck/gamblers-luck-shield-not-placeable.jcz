@@ -93,7 +93,7 @@
     ]
   },
   "test": {
-    "description": "Gamblers Luck Shield Not Placeable",
+    "description": "After a Gambler's Luck tile is placed, a follower may go on its cities and fields but never on the shield",
     "assertions": [
       "Ariel has 0 points.",
       "Phase is ActionPhase",

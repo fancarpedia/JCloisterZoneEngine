@@ -150,7 +150,7 @@
     "endTurn": 3
   },
   "test": {
-    "description": "Gamblers Luck D6 5value No Additional Shield",
+    "description": "Die 5: no coat of arms added, the printed one still counts; Betty and John share the city, 10 points each (4 tiles + 1 coat of arms)",
     "assertions": [
       "Betty scored city for 10 points.",
       "John scored city for 10 points.",

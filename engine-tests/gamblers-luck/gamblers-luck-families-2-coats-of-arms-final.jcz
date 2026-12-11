@@ -3,8 +3,8 @@
   "gameId": "1",
   "name": "",
   "initialRandom": 0.3178977468553623,
-  "created": "2026-02-11T21:52:00.408Z",
-  "clock": 102743,
+  "created": "2026-02-11T21:55:05.120Z",
+  "clock": 85992,
   "setup": {
     "options": {},
     "sets": {
@@ -207,48 +207,48 @@
         ]
       },
       "player": 1,
-      "clock": 49884
+      "clock": 50100
     },
     {
       "type": "PASS",
       "payload": {},
       "player": 1,
-      "clock": 51613
+      "clock": 50950
     },
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.6650857426241619
+        "random": 0.3090840701565063
       },
       "player": 1,
-      "clock": 51617
+      "clock": 50953
     },
     {
       "type": "PLACE_TILE",
       "payload": {
         "tileId": "BA/Cc+",
-        "rotation": "R180",
+        "rotation": "R0",
         "position": [
-          -2,
-          -2
+          -1,
+          -3
         ]
       },
       "player": 0,
-      "clock": 77879
+      "clock": 64685
     },
     {
       "type": "PASS",
       "payload": {},
       "player": 0,
-      "clock": 78957
+      "clock": 65973
     },
     {
       "type": "COMMIT",
       "payload": {
-        "random": 0.8067642096314309
+        "random": 0.36447318720967936
       },
       "player": 0,
-      "clock": 78976
+      "clock": 65976
     }
   ],
   "gameAnnotations": {
@@ -264,12 +264,12 @@
     "endTurn": 7
   },
   "test": {
-    "description": "Family Gamblers X Koniec",
+    "description": "Families, die 2 (2 coats of arms): Betty's city scores 8 points, John's 3",
     "assertions": [
-      "Betty scored city for 14 points.",
-      "John scored city for 14 points.",
-      "Betty has 14 points.",
-      "John has 14 points.",
+      "Betty scored city for 8 points.",
+      "John scored city for 3 points.",
+      "Betty has 8 points.",
+      "John has 3 points.",
       "Phase is GameOverPhase",
       "Undo is not allowed"
     ]
