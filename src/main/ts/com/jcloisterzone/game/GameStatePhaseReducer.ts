@@ -1,3 +1,4 @@
+import { PlaceTokenConfirmMessage } from "../io/message/PlaceTokenConfirmMessage.js";
 import type { Message } from "../io/message/Message.js";
 import { RandomGenerator } from "../random/RandomGenerator.js";
 import type { GameSetup } from "./GameSetup.js";
@@ -232,9 +233,21 @@ export class GameStatePhaseReducer {
   }
 
   apply(state: GameState, message: Message): GameState {
+    if (!(message instanceof PlaceTokenConfirmMessage)) state = this.applyImpliedConfirm(state);
     const phase = state.getPhase()!;
     const stepResult = phase.dispatchMessage(state, message);
     return this.applyStepResult(stepResult);
+  }
+
+  /**
+   * A replay from the 7.4.0 alphas: a Royal Privilege token ended its round by itself, with no
+   * PLACE_TOKEN_CONFIRM after it. When another move comes while the confirmation is awaited, it is
+   * taken as given (without a random, as then) first. Returns the state unchanged when nothing is
+   * awaited.
+   */
+  applyImpliedConfirm(state: GameState): GameState {
+    if (!RoyalPrivilegePlacementPhase.awaitsConfirm(state)) return state;
+    return this.applyStepResult(state.getPhase()!.dispatchMessage(state, new PlaceTokenConfirmMessage()));
   }
 
   getFirstPhase(): Phase {

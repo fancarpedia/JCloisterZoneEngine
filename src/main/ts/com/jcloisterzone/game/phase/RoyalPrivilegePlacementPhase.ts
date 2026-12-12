@@ -3,8 +3,10 @@ import type { Position } from "../../board/Position.js";
 import type { BoardPointer } from "../../board/pointer/BoardPointer.js";
 import { PlayEventMeta } from "../../event/PlayEvent.js";
 import { TokenPlacedEvent } from "../../event/TokenPlacedEvent.js";
+import { PlaceTokenConfirmAction } from "../../action/PlaceTokenConfirmAction.js";
 import { RoyalPrivilegeAction } from "../../action/RoyalPrivilegeAction.js";
 import type { PlayerAction } from "../../action/PlayerAction.js";
+import { PlaceTokenConfirmMessage } from "../../io/message/PlaceTokenConfirmMessage.js";
 import type { PlaceTokenMessage } from "../../io/message/PlaceTokenMessage.js";
 import { PlaceTokenMessage as PlaceTokenMessageClass } from "../../io/message/PlaceTokenMessage.js";
 import type { RandomGenerator } from "../../random/RandomGenerator.js";
@@ -21,6 +23,12 @@ const CLS = RoyalPrivilegesCapability as never;
  * marker stopped on or crossed a non-empty pile since the turn part began lays that pile's top token
  * on the board — in turn order from the turn player. The queue is fixed when the phase is first
  * entered, so the placement points never trigger another placement.
+ *
+ * Each token is an ordinary move, undoable by the player who laid it: they then confirm it with
+ * PLACE_TOKEN_CONFIRM (random, final), as TILE_CONFIRM follows PLACE_TILE, before the next player
+ * in the queue lays theirs or the turn goes on. (In the 7.4.0 alphas the token was final by itself
+ * and ended the round without a random; GameStatePhaseReducer.applyImpliedConfirm takes the
+ * confirmation as given when such a replay goes on without it.)
  */
 export class RoyalPrivilegePlacementPhase extends Phase {
   static readonly simpleName = "RoyalPrivilegePlacementPhase";
@@ -63,6 +71,13 @@ export class RoyalPrivilegePlacementPhase extends Phase {
     return this.next(state);
   }
 
+  /** Is the phase waiting for the confirmation (PLACE_TOKEN_CONFIRM) of a laid token? */
+  static awaitsConfirm(state: GameState): boolean {
+    if (!(state.getPhase() instanceof RoyalPrivilegePlacementPhase)) return false;
+    const actions = state.getPlayerActions();
+    return actions !== null && actions.getActions().exists((a) => a instanceof PlaceTokenConfirmAction);
+  }
+
   handlePlaceToken(state: GameState, msg: PlaceTokenMessage): StepResult {
     if (msg.getToken() !== RoyalPrivilegesCapability.RoyalPrivilegeToken.ROYAL_PRIVILEGE) {
       throw new Error("Illegal royal privilege token");
@@ -97,12 +112,26 @@ export class RoyalPrivilegePlacementPhase extends Phase {
       ),
     );
     state = RoyalPrivilegesCapability.place(state, player, action.getPile(), pos);
+    // the player confirms the token (or undoes it) before the round goes on
+    return this.promote(
+      state.setPlayerActions(new ActionsState(player, new PlaceTokenConfirmAction() as unknown as PlayerAction<unknown>, false)),
+    );
+  }
+
+  handlePlaceTokenConfirm(state: GameState, _msg: PlaceTokenConfirmMessage): StepResult {
+    // only right after a token: each confirmation brings a new random, so one sent while a token
+    // is still to be laid would reroll what comes next (the next tile)
+    if (!RoyalPrivilegePlacementPhase.awaitsConfirm(state)) {
+      throw new Error("No royal privilege token to confirm");
+    }
+    state = this.clearActions(state);
     return this.enter(state);
   }
 
   protected override messageHandlers(): Map<Function, PhaseHandler> {
     const m = super.messageHandlers();
     m.set(PlaceTokenMessageClass, this.handlePlaceToken);
+    m.set(PlaceTokenConfirmMessage, this.handlePlaceTokenConfirm);
     return m;
   }
 }

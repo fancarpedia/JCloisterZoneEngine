@@ -83,6 +83,7 @@ import { CurdCheeseCapability } from "../game/capability/CurdCheeseCapability.js
 import { CurdCheeseAction } from "../action/CurdCheeseAction.js";
 import { RoyalPrivilegesCapability } from "../game/capability/RoyalPrivilegesCapability.js";
 import { RoyalPrivilegeAction } from "../action/RoyalPrivilegeAction.js";
+import { PlaceTokenConfirmAction } from "../action/PlaceTokenConfirmAction.js";
 import { ShepherdPlacementConfirmAction } from "../action/ShepherdPlacementConfirmAction.js";
 import { TilePlacementConfirmAction } from "../action/TilePlacementConfirmAction.js";
 import { TunnelAction } from "../action/TunnelAction.js";
@@ -1214,6 +1215,9 @@ export class StateGsonBuilder {
     if (action instanceof PreDrawPlaceAction) {
       // opaque "place a tile from your pre-draw hand"; the client lists its own held tiles
       return { type: "PreDrawPlace" };
+    }
+    if (action instanceof PlaceTokenConfirmAction) {
+      return { type: "PlaceTokenConfirm" };
     }
     if (action instanceof ShepherdPlacementConfirmAction) {
       // Java's Gson reflects this field-less action to an empty object.

@@ -5,9 +5,10 @@
 // crater rolls its impact die). Until the player chooses the token's rotation (TILE_CONFIRM) the
 // placement is held back (`tokens.ROYAL_PRIVILEGE_PENDING`); it can still be turned or undone.
 //
-// Also the undo across a turn change: Royal Privileges can end a turn with the PLACE_TOKEN of the
-// next turn's player (active before and after it), which must not leave them an undo point back
-// into the previous turn.
+// Also the undo across a turn change: Royal Privileges can end a turn with the token of the next
+// turn's player (active before and after it). They may undo the token until they confirm it
+// (PLACE_TOKEN_CONFIRM, random); the confirmation must not leave them an undo point back into the
+// previous turn.
 //
 // Boards are built from BA/L (a monastery in a plain field), so it fits next to everything with a
 // field edge; two rings of 8 around (0,0) and (4,0) complete a monastery at once (9 points each),
@@ -134,6 +135,11 @@ class Game {
     });
   }
 
+  /** Confirm the token just laid (random, final). */
+  confirmToken(random = 0.0): State {
+    return this.send({ type: "PLACE_TOKEN_CONFIRM", payload: { random }, player: this.player });
+  }
+
   /** Choose the covered token's rotation — the confirmation of a tile laid on a token. */
   turnToken(rotation: number, random = 0.6): State {
     return this.send({ type: "TILE_CONFIRM", payload: { rotation, random }, player: this.player });
@@ -186,6 +192,7 @@ function tokenLaid(spot: Pos, next: string, opts: { start?: Start; xmls?: string
   g.commit();
   expect(g.state.phase).toBe("RoyalPrivilegePlacementPhase");
   g.token(spot[0], spot[1]);
+  g.confirmToken();
   expect(g.tokens().ROYAL_PRIVILEGE).toEqual([spot]);
   expect(g.state.phase).toBe("TilePhase");
   return g;
@@ -300,7 +307,7 @@ describe("Royal Privileges — what the placement sets off comes after the revea
 describe("Undo across a turn change (Royal Privileges)", () => {
   // Player 1's monks stand on the monasteries (0,0) and (2,0); their rings are complete but for
   // (1,0), which both share. Player 0 lays it: player 1 scores 18 in player 0's turn, crosses the
-  // pile at 10 and lays the token — that PLACE_TOKEN ends player 0's turn and starts player 1's.
+  // pile at 10 and lays the token — its confirmation ends player 0's turn and starts player 1's.
   const start: Start = [...ring(0, 0), ...ring(2, 0)].filter(
     (t, i, all) =>
       !(t.x === 1 && t.y === 0) &&
@@ -309,7 +316,7 @@ describe("Undo across a turn change (Royal Privileges)", () => {
       all.findIndex((u) => u.x === t.x && u.y === t.y) === i,
   );
 
-  function tokenStartsTheTurn(): Game {
+  function tokenLaid(): Game {
     const g = new Game({ players: 2, start, draws: ["BA/L", "BA/L", "BA/L", "BA/L", "BA/L", "BA/L"] });
     g.place(-2, 0); // player 0: a filler
     g.pass();
@@ -335,7 +342,32 @@ describe("Undo across a turn change (Royal Privileges)", () => {
     return g;
   }
 
-  it("the token that starts the next player's turn leaves them no undo", () => {
+  function tokenStartsTheTurn(): Game {
+    const g = tokenLaid();
+    g.confirmToken();
+    return g;
+  }
+
+  it("the token can be undone until it is confirmed", () => {
+    const g = tokenLaid();
+    expect(g.state.phase).toBe("RoyalPrivilegePlacementPhase");
+    expect(g.player).toBe(1);
+    expect(g.items()[0].type).toBe("PlaceTokenConfirm");
+    expect(g.state.undo.allowed).toBe(true);
+    g.send({ type: "UNDO", payload: {} });
+    expect(g.state.phase).toBe("RoyalPrivilegePlacementPhase");
+    expect(g.tokens().ROYAL_PRIVILEGE).toEqual([]);
+    expect(g.items()[0].type).toBe("RoyalPrivilege");
+  });
+
+  it("a confirmation without a laid token is refused (it would bring a new random)", () => {
+    const g = tokenLaid();
+    g.send({ type: "UNDO", payload: {} });
+    expect(g.items()[0].type).toBe("RoyalPrivilege");
+    expect(() => g.confirmToken(0.5)).toThrow("No royal privilege token to confirm");
+  });
+
+  it("the confirmed token that starts the next player's turn leaves them no undo", () => {
     const g = tokenStartsTheTurn();
     expect(g.state.phase).toBe("TilePhase");
     expect(g.state.turnPlayer).toBe(1);

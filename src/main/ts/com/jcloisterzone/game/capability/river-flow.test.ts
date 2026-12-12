@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DOMParser } from "@xmldom/xmldom";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { setDomParserFactory, type XmlDOMParser } from "../../XmlUtils.js";
 import { Engine } from "../../engine/Engine.js";
 
@@ -131,6 +131,14 @@ describe("river flow in the engine", () => {
     // FT/badfork: N says the water leaves at W, but W is an in-branch
     const start: Start[] = [{ tile: "FT/badfork", x: 0, y: 0, rotation: 0 }];
     const counts = { "FT/badfork": 1, "FT/waterfall": 1 };
-    expect(() => rotationsAt(counts, start, { waterfall: true }, 0, 1)).toThrow(/must name a branch the water leaves through/);
+    // the engine also logs the failed setup for the host ("#error GAME_SETUP failed"): expected
+    // here, so it is caught (and checked) instead of printed
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      expect(() => rotationsAt(counts, start, { waterfall: true }, 0, 1)).toThrow(/must name a branch the water leaves through/);
+      expect(log).toHaveBeenCalledWith(expect.stringContaining("#error GAME_SETUP failed"));
+    } finally {
+      log.mockRestore();
+    }
   });
 });

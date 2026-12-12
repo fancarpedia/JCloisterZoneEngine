@@ -216,6 +216,14 @@
       "clock": 7000
     },
     {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 7500
+    },
+    {
       "type": "PLACE_TILE",
       "payload": {
         "tileId": "BA/L",

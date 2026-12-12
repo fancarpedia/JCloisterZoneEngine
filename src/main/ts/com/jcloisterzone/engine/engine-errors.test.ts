@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DOMParser } from "@xmldom/xmldom";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { setDomParserFactory, type XmlDOMParser } from "../XmlUtils.js";
 import { Engine } from "./Engine.js";
 
@@ -18,6 +18,9 @@ const SET = `<?xml version="1.0" encoding="utf-8"?>
 
 describe("engine ERROR replies", () => {
   it("a failed GAME_SETUP: code game-setup, the reason in params", () => {
+    // the engine also logs the failure for the host ("#error GAME_SETUP failed"): expected here,
+    // so it is caught (and checked below) instead of printed
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const engine = new Engine(() => "");
     (engine as unknown as { tileDefinitions: string[] }).tileDefinitions = [BASIC_XML, SET];
     const res = JSON.parse(
@@ -37,6 +40,8 @@ describe("engine ERROR replies", () => {
         }),
       )!,
     ) as { type: string; payload: { code: string; message: string; params: { error: string } } };
+    expect(log).toHaveBeenCalledWith(expect.stringContaining("#error GAME_SETUP failed"));
+    log.mockRestore();
     expect(res.type).toBe("ERROR");
     expect(res.payload.code).toBe("game-setup");
     expect(typeof res.payload.params.error).toBe("string");

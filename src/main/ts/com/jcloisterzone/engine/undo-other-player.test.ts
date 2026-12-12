@@ -18,7 +18,12 @@ const REPO = process.cwd();
 const xml = (file: string) => readFileSync(resolve(join(REPO, "xmls", file)), "utf8");
 
 type Entry = { type: string; payload: Record<string, unknown>; player: number };
-type State = { undo: { allowed: boolean }; turnPlayer: number };
+type State = {
+  undo: { allowed: boolean };
+  turnPlayer: number;
+  phase?: string;
+  action?: { items: Array<{ type: string }> };
+};
 
 const fixture = JSON.parse(
   readFileSync(join(REPO, "engine-tests", "crop-circles", "crop-circles-remove-meeple-1nd-player-2nd-in-row.jcz"), "utf8"),
@@ -89,9 +94,9 @@ describe("Undo restores who moved since the last random", () => {
   });
 });
 
-describe("undo in the turn after a Royal Privilege token", () => {
-  // Alice's second monastery (18 points) crosses a pile: after her COMMIT she lays the token, which
-  // ends her turn without a random. Betty's own moves in the next turn must still be undoable.
+describe("undo around a Royal Privilege token", () => {
+  // Alice's second monastery (18 points) crosses a pile: after her COMMIT she lays the token, then
+  // confirms it with PLACE_TOKEN_CONFIRM (random). Until then she may undo the token.
   const rp = JSON.parse(
     readFileSync(join(REPO, "engine-tests", "royal-privileges", "token-revealed-whole-board.jcz"), "utf8"),
   ) as { initialRandom: number; setup: { start: unknown[] } };
@@ -102,7 +107,7 @@ describe("undo in the turn after a Royal Privilege token", () => {
     payload: { pointer: { position: [x, y], location: "I", feature: "Monastery" }, meepleId: `${player}.small.1` },
     player,
   });
-  const states = playGame(["basic.xml"], {
+  const play = (tail: Entry[]): State[] => playGame(["basic.xml"], {
     initialRandom: rp.initialRandom,
     gameAnnotations: {
       tilePack: { className: "com.jcloisterzone.debug.ForcedDrawTilePack", params: { drawOrder: ["BA/L", "BA/L", "BA/L", "BA/L"] } },
@@ -116,10 +121,25 @@ describe("undo in the turn after a Royal Privilege token", () => {
     L(1, 0, 2), { type: "PASS", payload: {}, player: 1 }, { type: "COMMIT", payload: { random: 0.3 }, player: 1 },
     L(0, 4, 0), monk(0, 4, 0), { type: "COMMIT", payload: { random: 0.3 }, player: 0 },
     { type: "PLACE_TOKEN", payload: { token: "ROYAL_PRIVILEGE", pointer: [2, 0] }, player: 0 },
-    L(1, 0, 3),
+    ...tail,
   ]);
 
-  it("Betty may undo the tile she placed after Alice laid the token", () => {
+  it("Alice may undo the token she laid, until she confirms it", () => {
+    const states = play([]);
+    expect(states[9].phase).toBe("RoyalPrivilegePlacementPhase");
+    expect(states[9].action?.items[0].type).toBe("PlaceTokenConfirm");
+    expect(states[9].undo.allowed).toBe(true);
+  });
+
+  it("after Alice's PLACE_TOKEN_CONFIRM, Betty may undo the tile she placed", () => {
+    const states = play([{ type: "PLACE_TOKEN_CONFIRM", payload: { random: 0.3 }, player: 0 }, L(1, 0, 3)]);
+    expect(states[10].undo.allowed).toBe(false); // the confirmation's random
+    expect(states[11].turnPlayer).toBe(1);
+    expect(states[11].undo.allowed).toBe(true);
+  });
+
+  it("a 7.4 alpha replay (no PLACE_TOKEN_CONFIRM after the token) still goes on, and Betty may undo her tile", () => {
+    const states = play([L(1, 0, 3)]);
     expect(states[10].turnPlayer).toBe(1);
     expect(states[10].undo.allowed).toBe(true);
   });

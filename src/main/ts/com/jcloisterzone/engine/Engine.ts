@@ -9,8 +9,7 @@ import type { ReplayableMessage } from "../io/message/ReplayableMessage.js";
 import { isInstanceOfRandomChangingMessage } from "../io/message/RandomChangingMessage.js";
 import { AiMessage } from "../io/message/AiMessage.js";
 import { MoveNeutralFigureMessage } from "../io/message/MoveNeutralFigureMessage.js";
-import { PlaceTokenMessage } from "../io/message/PlaceTokenMessage.js";
-import { RoyalPrivilegesCapability } from "../game/capability/RoyalPrivilegesCapability.js";
+import { PlaceTokenConfirmMessage } from "../io/message/PlaceTokenConfirmMessage.js";
 import { isInstanceOfNonUndoableMessage } from "../io/message/NonUndoableMessage.js";
 import { PlaceTileMessage } from "../io/message/PlaceTileMessage.js";
 import { PlacePreDrawnMessage } from "../io/message/PlacePreDrawnMessage.js";
@@ -266,6 +265,17 @@ export class Engine {
     }
 
     const msg = this.parser.parse(entry);
+    // A replay from the 7.4.0 alphas: a Royal Privilege token was not confirmed. The confirmation
+    // is taken as given before the move that follows it (GameStatePhaseReducer.applyImpliedConfirm);
+    // applied here first so the undo record starts over there, as after a random.
+    if (!(msg instanceof PlaceTokenConfirmMessage) && !(msg instanceof AiMessage)) {
+      const confirmed = this.reducer!.applyImpliedConfirm(this.state!);
+      if (confirmed !== this.state) {
+        this.state = confirmed;
+        this.game!.clearUndo();
+        this.game!.recordMove(true, null);
+      }
+    }
     const oldActivePlayer = this.state!.getActivePlayer();
     const oldTurnPlayer = this.state!.getTurnPlayer();
 
@@ -320,10 +330,9 @@ export class Engine {
     // This matters even though COMMIT has already emptied the stack by the time scoring runs:
     // without it SCORE_FIRST (same player, no random) would push a FRESH undo point and the turn
     // player could retake the choice after seeing what it gave away.
-    // A move after which another player's turn has begun is never undoable either. A turn usually
-    // ends with a COMMIT, whose random already clears the history; but Royal Privileges ends it
-    // with a PLACE_TOKEN of the player whose turn comes next (active before and after it), and
-    // that undo point let the new turn's player take back the previous turn.
+    // A move after which another player's turn has begun is never undoable either: a turn ends
+    // with a COMMIT, whose random already clears the history, but an old replay's Royal Privilege
+    // token ended it with a PLACE_TOKEN (see above).
     const sameTurn =
       oldTurnPlayer === null ? newTurnPlayer === null : newTurnPlayer !== null && newTurnPlayer.equals(oldTurnPlayer);
     const undoAllowed =
@@ -340,15 +349,7 @@ export class Engine {
     // Another player moved since the last random (e.g. a crop circle or wagon round in someone
     // else's turn): from then on nobody may undo until the next random, matching the server. The
     // save points stay (ROTATE_TILE turns the placed tile from them), only UNDO is refused.
-    // A Royal Privilege token starts the count over too: it is laid after the COMMIT's random and
-    // ends that turn, so it must not block the next player's undo (server 1.84 does the same).
-    const isRoyalPrivilegeToken =
-      msg instanceof PlaceTokenMessage &&
-      msg.getToken() === RoyalPrivilegesCapability.RoyalPrivilegeToken.ROYAL_PRIVILEGE;
-    this.game!.recordMove(
-      (msgRandom !== null && msgRandom !== undefined) || isRoyalPrivilegeToken,
-      oldActivePlayer?.getIndex() ?? null,
-    );
+    this.game!.recordMove(msgRandom !== null && msgRandom !== undefined, oldActivePlayer?.getIndex() ?? null);
 
     this.game!.replaceState(this.state);
     // every parsed game message is replayable in Stage 0

@@ -286,6 +286,9 @@ export class RoyalPrivilegesCapability extends Capability<RoyalPrivilegesModel> 
     rotation: number | null,
   ): { state: GameState; message: unknown } {
     const pending = RoyalPrivilegesCapability.getPending(state)!;
+    // The player chooses the axis only (owner ruling 2026-12-12): 0 vertical, 1 horizontal. 2 and 3
+    // are still accepted for replays from the 7.4.0 alphas, whose app sent the screen direction;
+    // refuse them once those are gone (EngineToTS/TASK_message_rules_table.md, clean-up).
     if (rotation !== null && !(Number.isInteger(rotation) && rotation >= 0 && rotation <= 3)) {
       throw new Error("Invalid royal privilege rotation " + String(rotation));
     }

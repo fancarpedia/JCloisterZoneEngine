@@ -223,6 +223,7 @@ describe("Royal Privileges — turn flow", () => {
     expect(item.options).not.toContainEqual([0, 3]);
 
     g.send({ type: "PLACE_TOKEN", payload: { token: "ROYAL_PRIVILEGE", pointer: [2, 0] }, player: 0 });
+    g.send({ type: "PLACE_TOKEN_CONFIRM", payload: { random: 0.0 }, player: 0 });
     expect(g.tokens().ROYAL_PRIVILEGE).toEqual([[2, 0]]);
     expect(g.tokens().ROYAL_PRIVILEGE_PILES["10"]).toBe(2);
     expect(g.points()).toBe(18); // no meeple next to the spot (both monks went home)
@@ -262,6 +263,7 @@ describe("Royal Privileges — turn flow", () => {
       g.monk(4, 0);
       g.commit();
       g.send({ type: "PLACE_TOKEN", payload: { token: "ROYAL_PRIVILEGE", pointer: [2, 0] }, player: 0 });
+      g.send({ type: "PLACE_TOKEN_CONFIRM", payload: { random: 0.0 }, player: 0 });
       g.place(2, 0);
       g.send({ type: "TILE_CONFIRM", payload: { random: 0.123 }, player: 0 });
       return g.tokens().ROYAL_PRIVILEGE_REVEALED;

@@ -54,6 +54,7 @@ import type { Message } from "./message/Message.js";
 import { PassMessage } from "./message/PassMessage.js";
 import { PlaceTileMessage } from "./message/PlaceTileMessage.js";
 import { PlaceTokenMessage } from "./message/PlaceTokenMessage.js";
+import { PlaceTokenConfirmMessage } from "./message/PlaceTokenConfirmMessage.js";
 import { ShepherdPlacementConfirmMessage } from "./message/ShepherdPlacementConfirmMessage.js";
 import { ScoreAcrobatsMessage } from "./message/ScoreAcrobatsMessage.js";
 import { ScoreFirstMessage } from "./message/ScoreFirstMessage.js";
@@ -214,6 +215,11 @@ export class MessageParser {
         if (p.random !== undefined && p.random !== null) m.setRandom(p.random as number);
         return m;
       }
+      case "PLACE_TOKEN_CONFIRM": {
+        const m = new PlaceTokenConfirmMessage();
+        if (p.random !== undefined && p.random !== null) m.setRandom(p.random as number);
+        return m;
+      }
       case "FLOCK_EXPAND_OR_SCORE": {
         const m = new FlockMessage(p.value as FlockMessage.FlockOption);
         if (p.random !== undefined && p.random !== null) m.setRandom(p.random as number);
@@ -347,6 +353,9 @@ export class MessageParser {
     }
     if (msg instanceof ShepherdPlacementConfirmMessage) {
       return { type: "SHEPHERD_CONFIRM", payload: {} };
+    }
+    if (msg instanceof PlaceTokenConfirmMessage) {
+      return { type: "PLACE_TOKEN_CONFIRM", payload: {} };
     }
     if (msg instanceof CommitMessage) {
       return { type: "COMMIT", payload: {} };

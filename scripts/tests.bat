@@ -3,10 +3,13 @@ rem Engine test suite, WITH the add-on fixtures (JCZ_ADDONS=1).
 rem Usage (from anywhere):  scripts\tests.bat            - with add-ons
 rem                         scripts\tests.bat base       - without add-ons
 rem Other arguments go to vitest, e.g.:  scripts\tests.bat tunnel   or   scripts\tests.bat base jcz.test
-rem Tests run the TS source; build dist\ yourself (npm run build) for the Test Runner / app.
+rem Installs and builds dist\ first (for the Test Runner / app); the tests run the TS source.
 setlocal
 cd /d "%~dp0.."
 
+rem npm is a batch file (npm.cmd): without CALL control would never come back here
+call npm install || exit /b 1
+call npm run build || exit /b 1
 set JCZ_ADDONS=1
 if /i "%~1"=="base" (set JCZ_ADDONS=& shift)
 
