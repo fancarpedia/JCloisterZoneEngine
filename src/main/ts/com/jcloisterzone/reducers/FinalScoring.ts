@@ -105,6 +105,11 @@ export class FinalScoring implements Reducer {
       state = new AddPoints(bonusPoints, true, true).apply(state);
     }
 
+    // before the farms (Cleric and Serf: the Serf counts the farmers still on the board)
+    for (const cap of state.getCapabilities().toSeq()) {
+      state = cap.onFinalScoringBeforeFields(state);
+    }
+
     // Fields
     for (const field of this.getOccupiedScoreables<Field>(state, Field)) {
       const hasBarn = field.getSpecialMeeples(state).find((m) => m instanceof Barn).isDefined();

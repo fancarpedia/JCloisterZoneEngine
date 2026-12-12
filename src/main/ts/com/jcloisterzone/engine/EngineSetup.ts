@@ -79,6 +79,8 @@ import { KeepBuildingCapability } from "../game/capability/KeepBuildingCapabilit
 import { MiniMeepleCapability } from "../game/capability/MiniMeepleCapability.js";
 import { BardsLuteCapability } from "../game/capability/BardsLuteCapability.js";
 import { CurdCheeseCapability } from "../game/capability/CurdCheeseCapability.js";
+import { ClericCapability } from "../game/capability/ClericCapability.js";
+import { SerfCapability } from "../game/capability/SerfCapability.js";
 import { RoyalPrivilegesCapability } from "../game/capability/RoyalPrivilegesCapability.js";
 import { KingdomPalaceCapability } from "../game/capability/KingdomPalaceCapability.js";
 import { TowerCapability } from "../game/capability/TowerCapability.js";
@@ -175,6 +177,8 @@ const CAPABILITIES: Array<[string, CapClass]> = [
   ["mini-follower", MiniMeepleCapability as unknown as CapClass],
   ["bards-lute", BardsLuteCapability as unknown as CapClass],
   ["curd-cheese", CurdCheeseCapability as unknown as CapClass],
+  ["cleric", ClericCapability as unknown as CapClass],
+  ["serf", SerfCapability as unknown as CapClass],
   ["royal-privileges", RoyalPrivilegesCapability as unknown as CapClass],
   ["kingdom-palace", KingdomPalaceCapability as unknown as CapClass],
   // TODO(capabilities): the many unported expansion capabilities.

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<defs>
+  <!-- Cleric and Serf (fan expansion, C1): https://wikicarpedia.com/car/Cleric_and_Serf_(Fan_Expansion)
+       Tiles read from the wiki images (110 px). Bushes end a road but not a field (as Hills & Sheep
+       HS/RRr.v): the fields on both sides of a road ending at bushes are one field. -->
+  <expansion id="CLERIC-AND-SERF">
+    <title>Cleric and Serf</title>
+    <sets>
+      <ref tile-set="cleric-and-serf" />
+    </sets>
+    <implies element="cleric" />
+    <implies element="serf" />
+    <impliesAllowed element="inn" />
+    <link url="https://www.carcassonnecentral.com/community/index.php?action=downloads;sa=view;down=85" title="Download" type="download" />
+    <link url="https://wikicarpedia.com/car/Cleric_and_Serf_(Fan_Expansion)" title="Rules" type="wica" />
+    <link url="https://www.hans-im-glueck.de/en/verlag/autorenleitfaden.html" title="©"  />
+  </expansion>
+  <tiles>
+    <!-- 1: road W-N curve divided by bushes; road S-E curve with an inn (lake) -->
+    <tile id="cleric-and-serf/1">
+      <road>N</road>
+      <road>W</road>
+      <road inn="true">S E</road>
+      <field>NL NR EL WL WR SR</field>
+      <field>ER SL</field>
+    </tile>
+    <!-- 2: road N-S; road from W ends at bushes; a shed (decoration) in the E field -->
+    <tile id="cleric-and-serf/2">
+      <road>N S</road>
+      <road>W</road>
+      <field>NL WR WL SR</field>
+      <field>NR EL ER SL</field>
+    </tile>
+    <!-- 3: road W-S; road from N ends at bushes above the junction -->
+    <tile id="cleric-and-serf/3">
+      <road>N</road>
+      <road>W S</road>
+      <field>NL NR EL ER SL WR</field>
+      <field>WL SR</field>
+    </tile>
+    <!-- 4: road W-N with an inn (lake E of it); road from S ends at bushes below the junction -->
+    <tile id="cleric-and-serf/4">
+      <road inn="true">W N</road>
+      <road>S</road>
+      <field>NL WR</field>
+      <field>NR EL ER SL SR WL</field>
+    </tile>
+    <!-- 5: overpassing city bridge: cities W and E are one city; road N-S under it -->
+    <tile id="cleric-and-serf/5">
+      <city>W E</city>
+      <road>N S</road>
+      <field city="W">NL SR</field>
+      <field city="W">NR SL</field>
+    </tile>
+    <!-- 6: overpassing city bridge: cities W and E are one city; the farms join under it -->
+    <tile id="cleric-and-serf/6">
+      <city>W E</city>
+      <field city="W">NL NR SL SR</field>
+    </tile>
+    <!-- 7: road continuing N, E and S; road from W ends at bushes -->
+    <tile id="cleric-and-serf/7">
+      <road>N E S</road>
+      <road>W</road>
+      <field>NL WR WL SR</field>
+      <field>NR EL</field>
+      <field>ER SL</field>
+    </tile>
+    <!-- 8: road continuing in all four directions -->
+    <tile id="cleric-and-serf/8">
+      <road>N E S W</road>
+      <field>WR NL</field>
+      <field>NR EL</field>
+      <field>ER SL</field>
+      <field>SR WL</field>
+    </tile>
+    <!-- 9: city N and W (diagonal wall); a separate city E -->
+    <tile id="cleric-and-serf/9">
+      <city>N W</city>
+      <city>E</city>
+      <field city="N E">SL SR</field>
+    </tile>
+    <!-- 10: overpassing road bridge: road W-E; the farms join under it -->
+    <tile id="cleric-and-serf/10">
+      <road>W E</road>
+      <field>NL NR EL ER SL SR WL WR</field>
+    </tile>
+  </tiles>
+  <sets>
+    <tile-set id="cleric-and-serf">
+      <ref count="1" tile="cleric-and-serf/1" />
+      <ref count="1" tile="cleric-and-serf/2" />
+      <ref count="1" tile="cleric-and-serf/3" />
+      <ref count="1" tile="cleric-and-serf/4" />
+      <ref count="1" tile="cleric-and-serf/5" />
+      <ref count="1" tile="cleric-and-serf/6" />
+      <ref count="1" tile="cleric-and-serf/7" />
+      <ref count="1" tile="cleric-and-serf/8" />
+      <ref count="1" tile="cleric-and-serf/9" />
+      <ref count="1" tile="cleric-and-serf/10" />
+    </tile-set>
+  </sets>
+</defs>

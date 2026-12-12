@@ -116,6 +116,11 @@ export abstract class Capability<T> {
     return state;
   }
 
+  /** Final scoring, before the farms are scored (the farmers are still on the board). */
+  onFinalScoringBeforeFields(state: GameState): GameState {
+    return state;
+  }
+
   onFinalScoring(state: GameState): GameState {
     return state;
   }
