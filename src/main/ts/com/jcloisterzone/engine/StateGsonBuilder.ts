@@ -20,6 +20,8 @@ import { FinalScoring } from "../reducers/FinalScoring.js";
 import { MoveDragonAction } from "../action/MoveDragonAction.js";
 import { Dragon } from "../figure/neutral/Dragon.js";
 import { KingCapability } from "../game/capability/KingCapability.js";
+import { SerfCapability, type SerfModel } from "../game/capability/SerfCapability.js";
+import { ClericCapability, type ClericModel } from "../game/capability/ClericCapability.js";
 import { LittleBuildingsCapability } from "../game/capability/LittleBuildingsCapability.js";
 import { RobberCapability } from "../game/capability/RobberCapability.js";
 import { SheepCapability } from "../game/capability/SheepCapability.js";
@@ -467,6 +469,34 @@ export class StateGsonBuilder {
         );
         obj.fp = this.boardPtr(m._1);
         obj.size = m._2;
+      } else if (name === "CLERIC") {
+        // TS-only, Cleric and Serf: the cloisters its holder scored during the game (the count
+        // another player must beat), and their tiles
+        const m = state.getCapabilityModel<ClericModel>(ClericCapability as never);
+        if (m) {
+          obj.size = m.cloisters[playerIdx];
+          obj.positions = (m.cloisterTiles[playerIdx] ?? []).map((p) => this.pos(p));
+        }
+      } else if (name === "SERF" && SerfCapability.isBarnVariant(state)) {
+        // TS-only, Cleric and Serf (barn variant): the farmers the barn that won it removed — the
+        // count another barn must beat — with that barn and those farmers
+        const m = state.getCapabilityModel<SerfModel>(SerfCapability as never);
+        if (m && m.barn !== null) {
+          obj.size = m.barnRecord;
+          obj.barn = this.fp(m.barn);
+          obj.meeples = m.barnMeeples.map((r) => ({ type: r.type, player: r.player, ...(this.fp(r.from) as Record<string, unknown>) }));
+        }
+      } else if (name === "SERF") {
+        // TS-only, Cleric and Serf (farmers variant): the completed cities of the farm that won it,
+        // counted as it was established — the size another farm must beat
+        const m = state.getCapabilityModel<SerfModel>(SerfCapability as never);
+        if (m) {
+          obj.fp = this.boardPtr(m.farm);
+          obj.size = m.farmRecord;
+          obj.involved = m.farmCities.map((fp) => this.fp(fp));
+          // the farm as it was established (it may have grown since)
+          obj.places = m.farmPlaces.map((fp) => this.place(fp));
+        }
       } else if (name === "KINGDOM_PALACE") {
         // Kingdoms: which palace tile (= the player's colour) the supply holds
         const m = state.getCapabilityModel<KingdomPalaceModel>(KingdomPalaceCapability as never);
@@ -583,6 +613,11 @@ export class StateGsonBuilder {
       out.push(item);
     }
     return out;
+  }
+
+  /** A feature place as the client's features list has them: [x, y, location]. */
+  private place(fp: FeaturePointer): [number, number, string] {
+    return [fp.getPosition().x, fp.getPosition().y, this.loc(fp.getLocation()) as string];
   }
 
   /** Port of serializePlayEvents — groups the event log into turns; the "points"
@@ -805,6 +840,17 @@ export class StateGsonBuilder {
           const feat = ev.getSourceFeature() as { getPlaces(): { head(): FeaturePointer } } | null;
           data.feature = feat === null ? null : this.fp(feat.getPlaces().head());
         }
+        // TS-only (Cleric and Serf holder tiles): what it was won with, the barn and the farmers it
+        // removed. Stripped in parity.
+        if (ev.getWonWith() !== null) data.wonWith = ev.getWonWith();
+        const barn = ev.getSourceBarn();
+        if (barn !== null) data.barn = this.fp(barn);
+        const removed = ev.getSourceMeeples();
+        if (removed !== null) data.meeples = removed.map((m) => ({ type: m.type, player: m.player, ...this.fp(m.from) }));
+        const involved = ev.getSourceInvolved();
+        if (involved !== null) data.involved = involved.map((fp) => this.fp(fp));
+        const places = ev.getSourcePlaces();
+        if (places !== null) data.places = places.map((fp) => this.place(fp));
         turnEvents.push(data);
       } else if (ev instanceof DragonBlockedEvent) {
         // TS-only: the Fairy stopped the dragon before its 6 steps (stripped in parity)

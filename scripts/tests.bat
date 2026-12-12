@@ -28,6 +28,7 @@ goto collect
 :run
 echo.
 if defined JCZ_ADDONS (echo === Engine tests with add-ons ===) else (echo === Engine tests without add-ons ===)
-call npx vitest run%ARGS%
+rem never watch: the script ends as soon as the tests have run
+call npx vitest run --watch=false%ARGS%
 set RESULT=%ERRORLEVEL%
 endlocal & exit /b %RESULT%
