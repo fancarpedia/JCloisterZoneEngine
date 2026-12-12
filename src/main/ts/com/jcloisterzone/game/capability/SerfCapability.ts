@@ -56,11 +56,12 @@ export interface SerfModel {
  *    the first barn placed takes it; a later barn placement that removes more farmers than any
  *    before takes it (a tie keeps the holder). Only the farmers removed by the placement itself
  *    count, not those of a farm joined later.
- *  - No-barn variant (no barn in the game, or rule `serf-variant` = `farmers` with barns too): the
- *    first player to place a farmer takes it; the active player whose tile makes a farm larger than
- *    the largest so far (completed cities and castles it supplies) takes it, without needing a
- *    farmer there (strictly larger; owner ruling 2026-12-12). Before the first farmer the largest
- *    farm is only remembered.
+ *  - No-barn variant (no barn in the game, or rule `serf-variant` = `farmers` with barns too): a
+ *    field is a farm only once it has a farmer (or a barn); a player establishes a farm by placing
+ *    the first farmer on a field. Its size is the completed cities and castles it supplies at that
+ *    moment — later growth changes nothing. The first farm established takes the Serf; later,
+ *    another player who establishes a strictly larger farm takes it (a tie keeps it). The holder's
+ *    own larger farm raises the size to beat, with no new award (owner ruling 2026-12-12).
  *  - Final scoring, before the farms (not doubled by Hans Statue): 1 per farmer on the board (all
  *    players) + 5 per barn.
  */
@@ -151,13 +152,13 @@ export class SerfCapability extends Capability<SerfModel> {
     const size = cities.length;
     const holder = state.getPlayers().getPlayerWithToken(SERF);
     const model = this.getModel(state);
-    // the first farm: won whatever its size (0 tells the history "the first farmer placed")
     // the farm as it is now, established: its places (it may grow later) and the cities it counted
     const places = farm.getPlaces().toArray();
     const record = { farmRecord: size, farm: deployed.getPointer() as FeaturePointer, farmCities: cities, farmPlaces: places };
+    // the first farm: won whatever its size
     if (holder === null) {
       state = this.setModel(state, { ...model, ...record });
-      return giveHolderToken(state, SERF, player, 0, (ev) => {
+      return giveHolderToken(state, SERF, player, size, (ev) => {
         ev.setSourceFeature(farm);
         ev.setSourceInvolved(cities);
         ev.setSourcePlaces(places);

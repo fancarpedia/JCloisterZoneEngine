@@ -117,6 +117,20 @@ describe("Cleric and Serf", () => {
     expect(serf.meeples).toHaveLength(2);
   });
 
+  it("counts a farm's size only as it is established (finish prompt 2026-12-12)", () => {
+    const size = (fixture: string, player: number): number =>
+      (finalTokens(fixture)[player].SERF as unknown as { size: number }).size;
+    // an empty field supplying 2 completed cities is no farm: Alice keeps it, size 0
+    expect(finalTokens("serf-nobarn-field-not-farm").map((t) => count(t, "SERF"))).toEqual([1, 0]);
+    expect(size("serf-nobarn-field-not-farm", 0)).toBe(0);
+    // farms growing to 3 cities later change nothing: still the 1 city of Alice's farm
+    expect(finalTokens("serf-nobarn-grow-later").map((t) => count(t, "SERF"))).toEqual([1, 0]);
+    expect(size("serf-nobarn-grow-later", 0)).toBe(1);
+    // the holder's own larger farm: she keeps it, the size to beat moves to 2
+    expect(finalTokens("serf-nobarn-own-larger").map((t) => count(t, "SERF"))).toEqual([1, 0]);
+    expect(size("serf-nobarn-own-larger", 0)).toBe(2);
+  });
+
   it("shows on the farmers-variant Serf the farm it is held for, like the King's city", () => {
     // Bob's farm established beside the city he closed: 1 completed city then
     const serf = finalTokens("serf-nobarn-larger-farm")[1].SERF as unknown as {
