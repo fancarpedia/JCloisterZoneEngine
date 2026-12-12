@@ -13,6 +13,9 @@
 //   node scripts/capture-golden-ts.mjs                 # all .jcz
 //   node scripts/capture-golden-ts.mjs tower           # only engine-tests/tower/
 //   node scripts/capture-golden-ts.mjs tower/foo.jcz   # a single test
+//   node scripts/capture-golden-ts.mjs --missing       # only tests without a golden yet
+//   node scripts/capture-golden-ts.mjs tower --missing # the same, within engine-tests/tower/
+//   (scripts\capture-missing-goldens.bat builds and runs --missing)
 //
 // Unlike capture-golden.mjs (the jar capture) this needs NO Java and NO jar.
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from "node:fs";
@@ -36,6 +39,9 @@ const { Engine } = await import(mod("engine/Engine.js"));
 setDomParserFactory(() => new DOMParser());
 
 const filter = process.argv.slice(2).find((a) => !a.startsWith("-")) ?? null;
+// --missing: capture only the tests that have no *.golden.jsonl yet (existing goldens untouched)
+const onlyMissing = process.argv.includes("--missing");
+const goldenOf = (jczPath) => jczPath.replace(/\.jcz$/, ".golden.jsonl");
 
 /** Replay one .jcz through a fresh TS engine; return the emitted state lines. A refused move
  *  aborts the capture unless the .jcz expects it with a `Rejected: <tileId> <message>` assertion
@@ -88,7 +94,7 @@ function capture(jczPath) {
     process.stdout.write(`SKIPPED ${rel} (0 states emitted)\n`);
     return "skip";
   }
-  const goldenPath = jczPath.replace(/\.jcz$/, ".golden.jsonl");
+  const goldenPath = goldenOf(jczPath);
   writeFileSync(goldenPath, lines.join("\n") + "\n", "utf8");
   process.stdout.write(`captured ${rel} -> ${lines.length} states\n`);
   return "ok";
@@ -122,6 +128,9 @@ function targets() {
 }
 
 const tally = { ok: 0, skip: 0, fail: 0 };
-for (const p of targets()) tally[capture(p)]++;
+const all = targets();
+const todo = onlyMissing ? all.filter((p) => !existsSync(goldenOf(p))) : all;
+if (onlyMissing) console.log(`${todo.length} of ${all.length} tests have no golden yet`);
+for (const p of todo) tally[capture(p)]++;
 console.log(`\nDONE. captured: ${tally.ok}, skipped: ${tally.skip}, failed: ${tally.fail}`);
 console.log("Review the new/changed *.golden.jsonl before committing — the TS engine is the oracle now.");
