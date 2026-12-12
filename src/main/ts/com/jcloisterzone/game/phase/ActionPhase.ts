@@ -3,7 +3,7 @@ import { HashSet, type Set } from "../../../../io/vavr/Set.js";
 import { Tuple2 } from "../../../../io/vavr/Tuple.js";
 import type { ClassToken } from "../../../../lang/Class.js";
 import { Flag } from "../state/Flag.js";
-import type { PointsExpression } from "../../event/PointsExpression.js";
+import { PointsExpression } from "../../event/PointsExpression.js";
 import type { PlayerAction } from "../../action/PlayerAction.js";
 import { Abbot } from "../../figure/Abbot.js";
 import { BigFollower } from "../../figure/BigFollower.js";
@@ -334,7 +334,10 @@ export class ActionPhase extends AbstractActionPhase {
     state = this.clearActions(state);
 
     if (assignAbbotScore !== null) {
-      const points = assignAbbotScore.getStructurePoints(state, false);
+      // counted as an unfinished monastery / garden is, but named for what it is: an Abbot's
+      // score (`monastery.abbot`, `shrine.abbot`, `garden.abbot`), not an incomplete feature
+      const counted = assignAbbotScore.getStructurePoints(state, false);
+      const points = new PointsExpression(counted.getName().replace(/\.incomplete$/, "") + ".abbot", counted.getItems());
       // as a regular score of the garden / monastery does (ScoreFeature): the tiles that were
       // counted and the Abbot that earned them, so the history shows both after the Abbot left
       const fp = ptr.asFeaturePointer();

@@ -144,7 +144,7 @@ describe("Abbot scoring during the game", () => {
     expect(game.player(0).points).toBe(3);
     const points = game.lastTurnPoints();
     expect(points).toHaveLength(1);
-    expect(points[0]).toMatchObject({ player: 0, points: 3, name: "monastery.incomplete" });
+    expect(points[0]).toMatchObject({ player: 0, points: 3, name: "monastery.abbot" });
     // as a regular monastery score: the counted tiles and the Abbot that earned them, for the history
     const ptr = points[0].ptr as { featurePointer: unknown; positions: Array<[number, number]> };
     expect(ptr.featurePointer).toMatchObject({ position: [1, 0], location: "I", feature: "Monastery" });
@@ -209,7 +209,7 @@ describe("Abbot scoring during the game", () => {
     expect(game.player(0).points).toBe(2);
     const points = game.lastTurnPoints();
     expect(points).toHaveLength(1);
-    expect(points[0]).toMatchObject({ player: 0, points: 2, name: "garden.incomplete" });
+    expect(points[0]).toMatchObject({ player: 0, points: 2, name: "garden.abbot" });
     // as a regular garden score: the counted tiles and the Abbot that earned them, for the history
     const ptr = points[0].ptr as { featurePointer: unknown; positions: Array<[number, number]> };
     expect(ptr.featurePointer).toMatchObject({ position: [-1, 0], feature: "Garden" });
