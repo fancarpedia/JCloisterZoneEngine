@@ -54,7 +54,9 @@ export class FlowersCapability extends Capability<void> {
     abbot: boolean = false,
   ): List<ReceivedPoints> {
     // a special monastery is scored twice: its monks as a regular monastery (the 3×3 range), its
-    // abbots at game end over the rows north, east, south and west (FinalScoring, `abbot`)
+    // abbots at game end over the rows north, east, south and west (FinalScoring, `abbot`) — with
+    // the monastery's own tile, as the monk's range and the abbot's monastery score count it
+    // (owner ruling 2026-12-12)
     const abbotScoring = abbot && feature instanceof Monastery && feature.isSpecialMonastery(state);
     let featureFlowers: VMap<string, number> = HashMap.empty<string, number>();
     let tiles: Stream<PlacedTile> = Stream.empty<PlacedTile>();
@@ -66,7 +68,7 @@ export class FlowersCapability extends Capability<void> {
       ) as Stream<PlacedTile>;
     } else if (isInstanceOfFlowersBonusAffected(feature)) {
       if (feature instanceof Monastery) {
-        tiles = abbotScoring ? feature.getAbbotRangeTiles(state) : feature.getRangeTiles(state);
+        tiles = abbotScoring ? feature.getAbbotRangeTilesWithFeature(state) : feature.getRangeTiles(state);
       } else if (isInstanceOfRangeFeature(feature)) {
         tiles = (feature as unknown as { getRangeTiles(s: GameState): Stream<PlacedTile> }).getRangeTiles(state);
       } else if (feature instanceof CompletableFeature) {
