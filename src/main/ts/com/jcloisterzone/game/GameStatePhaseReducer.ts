@@ -18,6 +18,7 @@ import { BazaarPhase } from "./phase/BazaarPhase.js";
 import { GamblersLuckCapability } from "./capability/GamblersLuckCapability.js";
 import { BazaarCapability } from "./capability/BazaarCapability.js";
 import { GoldPiecePhase } from "./phase/GoldPiecePhase.js";
+import { LaPorxadaPhase } from "./phase/LaPorxadaPhase.js";
 import { MageAndWitchPhase } from "./phase/MageAndWitchPhase.js";
 import { BardsLutePhase } from "./phase/BardsLutePhase.js";
 import { PhantomPhase } from "./phase/PhantomPhase.js";
@@ -49,6 +50,7 @@ import { KingdomPalaceCapability } from "./capability/KingdomPalaceCapability.js
 import { CastleCapability } from "./capability/CastleCapability.js";
 import { CornCircleCapability } from "./capability/CornCircleCapability.js";
 import { GoldminesCapability } from "./capability/GoldminesCapability.js";
+import { LaPorxadaCapability } from "./capability/LaPorxadaCapability.js";
 import { MageAndWitchCapability } from "./capability/MageAndWitchCapability.js";
 import { BardsLuteCapability } from "./capability/BardsLuteCapability.js";
 import { PhantomCapability } from "./capability/PhantomCapability.js";
@@ -186,6 +188,11 @@ export class GameStatePhaseReducer {
     }
     if (setup.contains(GoldminesCapability as never)) {
       next = new GoldPiecePhase(rng, next);
+    }
+    // La Porxada: the tile's choice comes right after the tile (and its confirmation), before anything
+    // the meeple step builds on
+    if (setup.contains(LaPorxadaCapability as never)) {
+      next = new LaPorxadaPhase(rng, next);
     }
     if (setup.contains(MeteoriteCapability as never) || setup.contains(RoyalPrivilegesCapability as never)) {
       next = new TilePlacementConfirmPhase(rng, next);

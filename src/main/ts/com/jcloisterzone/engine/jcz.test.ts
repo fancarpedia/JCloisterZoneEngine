@@ -188,7 +188,7 @@ function runReplay(jcz: Jcz): GameState {
 // `TilePlacement` a `tileId`, `TowerPiece`/`Tunnel` a `token`, `ReturnMeeple` a `source`, the
 // fairy/dragon/donkey actions a `figureId`, and the rest (Confirm, BazaarBid, ...) none at all.
 // MUST match the client recorder in FanCloisterZone src/renderer/store/game.js.
-const ACTION_QUALIFIERS = ["meeple", "tileId", "token", "source", "figureId"] as const;
+const ACTION_QUALIFIERS = ["meeple", "tileId", "token", "source", "figureId", "option"] as const;
 
 /** `Meeple,SmallFollower` / `TilePlacement,BA/L` / `Confirm` — one descriptor per action item. */
 function describeAction(item: Record<string, unknown>): string {
@@ -285,12 +285,7 @@ for (const [dir, dirEntries] of [...byDir.entries()].sort()) {
     for (const { file } of dirEntries.sort((a, b) => a.file.localeCompare(b.file))) {
       const jcz = JSON.parse(readFileSync(join(TESTS_ROOT, dir, file), "utf8")) as Jcz;
       const name = `${file} — ${jcz.test?.description ?? ""}`;
-      // add-on fixtures are opt-in: JCZ_ADDONS=1 runs them (their tile XMLs are in xmls/; a missing
-      // one is still skipped below)
-      if (jcz.setup.addons && !process.env.JCZ_ADDONS) {
-        it.skip(`${name} (skipped: has addons — run with JCZ_ADDONS=1)`, () => {});
-        continue;
-      }
+      // (add-on fixtures run like any other — their tile XMLs are in xmls/; a missing one is skipped)
       if (!xmlFilesExist(jcz.setup.sets)) {
         it.skip(`${name} (skipped: missing set XML)`, () => {});
         continue;

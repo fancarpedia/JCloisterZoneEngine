@@ -1,0 +1,196 @@
+{
+  "appVersion": "7.4.0-alpha.18",
+  "gameId": "la-porxada-swap-refused-options",
+  "name": "la-porxada-swap-refused-options",
+  "initialRandom": 0.5,
+  "created": "2026-12-12T12:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "options": {},
+    "sets": {
+      "basic:1": 1,
+      "la-porxada": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "la-porxada": true
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "ai": false,
+    "addons": {
+      "la-porxada": 1
+    }
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "ai": false
+    },
+    {
+      "name": "Bob",
+      "slot": 1,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/RCr",
+        "rotation": "R0",
+        "position": [
+          1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            1,
+            0
+          ],
+          "location": "WE",
+          "feature": "Road"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/RCr",
+        "rotation": "R0",
+        "position": [
+          -1,
+          0
+        ]
+      },
+      "player": 1,
+      "clock": 4000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            -1,
+            0
+          ],
+          "location": "N",
+          "feature": "City"
+        },
+        "meepleId": "1.small.1"
+      },
+      "player": 1,
+      "clock": 5000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 1,
+      "clock": 6000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "la-porxada/Cccc+",
+        "rotation": "R0",
+        "position": [
+          1,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 7000
+    },
+    {
+      "type": "LA_PORXADA_OPTION",
+      "payload": {
+        "value": "SWAP"
+      },
+      "player": 0,
+      "clock": 8000
+    },
+    {
+      "type": "LA_PORXADA_SWAP",
+      "payload": {
+        "own": {
+          "featurePointer": {
+            "position": [
+              1,
+              0
+            ],
+            "location": "WE",
+            "feature": "Road"
+          },
+          "meepleId": "0.small.1"
+        },
+        "other": {
+          "featurePointer": {
+            "position": [
+              -1,
+              0
+            ],
+            "location": "N",
+            "feature": "City"
+          },
+          "meepleId": "1.small.1"
+        }
+      },
+      "player": 0,
+      "clock": 9000
+    },
+    {
+      "type": "LA_PORXADA_ANSWER",
+      "payload": {
+        "accept": false
+      },
+      "player": 1,
+      "clock": 10000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/RCr",
+      "BA/RCr",
+      "la-porxada/Cccc+"
+    ],
+    "endTurn": 3
+  },
+  "test": {
+    "description": "Bob refuses Alice's swap: he must remove one of his followers on the board from the game — only those are offered (none from his supply), and he cannot pass.",
+    "assertions": [
+      "Available actions: ReturnMeeple,LA_PORXADA",
+      "Player can't pass"
+    ]
+  }
+}

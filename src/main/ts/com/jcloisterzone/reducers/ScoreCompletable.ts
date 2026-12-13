@@ -5,6 +5,7 @@ import type { Completable } from "../feature/Completable.js";
 import type { Feature } from "../feature/Feature.js";
 import type { NeutralFigure } from "../figure/neutral/NeutralFigure.js";
 import type { GameState } from "../game/state/GameState.js";
+import { LaPorxadaCapability } from "../game/capability/LaPorxadaCapability.js";
 import { ReturnNeutralFigure } from "./ReturnNeutralFigure.js";
 import { ScoreFeature } from "./ScoreFeature.js";
 
@@ -17,6 +18,11 @@ export class ScoreCompletable extends ScoreFeature {
   }
 
   protected computeFeaturePoints(state: GameState, player: Player): PointsExpression {
+    // La Porxada: at the end, an unfinished city scores for an owner holding a token as completed
+    if (this.isFinal) {
+      const porxada = LaPorxadaCapability.finalPoints(state, this.getFeature(), player);
+      if (porxada !== null) return porxada;
+    }
     return this.points;
   }
 

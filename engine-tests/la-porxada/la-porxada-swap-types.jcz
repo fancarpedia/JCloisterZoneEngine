@@ -1,0 +1,152 @@
+{
+  "appVersion": "7.4.0-alpha.18",
+  "gameId": "la-porxada-swap-types",
+  "name": "la-porxada-swap-types",
+  "initialRandom": 0.5,
+  "created": "2026-12-12T12:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "options": {},
+    "sets": {
+      "basic:1": 1,
+      "la-porxada": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "wagon": 1,
+      "la-porxada": true
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "ai": false,
+    "addons": {
+      "la-porxada": 1
+    }
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "ai": false
+    },
+    {
+      "name": "Bob",
+      "slot": 1,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/RCr",
+        "rotation": "R0",
+        "position": [
+          1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            1,
+            0
+          ],
+          "location": "EL.WR",
+          "feature": "Field"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/RCr",
+        "rotation": "R0",
+        "position": [
+          -1,
+          0
+        ]
+      },
+      "player": 1,
+      "clock": 4000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            -1,
+            0
+          ],
+          "location": "WE",
+          "feature": "Road"
+        },
+        "meepleId": "1.wagon.1"
+      },
+      "player": 1,
+      "clock": 5000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0
+      },
+      "player": 1,
+      "clock": 6000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "la-porxada/Cccc+",
+        "rotation": "R0",
+        "position": [
+          1,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 7000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/RCr",
+      "BA/RCr",
+      "la-porxada/Cccc+"
+    ],
+    "endTurn": 3
+  },
+  "test": {
+    "description": "Alice's only follower is a farmer (field at (1,0)); Bob's only follower is a wagon on the road at (-1,0). A wagon may not stand on a field, so no swap is possible and only the scoring bonus is offered.",
+    "assertions": [
+      "Available actions: LaPorxadaOption,BONUS",
+      "Player can pass"
+    ]
+  }
+}

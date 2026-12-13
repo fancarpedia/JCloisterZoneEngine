@@ -61,6 +61,8 @@ export class City
   /** Kingdoms: the city holds a Kingdom Palace (marker only — the palace is just part of the city;
    *  its owner is kept by KingdomPalaceCapability). */
   static readonly KINGDOM_PALACE = new BooleanAnyModifier("city[kingdom-palace]", null);
+  /** La Porxada (fan expansion): the city holds the La Porxada tile's porch (see LaPorxadaCapability). */
+  static readonly LA_PORXADA = new BooleanAnyModifier("city[la-porxada]", new GameElementQuery("la-porxada"));
 
   /** HS.CC!.v abstraction: multiple cities can connect to the same edge. */
   private readonly multiEdges: Set<Tuple2<ShortEdge, FeaturePointer>>;
@@ -241,6 +243,14 @@ export class City
       name = "city.incomplete";
     }
     return new PointsExpression(name, List.ofAll(exprItems));
+  }
+
+  /** La Porxada: what the city would score completed, with everything a completed city gets in the
+   *  game (mage / witch, little buildings) — for a token holder's unfinished city at the end. */
+  getPointsAsCompleted(state: GameState): PointsExpression {
+    return this.getMageAndWitchPoints(state, this.getStructurePoints(state, true)).appendAll(
+      this.getLittleBuildingPoints(state),
+    );
   }
 
   getPoints(state: GameState): PointsExpression {

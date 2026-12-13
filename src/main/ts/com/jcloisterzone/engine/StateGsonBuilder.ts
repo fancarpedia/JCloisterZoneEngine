@@ -83,6 +83,11 @@ import { BardsLuteAction } from "../action/BardsLuteAction.js";
 import { BardsLuteCapability } from "../game/capability/BardsLuteCapability.js";
 import { CurdCheeseCapability } from "../game/capability/CurdCheeseCapability.js";
 import { CurdCheeseAction } from "../action/CurdCheeseAction.js";
+import { LaPorxadaOptionAction } from "../action/LaPorxadaOptionAction.js";
+import { LaPorxadaSwapAction } from "../action/LaPorxadaSwapAction.js";
+import { LaPorxadaAnswerAction } from "../action/LaPorxadaAnswerAction.js";
+import { LaPorxadaOptionEvent } from "../event/LaPorxadaOptionEvent.js";
+import { LaPorxadaSwapRefusedEvent } from "../event/LaPorxadaSwapRefusedEvent.js";
 import { RoyalPrivilegesCapability } from "../game/capability/RoyalPrivilegesCapability.js";
 import { RoyalPrivilegeAction } from "../action/RoyalPrivilegeAction.js";
 import { PlaceTokenConfirmAction } from "../action/PlaceTokenConfirmAction.js";
@@ -1018,6 +1023,21 @@ export class StateGsonBuilder {
           meeple: simpleName(ev.getMeeple().constructor as ClassToken),
           position: this.pos(ev.getPosition()),
         });
+      } else if (ev instanceof LaPorxadaOptionEvent) {
+        turnEvents.push({
+          type: "la-porxada-option",
+          player: ev.getPlayer().getIndex(),
+          option: ev.getOption(),
+          position: this.pos(ev.getPosition()),
+        });
+      } else if (ev instanceof LaPorxadaSwapRefusedEvent) {
+        turnEvents.push({
+          type: "la-porxada-refused",
+          player: ev.getPlayer().getIndex(),
+          refusedBy: ev.getRefusedBy().getIndex(),
+          own: { type: ev.getOwn().type, player: ev.getPlayer().getIndex(), ...this.fp(ev.getOwn().from) },
+          other: { type: ev.getOther().type, player: ev.getRefusedBy().getIndex(), ...this.fp(ev.getOther().from) },
+        });
       } else if (ev instanceof CoopGameLostEvent) {
         // Keep Building (coop variant): this player's turn met neither condition — all lose.
         turnEvents.push({ type: "coop-lost", player: ev.getPlayer().getIndex() });
@@ -1280,6 +1300,24 @@ export class StateGsonBuilder {
         token: action.getToken().name(),
         options: [...action.getOptions()].map((fp) => this.boardPtr(fp)),
       };
+    }
+    // La Porxada: one item per option (SWAP / BONUS; passing chooses neither)
+    if (action instanceof LaPorxadaOptionAction) {
+      return { type: "LaPorxadaOption", option: action.getOption() };
+    }
+    // La Porxada: every legal swap — one of the player's followers and the ones it may change with
+    if (action instanceof LaPorxadaSwapAction) {
+      const byOwn = new Map<string, { own: unknown; others: unknown[] }>();
+      for (const p of action.getPairs()) {
+        const key = p.own.getMeepleId()!;
+        if (!byOwn.has(key)) byOwn.set(key, { own: this.boardPtr(p.own), others: [] });
+        byOwn.get(key)!.others.push(this.boardPtr(p.other));
+      }
+      return { type: "LaPorxadaSwap", options: [...byOwn.values()] };
+    }
+    // La Porxada: the other player answers the swap asked for (both followers)
+    if (action instanceof LaPorxadaAnswerAction) {
+      return { type: "LaPorxadaAnswer", own: this.boardPtr(action.getSwap().own), other: this.boardPtr(action.getSwap().other) };
     }
     if (action instanceof CurdCheeseAction) {
       return {

@@ -1,3 +1,4 @@
+import { LaPorxadaCapability } from "./LaPorxadaCapability.js";
 import { List } from "../../../../io/vavr/SeqTypes.js";
 import { JavaEnum } from "../../../../lang/JavaEnum.js";
 import { Location } from "../../board/Location.js";
@@ -189,8 +190,9 @@ export class KingdomPalaceCapability extends Capability<KingdomPalaceModel> {
     for (const p of model.palaces) {
       const capital = state.getFeaturePartOf(p.position, Location.N);
       if (!(capital instanceof City)) continue;
-      // only a completed capital is a kingdom
-      if (!capital.isCompleted(state)) continue;
+      // only a completed capital is a kingdom (La Porxada: or the owner's unfinished capital with
+      // their follower, while they hold a token — for their own kingdom only)
+      if (!LaPorxadaCapability.countsAsCompleted(state, capital, p.owner)) continue;
       const k = keyOf(capital) + "#" + p.owner;
       if (!kingdoms.has(k)) kingdoms.set(k, { capital, owner: p.owner, position: p.position });
     }
@@ -216,7 +218,7 @@ export class KingdomPalaceCapability extends Capability<KingdomPalaceModel> {
           if (f instanceof Castle) {
             const k = keyOf(f);
             if (!castles.has(k)) castles.set(k, f.getPlaces().head());
-          } else if (f instanceof City && f.isCompleted(state)) {
+          } else if (f instanceof City && LaPorxadaCapability.countsAsCompleted(state, f, owner)) {
             const k = keyOf(f);
             if (!cities.has(k)) cities.set(k, f.getPlaces().head());
           }

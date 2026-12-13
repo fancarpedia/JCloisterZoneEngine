@@ -59,6 +59,10 @@ import { ShepherdPlacementConfirmMessage } from "./message/ShepherdPlacementConf
 import { ScoreAcrobatsMessage } from "./message/ScoreAcrobatsMessage.js";
 import { ScoreFirstMessage } from "./message/ScoreFirstMessage.js";
 import { ReturnMeepleMessage } from "./message/ReturnMeepleMessage.js";
+import { LaPorxadaOptionMessage } from "./message/LaPorxadaOptionMessage.js";
+import { LaPorxadaSwapMessage } from "./message/LaPorxadaSwapMessage.js";
+import { LaPorxadaAnswerMessage } from "./message/LaPorxadaAnswerMessage.js";
+import { LaPorxadaCapability } from "../game/capability/LaPorxadaCapability.js";
 import { TilePlacementConfirmMessage } from "./message/TilePlacementConfirmMessage.js";
 import { ReturnMeepleSource } from "../game/ReturnMeepleSource.js";
 import { AiMessage } from "./message/AiMessage.js";
@@ -92,6 +96,9 @@ function resolveToken(name: string): Token {
   }
   if (name === "CURD_CHEESE") {
     return CurdCheeseCapability.CurdCheeseToken.CURD_CHEESE;
+  }
+  if (name === "LA_PORXADA") {
+    return LaPorxadaCapability.LaPorxadaToken.LA_PORXADA;
   }
   if (name === "ROYAL_PRIVILEGE") {
     return RoyalPrivilegesCapability.RoyalPrivilegeToken.ROYAL_PRIVILEGE;
@@ -190,6 +197,25 @@ export class MessageParser {
           this.parseBoardPointer(p.pointer) as MeeplePointer,
           ReturnMeepleSource.valueOf(p.source as string),
         );
+      // La Porxada decisions are final: each carries the server's random (as COMMIT)
+      case "LA_PORXADA_OPTION": {
+        const m = new LaPorxadaOptionMessage(p.value as "SWAP" | "BONUS");
+        if (p.random !== undefined && p.random !== null) m.setRandom(p.random as number);
+        return m;
+      }
+      case "LA_PORXADA_SWAP": {
+        const m = new LaPorxadaSwapMessage(
+          this.parseBoardPointer(p.own) as MeeplePointer,
+          this.parseBoardPointer(p.other) as MeeplePointer,
+        );
+        if (p.random !== undefined && p.random !== null) m.setRandom(p.random as number);
+        return m;
+      }
+      case "LA_PORXADA_ANSWER": {
+        const m = new LaPorxadaAnswerMessage(p.accept === true);
+        if (p.random !== undefined && p.random !== null) m.setRandom(p.random as number);
+        return m;
+      }
       case "BAZAAR_BID":
         return new BazaarBidMessage(p.supplyIndex as number, p.price as number);
       case "BAZAAR_BUY_OR_SELL":
@@ -339,6 +365,18 @@ export class MessageParser {
     }
     if (msg instanceof CornCircleRemoveOrDeployMessage) {
       return { type: "CIRCLE_REMOVE_OR_DEPLOY", payload: { value: msg.getValue()!.toString() } };
+    }
+    if (msg instanceof LaPorxadaOptionMessage) {
+      return { type: "LA_PORXADA_OPTION", payload: { value: msg.getValue() } };
+    }
+    if (msg instanceof LaPorxadaSwapMessage) {
+      return {
+        type: "LA_PORXADA_SWAP",
+        payload: { own: this.encodeBoardPointer(msg.getOwn()), other: this.encodeBoardPointer(msg.getOther()) },
+      };
+    }
+    if (msg instanceof LaPorxadaAnswerMessage) {
+      return { type: "LA_PORXADA_ANSWER", payload: { accept: msg.isAccept() } };
     }
     if (msg instanceof BazaarBidMessage) {
       return { type: "BAZAAR_BID", payload: { supplyIndex: msg.getSupplyIndex(), price: msg.getPrice() } };

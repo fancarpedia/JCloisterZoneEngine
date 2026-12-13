@@ -58,6 +58,7 @@ export class TileBuilder {
     City.BESIEGED,
     City.DARMSTADTIUM,
     City.KINGDOM_PALACE,
+    City.LA_PORXADA,
     City.POINTS_MODIFIER,
     City.GAMBLERS_LUCK_SHIELDS as unknown as AnyMod,
   ];

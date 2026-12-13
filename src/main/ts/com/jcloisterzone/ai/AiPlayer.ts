@@ -9,6 +9,15 @@ import { CommitMessage } from "../io/message/CommitMessage.js";
 import { PassMessage } from "../io/message/PassMessage.js";
 import type { ReplayableMessage } from "../io/message/ReplayableMessage.js";
 import type { GameState } from "../game/state/GameState.js";
+import { LaPorxadaOptionAction } from "../action/LaPorxadaOptionAction.js";
+import { LaPorxadaSwapAction } from "../action/LaPorxadaSwapAction.js";
+import { LaPorxadaAnswerAction } from "../action/LaPorxadaAnswerAction.js";
+import { ReturnMeepleAction } from "../action/ReturnMeepleAction.js";
+import { LaPorxadaOptionMessage } from "../io/message/LaPorxadaOptionMessage.js";
+import { LaPorxadaSwapMessage } from "../io/message/LaPorxadaSwapMessage.js";
+import { LaPorxadaAnswerMessage } from "../io/message/LaPorxadaAnswerMessage.js";
+import { ReturnMeepleMessage } from "../io/message/ReturnMeepleMessage.js";
+import { ReturnMeepleSource } from "../game/ReturnMeepleSource.js";
 
 /** Base for engine-side AI players: picks a move for the active player.
  *  Port of Java's `AiPlayer extends Function1<GameState, ReplayableMessage>`. */
@@ -30,6 +39,27 @@ export abstract class AiPlayer {
       }
       if (action instanceof PlaceTokenConfirmAction) {
         return Vector.of(new PlaceTokenConfirmMessage() as unknown as ReplayableMessage);
+      }
+      // La Porxada: the option, every legal swap, accept / refuse, the follower to remove
+      if (action instanceof LaPorxadaOptionAction) {
+        return Vector.of(new LaPorxadaOptionMessage(action.getOption()) as unknown as ReplayableMessage);
+      }
+      if (action instanceof LaPorxadaSwapAction) {
+        return Vector.ofAll(
+          action.getPairs().map((p) => new LaPorxadaSwapMessage(p.own, p.other) as unknown as ReplayableMessage),
+        );
+      }
+      if (action instanceof LaPorxadaAnswerAction) {
+        return Vector.of(
+          new LaPorxadaAnswerMessage(true) as unknown as ReplayableMessage,
+          new LaPorxadaAnswerMessage(false) as unknown as ReplayableMessage,
+        );
+      }
+      if (action instanceof ReturnMeepleAction && action.getReturnMeepleSource() === ReturnMeepleSource.LA_PORXADA) {
+        return action
+          .getOptions()
+          .toVector()
+          .map((ptr) => new ReturnMeepleMessage(ptr, ReturnMeepleSource.LA_PORXADA) as unknown as ReplayableMessage);
       }
       const a = action as PlayerAction<unknown>;
       return a
