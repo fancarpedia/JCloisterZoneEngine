@@ -634,6 +634,7 @@ export class StateGsonBuilder {
     let playerIdx: number | null = null;
     let turnEvents: Array<Record<string, unknown>> | null = null;
     let hasTurn = false;
+    let beforeFinal = false;
     let volcanoTile = false;
     let dragonPath: Array<[number, number]> | null = null;
     // the builder use of the current turn part, reported when the second part it grants opens
@@ -827,6 +828,14 @@ export class StateGsonBuilder {
             from: this.boardPtr(ev.getFrom()),
           };
           this.putCause(data, ev.getCause());
+          const cause = ev.getCause();
+          if (cause !== null && cause.type === "rule" && cause.name === "castles-before-final-scoring" && !beforeFinal) {
+            // TS-only: the castle knights sent home before the final scoring (castle rules) are a
+            // step of their own between the last turn and the final scoring, not the last move
+            beforeFinal = true;
+            turnEvents = [];
+            events.push({ beforeFinalScoring: true, events: turnEvents });
+          }
           turnEvents.push(data);
         }
       } else if (ev instanceof TokenReceivedEvent) {

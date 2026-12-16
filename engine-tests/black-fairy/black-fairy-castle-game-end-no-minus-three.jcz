@@ -150,8 +150,7 @@
     "assertions": [
       "Betty has 0 points",
       "John has 0 points",
-      "Phase is GameOverPhase",
-      "Betty scored castle for 0 points"
+      "Phase is GameOverPhase"
     ]
   }
 }

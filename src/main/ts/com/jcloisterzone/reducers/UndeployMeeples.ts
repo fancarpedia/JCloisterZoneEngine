@@ -3,6 +3,7 @@ import { Queue } from "../../../io/vavr/SeqTypes.js";
 import type { FeaturePointer } from "../board/pointer/FeaturePointer.js";
 import { MeeplePointer } from "../board/pointer/MeeplePointer.js";
 import { PlayEvent, PlayEventMeta } from "../event/PlayEvent.js";
+import type { PlacementCause } from "../event/PlacementCause.js";
 import { MeepleReturned } from "../event/MeepleReturned.js";
 import type { Feature } from "../feature/Feature.js";
 import type { Meeple } from "../figure/Meeple.js";
@@ -18,6 +19,8 @@ export class UndeployMeeples implements Reducer {
     private readonly forced: boolean,
     private readonly returnMeepleSource: ReturnMeepleSource | null = null,
     private readonly featureCausedUndeploy: Feature | null = null,
+    /** what returned them when no player chose it (TS-only, MeepleReturned.cause) */
+    private readonly cause: PlacementCause | null = null,
   ) {}
 
   apply(state: GameState): GameState {
@@ -33,7 +36,7 @@ export class UndeployMeeples implements Reducer {
       if (!fps.contains(t._2)) continue;
       if (isBarnSrc && isInstanceOfUnaffectedByBarn(t._1)) continue;
       meeples.push(t._1);
-      events.push(new MeepleReturned(eventMeta, t._1, t._2, this.forced, this.returnMeepleSource));
+      events.push(new MeepleReturned(eventMeta, t._1, t._2, this.forced, this.returnMeepleSource, this.cause));
     }
 
     let dm = state.getDeployedMeeples();

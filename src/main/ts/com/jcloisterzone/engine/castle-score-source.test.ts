@@ -87,15 +87,20 @@ describe("a castle names the feature it took its points from", () => {
 });
 
 describe("an unfinished castle at final scoring", () => {
-  it("keeps the plain pointer - it scores nothing, so there is nothing to attribute", () => {
-    const incomplete = pointEntries("bridge-bazaar-and-castles", "field-castle-scoring.golden.jsonl")
-      .filter(e => e.name === "castle" &&
-        ((e as unknown as { items: { name: string }[] }).items || [])
-          .some(i => i.name === "castle.castle.incomplete"));
-    expect(incomplete.length).toBeGreaterThan(0);
-    for (const e of incomplete) {
-      expect(e.ptr.source).toBeUndefined();
-      expect(e.ptr.feature).toBe("Castle");
-    }
+  // Castle rules: an unfinished castle scores nothing, and its knights go home BEFORE the final
+  // scoring (meeple-returned, cause castles-before-final-scoring, in a history step of their own,
+  // { beforeFinalScoring: true }, between the last turn and the final scoring) - so the final
+  // scoring has no castle score any more, and nothing there counts those knights.
+  it("is not scored: its knights went home before the final scoring", () => {
+    expect(pointEntries("bridge-bazaar-and-castles", "field-castle-scoring.golden.jsonl")
+      .filter(e => e.name === "castle")).toEqual([]);
+    const lines = readFileSync(resolve(join(REPO, "engine-tests", "bridge-bazaar-and-castles", "field-castle-scoring.golden.jsonl")), "utf8")
+      .split("\n").filter(Boolean);
+    const last = JSON.parse(lines[lines.length - 1]) as { history: Array<{ finalScoring?: boolean; beforeFinalScoring?: boolean; events?: Array<{ type: string; cause?: { name?: string } }> }> };
+    const step = last.history[last.history.length - 2];
+    expect(step.beforeFinalScoring).toBe(true);
+    expect(last.history[last.history.length - 1].finalScoring).toBe(true);
+    const returned = (step.events ?? []).filter(e => e.type === "meeple-returned");
+    expect(returned.map(e => e.cause?.name)).toEqual(["castles-before-final-scoring", "castles-before-final-scoring"]);
   });
 });

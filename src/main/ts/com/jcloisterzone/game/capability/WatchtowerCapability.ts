@@ -38,6 +38,21 @@ export class WatchtowerModifier extends TileModifier {
 
 export class WatchtowerCapability extends Capability<void> {
   override beforeCompletableScore(state: GameState, features: Set<Completable>): GameState {
+    return this.scoreWatchtowers(state, features, false, () => true);
+  }
+
+  /**
+   * Score the watchtowers whose tile holds a meeple on one of `features`, for the meeples `accept`
+   * lets through. During the game (`beforeCompletableScore`) every meeple; at the end only La Porxada
+   * bonus cities score their watchtowers, for token holders (FinalScoring). `isFinal` marks the
+   * points as final scoring.
+   */
+  scoreWatchtowers(
+    state: GameState,
+    features: Iterable<Completable>,
+    isFinal: boolean,
+    accept: (meeple: Meeple) => boolean,
+  ): GameState {
     const watchtowers = new Map<string, WatchtowerModifier>();
     const watchtowerPos = new Map<string, Position>();
     const watchtowerMeeples = new Map<string, Array<Tuple2<Meeple, FeaturePointer>>>();
@@ -60,6 +75,7 @@ export class WatchtowerCapability extends Capability<void> {
       const fp = t._2;
       const key = fp.getPosition().toString();
       if (!watchtowers.has(key)) continue;
+      if (!accept(t._1)) continue;
       let onScored = false;
       for (const f of features) {
         if (f.getPlaces().contains(fp)) {
@@ -174,7 +190,8 @@ export class WatchtowerCapability extends Capability<void> {
 
       if (count > 0) {
         const expr = new PointsExpression(
-          "watchtower",
+          // after the game a watchtower scores only in a La Porxada bonus city (FinalScoring)
+          isFinal ? "watchtower.porxada" : "watchtower",
           new ExprItem(count, exprName!, count * watchtower.points),
         );
         const receivedPoints: ReceivedPoints[] = meeples.map((t) =>
@@ -186,7 +203,7 @@ export class WatchtowerCapability extends Capability<void> {
             List.of(new Tuple2(t._1 as Follower, t._2) as ScoredMeeple),
           ).withInvolved(involved, involvedMeeples),
         );
-        state = new AddPoints(List.ofAll(receivedPoints), true).apply(state);
+        state = new AddPoints(List.ofAll(receivedPoints), true, isFinal).apply(state);
       }
     }
 

@@ -19,14 +19,17 @@ import { Monastery } from "../feature/Monastery.js";
 import { River } from "../feature/River.js";
 import { Road } from "../feature/Road.js";
 import type { Scoreable } from "../feature/Scoreable.js";
+import type { Meeple } from "../figure/Meeple.js";
 
 import { Barn } from "../figure/Barn.js";
 import { Castle } from "../feature/Castle.js";
 import { ReturnMeepleSource } from "../game/ReturnMeepleSource.js";
+import { PlacementCause } from "../event/PlacementCause.js";
+import { LaPorxadaCapability } from "../game/capability/LaPorxadaCapability.js";
+import { WatchtowerCapability, WatchtowerModifier } from "../game/capability/WatchtowerCapability.js";
 import type { GameState } from "../game/state/GameState.js";
 import { AddPoints } from "./AddPoints.js";
 import type { Reducer } from "./Reducer.js";
-import { ScoreCastle } from "./ScoreCastle.js";
 import { ScoreCompletable } from "./ScoreCompletable.js";
 import { ScoreField } from "./ScoreField.js";
 import { ScoreFieldBarn } from "./ScoreFieldBarn.js";
@@ -60,17 +63,53 @@ export class FinalScoring implements Reducer {
     return new PointsExpression("special-monastery", items).appendAll(monastery.getAbbotLittleBuildingPoints(state));
   }
 
+  /**
+   * La Porxada + Watchtowers: the unfinished cities in which a La Porxada token holder has a follower
+   * on a watchtower tile. Watchtowers never score after the game, except there: the watchtower scores
+   * for the token holders' followers on its tile (majority does not matter), then the city. These
+   * cities come first, before any meeple is removed (castles, barn joins), so that a watchtower
+   * counting meeples counts all of them. Returns the state and the cities scored.
+   */
+  private scorePorxadaWatchtowerCities(state: GameState): [GameState, Set<string>] {
+    const scored = new Set<string>();
+    const watchtowers = state.getCapabilities().get(WatchtowerCapability);
+    if (watchtowers === null || !state.hasCapability(LaPorxadaCapability as never)) return [state, scored];
+    const holder = (m: Meeple): boolean => LaPorxadaCapability.holdsToken(state, m.getPlayer().getIndex());
+    const onWatchtower = (m: Meeple): boolean => {
+      const pos = m.getDeployment(state)?.getPosition();
+      const pt = pos === undefined ? null : state.getPlacedTile(pos);
+      return pt !== null && pt.getTile().getTileModifiers().exists((mod) => mod instanceof WatchtowerModifier);
+    };
+    const cities = state
+      .getFeatures(City)
+      .filter((c) => !c.isCompleted(state) && c.getFollowers(state).exists((f) => holder(f) && onWatchtower(f)))
+      .toArray();
+    for (const city of cities) {
+      state = watchtowers.scoreWatchtowers(state, [city], true, holder);
+      state = new ScoreCompletable(city, true).apply(state);
+      scored.add(city.getPlaces().head().toString());
+    }
+    return [state, scored];
+  }
+
   apply(state: GameState): GameState {
+    // Castles (Bridges, Castles and Bazaars): an unfinished castle scores nothing at the end, and
+    // its knights go home BEFORE the final scoring, so nothing counts them there (a La Porxada
+    // watchtower counting meeples, …). Not final events: the history shows them in the last turn,
+    // just before the final scoring.
+    for (const castle of this.getOccupiedScoreables<Castle>(state, Castle).toArray()) {
+      state = new UndeployMeeples(castle, true, null, null, PlacementCause.rule("castles-before-final-scoring")).apply(state);
+    }
+
+    let porxadaFirst: Set<string>;
+    [state, porxadaFirst] = this.scorePorxadaWatchtowerCities(state);
+
     // Occupied completables (City/Road/River/Monastery/Garden) score incomplete.
     for (const f of state.getFeatures()) {
+      if (f instanceof City && porxadaFirst.has(f.getPlaces().head().toString())) continue;
       if (isInstanceOfCompletable(f) && (f as unknown as Scoreable).isOccupied(state)) {
         state = new ScoreCompletable(f, true).apply(state);
       }
-    }
-
-    // Occupied castles score nothing at game end (castle.incomplete) but still undeploy.
-    for (const castle of this.getOccupiedScoreables<Castle>(state, Castle)) {
-      state = new ScoreCastle(castle, new PointsExpression("castle.incomplete", List.empty()), true).apply(state);
     }
 
     // Special monasteries (German monasteries) — empty for basic.

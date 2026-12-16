@@ -23,7 +23,11 @@ type Jcz = {
   gameAnnotations: { drawOrder: string[]; endTurn?: number };
 };
 type Player = { tokens: Record<string, { count: number }>; meeples: Record<string, [number, string]> };
-type State = { players: Player[]; history: Array<{ events?: Array<Record<string, unknown>> }> };
+type State = {
+  players: Player[];
+  history: Array<{ finalScoring?: boolean; events?: Array<Record<string, unknown>> }>;
+  neutralFigures?: { courier?: { placement: { position: number[] } } };
+};
 
 function setXml(id: string): string {
   const base = id.split(":")[0].split("/")[0];
@@ -92,5 +96,51 @@ describe("La Porxada", () => {
     expect(s.players[1].meeples.SmallFollower[0]).toBe(6);
     expect(events(s, "la-porxada-refused")).toHaveLength(1);
     expect(events(s, "meeple-returned").filter((e) => e.source === "LA_PORXADA")).toHaveLength(1);
+  });
+
+  // the score names of the final scoring, in order, as [player, points, name]
+  const finalScores = (s: State): Array<[number, number, string]> =>
+    (s.history.find((h) => h.finalScoring)?.events ?? [])
+      .filter((e) => e.type === "points")
+      .flatMap((e) => (e.points as Array<{ player: number; points: number; name: string }>).map((p) => [p.player, p.points, p.name] as [number, number, string]));
+
+  it("Watchtowers: a token holder's follower on the tower tile scores the watchtower first, then the city", () => {
+    const scores = finalScores(replay("la-porxada-watchtower-meeples"));
+    expect(scores.slice(0, 2)).toEqual([[0, 8, "watchtower.porxada"], [0, 2, "city.porxada"]]);
+  });
+
+  it("Watchtowers: without the majority the token holder still scores the watchtower", () => {
+    const scores = finalScores(replay("la-porxada-watchtower-minority"));
+    expect(scores[0]).toEqual([0, 8, "watchtower.porxada"]);
+    expect(scores).toContainEqual([1, 5, "city.incomplete"]);
+  });
+
+  it("Watchtowers: no tower points for a player without a token, nor without La Porxada", () => {
+    for (const f of ["la-porxada-watchtower-non-holder", "la-porxada-watchtower-no-porxada"]) {
+      expect(finalScores(replay(f)).map((t) => t[2]).filter((n) => n.startsWith("watchtower"))).toEqual([]);
+    }
+  });
+
+  it("Watchtowers: a castle knight goes home before the final scoring, so the watchtower does not count it", () => {
+    const s = replay("la-porxada-watchtower-castle");
+    // the castle rules: the knight returns before the final scoring, in a step of its own
+    const step = s.history.slice(-2)[0] as { beforeFinalScoring?: boolean; events?: Record<string, unknown>[] };
+    expect(step.beforeFinalScoring).toBe(true);
+    const returned = (step.events ?? []).filter((e) => e.type === "meeple-returned");
+    expect(returned.map((e) => (e.cause as { name?: string } | undefined)?.name)).toEqual(["castles-before-final-scoring"]);
+    const tower = (s.history.find((h) => h.finalScoring)?.events ?? []).find(
+      (e) => (e.points as Array<{ name: string }> | undefined)?.[0]?.name === "watchtower.porxada",
+    );
+    const counted = (tower!.points as Array<{ points: number; involvedMeeples: Array<{ position: number[] }> }>)[0];
+    expect(counted.points).toBe(6);
+    expect(counted.involvedMeeples.map((m) => m.position)).not.toContainEqual([3, -2]);
+    // nothing scores the castle at the end any more
+    expect(finalScores(s).map((t) => t[2])).not.toContain("castle");
+  });
+
+  it("Courier: a La Porxada swap never moves the Courier", () => {
+    const s = replay("la-porxada-swap-courier");
+    expect(s.neutralFigures?.courier?.placement.position).toEqual([1, 1]);
+    expect(events(s, "points").flatMap((e) => (e.points as Array<{ name: string }>).map((p) => p.name))).not.toContain("courier");
   });
 });

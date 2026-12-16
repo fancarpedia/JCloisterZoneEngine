@@ -9,8 +9,7 @@
     "description": "Castles on field scoring",
     "assertions": [
       "Alice has 11 points",
-      "Alice scored field for 11 points",
-      "Alice scored castle for 0 points"
+      "Alice scored field for 11 points"
     ]
   },
   "setup": {

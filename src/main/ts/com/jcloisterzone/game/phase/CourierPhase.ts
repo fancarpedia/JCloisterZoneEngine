@@ -35,6 +35,13 @@ import { PlacementCause } from "../../event/PlacementCause.js";
 /** The Courier walks to a follower deployed in its row/column this turn and scores that
  *  follower's neighbouring completed features for the courier owner. */
 export class CourierPhase extends Phase {
+  /** A La Porxada swap moves two followers, but for the Courier it is neither a placement nor a
+   *  move: it never walks to a swapped follower. */
+  private static isLaPorxadaSwap(ev: MeepleDeployed): boolean {
+    const cause = ev.getCause();
+    return cause !== null && cause.type === "rule" && cause.name === "la-porxada-swap";
+  }
+
   static readonly simpleName = "CourierPhase";
 
   constructor(random: RandomGenerator, defaultNext: Phase | null) {
@@ -60,7 +67,8 @@ export class CourierPhase extends Phase {
       if (
         ev instanceof MeepleDeployed &&
         ev.getMeeple() instanceof Follower &&
-        !restrictedQuarters.includes(ev.getLocation()!)
+        !restrictedQuarters.includes(ev.getLocation()!) &&
+        !CourierPhase.isLaPorxadaSwap(ev)
       )
         deployedThisTurn.push(ev);
     }
