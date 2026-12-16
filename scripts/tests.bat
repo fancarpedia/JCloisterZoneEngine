@@ -5,6 +5,8 @@ rem Arguments go to vitest, e.g.:  scripts\tests.bat tunnel   or   scripts\tests
 rem Installs and builds dist\ first (for the Test Runner / app); the tests run the TS source.
 rem Then captures goldens for the tests that have none yet (as capture-missing-goldens.bat; the
 rem existing goldens are left alone) - review any it writes.
+rem When every test passes, starts the dev engine on port 9001 (as rundev.bat; dist\ is already
+rem built). On a failure it stops with the failing exit code and starts nothing.
 setlocal
 cd /d "%~dp0.."
 
@@ -27,4 +29,13 @@ echo === Engine tests ===
 rem never watch: the script ends as soon as the tests have run
 call npx vitest run --watch=false%ARGS%
 set RESULT=%ERRORLEVEL%
-endlocal & exit /b %RESULT%
+if not "%RESULT%"=="0" (
+  echo.
+  echo === Tests FAILED - the engine is not started ===
+  endlocal & exit /b %RESULT%
+)
+
+echo.
+echo === All tests passed - starting the engine on port 9001 (Ctrl+C to stop) ===
+node dist\cli\jcz-engine.js -p 9001
+endlocal & exit /b %ERRORLEVEL%
