@@ -202,9 +202,10 @@ function kindOf(v: unknown): string {
  *  compare equal. */
 function stripScoredMeeples(v: unknown): void {
   if (Array.isArray(v)) {
-    // TS-only history entry: the Fairy blocked the dragon
+    // TS-only history entries: the Fairy blocked the dragon; Royal Privileges dealt again
     for (let i = v.length - 1; i >= 0; i--) {
-      if ((v[i] as { type?: unknown } | null)?.type === "dragon-blocked") v.splice(i, 1);
+      const type = (v[i] as { type?: unknown } | null)?.type;
+      if (type === "dragon-blocked" || type === "royal-privileges-redealt") v.splice(i, 1);
     }
     v.forEach(stripScoredMeeples);
     return;

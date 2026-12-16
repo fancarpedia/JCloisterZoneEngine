@@ -43,6 +43,7 @@ import { KingdomPalaceCapability, type KingdomPalaceModel } from "../game/capabi
 import type { BoardPointer } from "../board/pointer/BoardPointer.js";
 import { DoubleTurnEvent } from "../event/DoubleTurnEvent.js";
 import { DragonBlockedEvent } from "../event/DragonBlockedEvent.js";
+import { RoyalPrivilegesRedealtEvent } from "../event/RoyalPrivilegesRedealtEvent.js";
 import { BuilderUsedEvent } from "../event/BuilderUsedEvent.js";
 import { MeepleDeployed } from "../event/MeepleDeployed.js";
 import { MeepleReturned } from "../event/MeepleReturned.js";
@@ -857,6 +858,20 @@ export class StateGsonBuilder {
         const places = ev.getSourcePlaces();
         if (places !== null) data.places = places.map((fp) => this.place(fp));
         turnEvents.push(data);
+      } else if (ev instanceof RoyalPrivilegesRedealtEvent) {
+        // TS-only: the turned-over Royal Privilege tokens were dealt again (stripped in parity)
+        const piles: Record<string, number> = {};
+        ev.getPiles().forEach((n, i) => {
+          piles[String(RoyalPrivilegesCapability.PILE_PLACES[i])] = n;
+        });
+        turnEvents.push({
+          type: "royal-privileges-redealt",
+          reason: ev.getReason(),
+          trigger: this.pos(ev.getTrigger()),
+          player: ev.getPlayer(),
+          piles,
+          count: ev.getCount(),
+        });
       } else if (ev instanceof DragonBlockedEvent) {
         // TS-only: the Fairy stopped the dragon before its 6 steps (stripped in parity)
         turnEvents.push({

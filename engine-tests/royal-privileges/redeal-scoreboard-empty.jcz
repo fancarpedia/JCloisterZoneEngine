@@ -1,0 +1,2306 @@
+{
+  "appVersion": "7.4.0-alpha.13",
+  "gameId": "1",
+  "name": "redeal-scoreboard-empty",
+  "initialRandom": 0.5191767944266055,
+  "created": "2026-12-16T10:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "sets": {
+      "basic:1": 1
+    },
+    "tiles": {
+      "BA/L": 233
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "royal-privileges": true
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 0,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 2,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 3,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 4,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 5,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 6,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 7,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 8,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 9,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 10,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 11,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 12,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 13,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 14,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 15,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 3,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 5,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 7,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 9,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 11,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 13,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 15,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 0,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 2,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 3,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 4,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 5,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 6,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 7,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 8,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 9,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 10,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 11,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 12,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 13,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 14,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 15,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": 2,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": 2,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 3,
+        "y": 2,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 5,
+        "y": 2,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 7,
+        "y": 2,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 9,
+        "y": 2,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 11,
+        "y": 2,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 13,
+        "y": 2,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 15,
+        "y": 2,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 0,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 2,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 3,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 4,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 5,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 6,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 7,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 8,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 9,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 10,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 11,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 12,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 13,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 14,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 15,
+        "y": 3,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": 4,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": 4,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 3,
+        "y": 4,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 5,
+        "y": 4,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 7,
+        "y": 4,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 9,
+        "y": 4,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 11,
+        "y": 4,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 13,
+        "y": 4,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 15,
+        "y": 4,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 0,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 2,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 3,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 4,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 5,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 6,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 7,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 8,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 9,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 10,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 11,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 12,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 13,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 14,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 15,
+        "y": 5,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": 6,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": 6,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 3,
+        "y": 6,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 5,
+        "y": 6,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 7,
+        "y": 6,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 9,
+        "y": 6,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 11,
+        "y": 6,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 13,
+        "y": 6,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 15,
+        "y": 6,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 0,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 2,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 3,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 4,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 5,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 6,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 7,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 8,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 9,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 10,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 11,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 12,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 13,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 14,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 15,
+        "y": 7,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": 8,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": 8,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 3,
+        "y": 8,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 5,
+        "y": 8,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 7,
+        "y": 8,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 9,
+        "y": 8,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 11,
+        "y": 8,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 13,
+        "y": 8,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 15,
+        "y": 8,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 0,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 2,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 3,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 4,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 5,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 6,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 7,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 8,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 9,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 10,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 11,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 12,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 13,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 14,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 15,
+        "y": 9,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": 10,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": 10,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 3,
+        "y": 10,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 5,
+        "y": 10,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 7,
+        "y": 10,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 9,
+        "y": 10,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 11,
+        "y": 10,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 13,
+        "y": 10,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 15,
+        "y": 10,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": -1,
+        "y": 11,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 0,
+        "y": 11,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 1,
+        "y": 11,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 2,
+        "y": 11,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 3,
+        "y": 11,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 4,
+        "y": 11,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 5,
+        "y": 11,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 6,
+        "y": 11,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 7,
+        "y": 11,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 8,
+        "y": 11,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 9,
+        "y": 11,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 10,
+        "y": 11,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 11,
+        "y": 11,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 12,
+        "y": 11,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 13,
+        "y": 11,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 14,
+        "y": 11,
+        "rotation": 0
+      },
+      {
+        "tile": "BA/L",
+        "x": 15,
+        "y": 11,
+        "rotation": 0
+      }
+    ],
+    "ai": false,
+    "options": {}
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          0,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            0
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          2,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 4000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            2,
+            0
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 5000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 6000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "ROYAL_PRIVILEGE",
+        "pointer": [
+          14,
+          10
+        ]
+      },
+      "player": 0,
+      "clock": 7000
+    },
+    {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 8000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          14,
+          10
+        ]
+      },
+      "player": 0,
+      "clock": 9000
+    },
+    {
+      "type": "TILE_CONFIRM",
+      "payload": {
+        "random": 0.6
+      },
+      "player": 0,
+      "clock": 10000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            14,
+            10
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 11000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 12000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "ROYAL_PRIVILEGE",
+        "pointer": [
+          12,
+          10
+        ]
+      },
+      "player": 0,
+      "clock": 13000
+    },
+    {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 14000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          4,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 15000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            4,
+            0
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 16000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 17000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "ROYAL_PRIVILEGE",
+        "pointer": [
+          10,
+          10
+        ]
+      },
+      "player": 0,
+      "clock": 18000
+    },
+    {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 19000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          6,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 20000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            6,
+            0
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 21000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 22000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "ROYAL_PRIVILEGE",
+        "pointer": [
+          8,
+          10
+        ]
+      },
+      "player": 0,
+      "clock": 23000
+    },
+    {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 24000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          8,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 25000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            8,
+            0
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 26000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 27000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "ROYAL_PRIVILEGE",
+        "pointer": [
+          6,
+          10
+        ]
+      },
+      "player": 0,
+      "clock": 28000
+    },
+    {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 29000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          10,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 30000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            10,
+            0
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 31000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 32000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "ROYAL_PRIVILEGE",
+        "pointer": [
+          4,
+          10
+        ]
+      },
+      "player": 0,
+      "clock": 33000
+    },
+    {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 34000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          12,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 35000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            12,
+            0
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 36000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 37000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "ROYAL_PRIVILEGE",
+        "pointer": [
+          2,
+          10
+        ]
+      },
+      "player": 0,
+      "clock": 38000
+    },
+    {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 39000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          14,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 40000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            14,
+            0
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 41000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 42000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "ROYAL_PRIVILEGE",
+        "pointer": [
+          0,
+          10
+        ]
+      },
+      "player": 0,
+      "clock": 43000
+    },
+    {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 44000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          0,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 45000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            2
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 46000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 47000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "ROYAL_PRIVILEGE",
+        "pointer": [
+          14,
+          8
+        ]
+      },
+      "player": 0,
+      "clock": 48000
+    },
+    {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 49000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          2,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 50000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            2,
+            2
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 51000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 52000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          4,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 53000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            4,
+            2
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 54000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 55000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "ROYAL_PRIVILEGE",
+        "pointer": [
+          12,
+          8
+        ]
+      },
+      "player": 0,
+      "clock": 56000
+    },
+    {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 57000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          6,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 58000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            6,
+            2
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 59000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 60000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "ROYAL_PRIVILEGE",
+        "pointer": [
+          10,
+          8
+        ]
+      },
+      "player": 0,
+      "clock": 61000
+    },
+    {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 62000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          8,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 63000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            8,
+            2
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 64000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 65000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "ROYAL_PRIVILEGE",
+        "pointer": [
+          8,
+          8
+        ]
+      },
+      "player": 0,
+      "clock": 66000
+    },
+    {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 67000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          10,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 68000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            10,
+            2
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 69000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 70000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "ROYAL_PRIVILEGE",
+        "pointer": [
+          6,
+          8
+        ]
+      },
+      "player": 0,
+      "clock": 71000
+    },
+    {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 72000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          12,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 73000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            12,
+            2
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 74000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 75000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "ROYAL_PRIVILEGE",
+        "pointer": [
+          4,
+          8
+        ]
+      },
+      "player": 0,
+      "clock": 76000
+    },
+    {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 77000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          14,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 78000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            14,
+            2
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 79000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 80000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "ROYAL_PRIVILEGE",
+        "pointer": [
+          2,
+          8
+        ]
+      },
+      "player": 0,
+      "clock": 81000
+    },
+    {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0
+      },
+      "player": 0,
+      "clock": 82000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          0,
+          4
+        ]
+      },
+      "player": 0,
+      "clock": 83000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            4
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 84000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 85000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          2,
+          4
+        ]
+      },
+      "player": 0,
+      "clock": 86000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            2,
+            4
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 87000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 88000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          4,
+          4
+        ]
+      },
+      "player": 0,
+      "clock": 89000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            4,
+            4
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 90000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 91000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          6,
+          4
+        ]
+      },
+      "player": 0,
+      "clock": 92000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            6,
+            4
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 93000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 94000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          8,
+          4
+        ]
+      },
+      "player": 0,
+      "clock": 95000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            8,
+            4
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 96000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 97000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          10,
+          4
+        ]
+      },
+      "player": 0,
+      "clock": 98000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            10,
+            4
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 99000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 100000
+    }
+  ],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L",
+      "BA/L"
+    ]
+  },
+  "test": {
+    "description": "Alice turns over one privilege token early, then lays the last token from the scoreboard: the turned-over token is dealt again (to pile 0), so her next crossing of 50 lets her lay it.",
+    "assertions": [
+      "Alice has 207 points.",
+      "Phase is RoyalPrivilegePlacementPhase",
+      "Available actions: RoyalPrivilege,ROYAL_PRIVILEGE"
+    ]
+  }
+}

@@ -8,7 +8,10 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DOMParser } from "@xmldom/xmldom";
 import { describe, it, expect } from "vitest";
-import { RoyalPrivilegesCapability as RP } from "../game/capability/RoyalPrivilegesCapability.js";
+import { Position } from "../board/Position.js";
+import { RoyalPrivilegesRedealtEvent } from "../event/RoyalPrivilegesRedealtEvent.js";
+import { RoyalPrivilegesCapability as RP, type RoyalPrivilegesModel } from "../game/capability/RoyalPrivilegesCapability.js";
+import type { GameState } from "../game/state/GameState.js";
 import { setDomParserFactory, type XmlDOMParser } from "../XmlUtils.js";
 import { Engine } from "./Engine.js";
 
@@ -97,25 +100,6 @@ describe("Royal Privileges — scoring board", () => {
     expect(RP.crossedPile(12, 4, full)).toBeNull(); // losing points never crosses
   });
 
-  it("re-deals the revealed tokens when the piles run out", () => {
-    const m = {
-      piles: [0, 0, 0, 0, 0],
-      gens: [[4, 3, 3, 2, 2, 1]],
-      board: [],
-      removed: [1, 0, 2, 0, 0, 0],
-      turnStart: [0],
-      queue: null,
-      revealed: [],
-    };
-    const r = RP.reshuffleIfEmpty(m);
-    expect(r.piles).toEqual([1, 1, 1, 0, 0]);
-    expect(r.gens).toHaveLength(2);
-    expect(r.gens[1]).toEqual([1, 0, 2, 0, 0, 0]);
-    expect(r.removed).toEqual([0, 0, 0, 0, 0, 0]);
-    // piles still holding a token: nothing happens
-    const notEmpty = { ...m, piles: [0, 1, 0, 0, 0] };
-    expect(RP.reshuffleIfEmpty(notEmpty)).toBe(notEmpty);
-  });
 });
 
 type State = Record<string, unknown>;
@@ -137,7 +121,7 @@ class Game {
   private readonly engine = new Engine(() => "");
   state: State;
 
-  constructor() {
+  constructor(rules: Record<string, unknown> = {}) {
     (this.engine as unknown as { tileDefinitions: string[] }).tileDefinitions = [BASIC_XML, SET];
     this.state = this.send({
       type: "GAME_SETUP",
@@ -147,7 +131,7 @@ class Game {
         gameAnnotations: {},
         sets: { rp: 1 },
         elements: { "small-follower": 7, farmers: true, "royal-privileges": true },
-        rules: {},
+        rules,
         start: [...ring(0, 0), ...ring(4, 0)],
       },
     });
@@ -177,6 +161,11 @@ class Game {
 
   commit(): State {
     return this.send({ type: "COMMIT", payload: { random: 0.0 }, player: 0 });
+  }
+
+  /** The engine's game state (for driving the capability's static helpers directly). */
+  gameState(): GameState {
+    return (this.engine as unknown as { state: GameState }).state;
   }
 
   tokens(): Tokens {
@@ -269,5 +258,79 @@ describe("Royal Privileges — turn flow", () => {
       return g.tokens().ROYAL_PRIVILEGE_REVEALED;
     };
     expect(run()).toEqual(run());
+  });
+});
+
+describe("Royal Privileges — re-deal", () => {
+  const TRIGGER = new Position(2, 0);
+
+  /** The game's state with the Royal Privileges model changed by `patch`. */
+  function withModel(g: Game, patch: Partial<RoyalPrivilegesModel>): GameState {
+    return g.gameState().mapCapabilityModel<RoyalPrivilegesModel>(RP as never, (m) => ({ ...m, ...patch }));
+  }
+
+  const redealt = (state: GameState): RoyalPrivilegesRedealtEvent[] =>
+    state.getEvents().toArray().filter((ev): ev is RoyalPrivilegesRedealtEvent => ev instanceof RoyalPrivilegesRedealtEvent);
+
+  // every pile empty, three tokens turned over since the first deal
+  const EMPTY: Partial<RoyalPrivilegesModel> = { piles: [0, 0, 0, 0, 0], removed: [1, 0, 2, 0, 0, 0], board: [] };
+
+  it("scoreboard-empty (default): the last token laid deals the turned-over ones again", () => {
+    const g = new Game();
+    const player = g.gameState().getPlayers().getPlayer(0);
+    const state = RP.redealIfDue(withModel(g, EMPTY), TRIGGER, player, false);
+    const m = RP.getModel(state)!;
+    expect(m.piles).toEqual([1, 1, 1, 0, 0]);
+    expect(m.gens).toHaveLength(2);
+    expect(m.gens[1]).toEqual([1, 0, 2, 0, 0, 0]);
+    expect(m.removed).toEqual([0, 0, 0, 0, 0, 0]);
+    const events = redealt(state);
+    expect(events).toHaveLength(1);
+    expect(events[0].getReason()).toBe("scoreboard-empty");
+    expect(events[0].getTrigger().equals(TRIGGER)).toBe(true);
+    expect(events[0].getPlayer()).toBe(0);
+    expect(events[0].getPiles()).toEqual([1, 1, 1, 0, 0]);
+    expect(events[0].getCount()).toBe(3);
+  });
+
+  it("revealed-while-empty (default): a token turned over while the scoreboard is empty", () => {
+    const g = new Game();
+    const player = g.gameState().getPlayers().getPlayer(0);
+    const state = RP.redealIfDue(withModel(g, { ...EMPTY, removed: [0, 1, 0, 0, 0, 0] }), TRIGGER, player, true);
+    const events = redealt(state);
+    expect(events).toHaveLength(1);
+    expect(events[0].getReason()).toBe("revealed-while-empty");
+    expect(events[0].getPiles()).toEqual([1, 0, 0, 0, 0]);
+    expect(events[0].getCount()).toBe(1);
+  });
+
+  it("all-revealed: no deal while a face-down token is still on the board", () => {
+    const g = new Game({ "royal-privileges-redeal": "all-revealed" });
+    const player = g.gameState().getPlayers().getPlayer(0);
+    const before = withModel(g, { ...EMPTY, board: [{ pos: new Position(5, 5), gen: 0 }] });
+    const state = RP.redealIfDue(before, TRIGGER, player, false);
+    expect(state).toBe(before);
+    expect(redealt(state)).toHaveLength(0);
+  });
+
+  it("all-revealed: turning over the last board token deals them all", () => {
+    const g = new Game({ "royal-privileges-redeal": "all-revealed" });
+    const player = g.gameState().getPlayers().getPlayer(0);
+    const state = RP.redealIfDue(withModel(g, { ...EMPTY, removed: [4, 3, 3, 2, 2, 1] }), TRIGGER, player, true);
+    const events = redealt(state);
+    expect(events).toHaveLength(1);
+    expect(events[0].getReason()).toBe("all-revealed");
+    expect(events[0].getPiles()).toEqual([3, 3, 3, 3, 3]);
+    expect(events[0].getCount()).toBe(15);
+  });
+
+  it("no deal and no event: a pile still holds a token, or nothing was turned over yet", () => {
+    const g = new Game();
+    const player = g.gameState().getPlayers().getPlayer(0);
+    const notEmpty = withModel(g, { ...EMPTY, piles: [0, 1, 0, 0, 0] });
+    expect(RP.redealIfDue(notEmpty, TRIGGER, player, false)).toBe(notEmpty);
+    // the last pile emptied before any token was turned over: nothing to deal (the next reveal deals it)
+    const nothing = withModel(g, { ...EMPTY, removed: [0, 0, 0, 0, 0, 0] });
+    expect(RP.redealIfDue(nothing, TRIGGER, player, false)).toBe(nothing);
   });
 });

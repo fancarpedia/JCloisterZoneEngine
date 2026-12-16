@@ -35,6 +35,10 @@ export class Rule extends JavaEnum {
   // Cleric and Serf, with Abbey & Mayor's barns: "barn" = the Serf goes with barn placements (the
   // default), "farmers" = the No Barn variant (first farmer, then the largest farm) even with barns
   static readonly SERF_VARIANT = new Rule("SERF_VARIANT", 26, "serf-variant", "string", ["barn", "farmers"]);
+  // Royal Privileges: when the turned-over tokens are dealt to the scoreboard again —
+  // "scoreboard-empty" (the default, also when absent) as soon as every pile is empty,
+  // "all-revealed" only when every token of the game has been turned over
+  static readonly ROYAL_PRIVILEGES_REDEAL = new Rule("ROYAL_PRIVILEGES_REDEAL", 27, "royal-privileges-redeal", "string", ["scoreboard-empty", "all-revealed"]);
 
   private readonly key: string | null;
   private readonly type: RuleType;
@@ -54,7 +58,7 @@ export class Rule extends JavaEnum {
     Rule.LABYRINTH_VARIANT, Rule.LITTLE_BUILDINGS_SCORING, Rule.KING_AND_ROBBER_SCORING, Rule.TINY_CITY_SCORING,
     Rule.COC_FINAL_SCORING, Rule.COUNT_MOVE, Rule.INN_AND_CATHEDRAL_FINAL_SCORING, Rule.VINEYARDS_FOR_GARDEN,
     Rule.ROBBERS_SON_ACTION, Rule.METEORITE_IMPACT, Rule.BLACK_FAIRY_PLACEMENT, Rule.BARDS_NOTES_STACK,
-    Rule.GAMBLERS_LUCK_MAYOR_TABLE, Rule.SERF_VARIANT,
+    Rule.GAMBLERS_LUCK_MAYOR_TABLE, Rule.SERF_VARIANT, Rule.ROYAL_PRIVILEGES_REDEAL,
   ];
 
   static values(): readonly Rule[] {

@@ -4,7 +4,9 @@ import { JavaEnum } from "../../../../lang/JavaEnum.js";
 import { Position } from "../../board/Position.js";
 import type { BoardPointer } from "../../board/pointer/BoardPointer.js";
 import { ExprItem } from "../../event/ExprItem.js";
+import { PlayEventMeta } from "../../event/PlayEvent.js";
 import { PointsExpression } from "../../event/PointsExpression.js";
+import { RoyalPrivilegesRedealtEvent, type RoyalPrivilegesRedealReason } from "../../event/RoyalPrivilegesRedealtEvent.js";
 import { ReceivedPoints, type ScoredMeeple } from "../../event/ScoreEvent.js";
 import { Follower } from "../../figure/Follower.js";
 import type { Player } from "../../Player.js";
@@ -14,6 +16,7 @@ import { TilePlacementConfirmAction } from "../../action/TilePlacementConfirmAct
 import { ActionsState } from "../state/ActionsState.js";
 import { Flag } from "../state/Flag.js";
 import { Capability } from "../Capability.js";
+import { Rule } from "../Rule.js";
 import type { Token } from "../Token.js";
 import type { GameState } from "../state/GameState.js";
 
@@ -35,6 +38,8 @@ import type { GameState } from "../state/GameState.js";
  *    with everything its placement sets off. The token is then out of the game.
  *  - When the last token leaves the scoring board, the revealed tokens are shuffled and dealt
  *    again (also when piles are empty and a token is revealed later). Unturned tokens stay.
+ *    Rule `royal-privileges-redeal` = "all-revealed" (large games): only once every token of the
+ *    game has been turned over. Each deal writes a RoyalPrivilegesRedealtEvent.
  *
  * Every meeple-shaped figure (any Follower: big, mini, abbot, wagon, mayor, phantom, …) counts
  * as ONE meeple, whoever owns it. Areas continue over empty spots up to the last tile.
@@ -210,17 +215,32 @@ export class RoyalPrivilegesCapability extends Capability<RoyalPrivilegesModel> 
     return new AddPoints(rp, false).apply(state);
   }
 
-  /** Deal the revealed (out of game) tokens again when no pile has a token left. */
-  static reshuffleIfEmpty(m: RoyalPrivilegesModel): RoyalPrivilegesModel {
-    if (m.piles.some((c) => c > 0)) return m;
+  /**
+   * Deal the revealed (out of game) tokens to the scoreboard again when it is due: every pile is
+   * empty, something was revealed since the last deal, and — with rule `royal-privileges-redeal`
+   * = "all-revealed" — no face-down token is left on the board. `trigger` / `player`: the token
+   * just laid (`fromReveal` false) or turned over, and who did it. Writes the event when it deals.
+   */
+  static redealIfDue(state: GameState, trigger: Position, player: Player, fromReveal: boolean): GameState {
+    const m = RoyalPrivilegesCapability.getModel(state);
+    if (m === null || m.piles.some((c) => c > 0)) return state;
     const total = m.removed.reduce((a, b) => a + b, 0);
-    if (total === 0) return m;
-    return {
-      ...m,
-      piles: RoyalPrivilegesCapability.deal(total),
-      gens: [...m.gens, m.removed],
-      removed: m.removed.map(() => 0),
-    };
+    if (total === 0) return state;
+    const allRevealed = state.getStringRule(Rule.ROYAL_PRIVILEGES_REDEAL) === "all-revealed";
+    if (allRevealed && m.board.length > 0) return state;
+    const piles = RoyalPrivilegesCapability.deal(total);
+    state = state.mapCapabilityModel<RoyalPrivilegesModel>(RoyalPrivilegesCapability as never, (mm) => ({
+      ...mm,
+      piles,
+      gens: [...mm.gens, mm.removed],
+      removed: mm.removed.map(() => 0),
+    }));
+    const reason: RoyalPrivilegesRedealReason = allRevealed
+      ? "all-revealed"
+      : fromReveal ? "revealed-while-empty" : "scoreboard-empty";
+    return state.appendEvent(
+      new RoyalPrivilegesRedealtEvent(PlayEventMeta.createWithoutPlayer(), reason, trigger, player.getIndex(), piles, total),
+    );
   }
 
   /** The token on the board at `pos`, or null. */
@@ -248,9 +268,7 @@ export class RoyalPrivilegesCapability extends Capability<RoyalPrivilegesModel> 
       pos,
       RoyalPrivilegesCapability.meeplesOn(state, adjacent),
     );
-    return state.mapCapabilityModel<RoyalPrivilegesModel>(RoyalPrivilegesCapability as never, (m) =>
-      RoyalPrivilegesCapability.reshuffleIfEmpty(m),
-    );
+    return RoyalPrivilegesCapability.redealIfDue(state, pos, player, false);
   }
 
   /** A token was revealed at `pos`: the tile lying there was laid on a token. */
@@ -343,9 +361,7 @@ export class RoyalPrivilegesCapability extends Capability<RoyalPrivilegesModel> 
       pos,
       RoyalPrivilegesCapability.meeplesOn(state, area),
     );
-    return state.mapCapabilityModel<RoyalPrivilegesModel>(RoyalPrivilegesCapability as never, (mm) =>
-      RoyalPrivilegesCapability.reshuffleIfEmpty(mm),
-    );
+    return RoyalPrivilegesCapability.redealIfDue(state, pos, state.getTurnPlayer()!, true);
   }
 }
 
