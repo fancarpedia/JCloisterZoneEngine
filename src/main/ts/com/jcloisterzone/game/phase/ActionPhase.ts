@@ -211,7 +211,20 @@ export class ActionPhase extends AbstractActionPhase {
     let tower = state.getFeature(ptr) as Tower;
     tower = tower.addPiece(token);
     state = state.putFeature(ptr, tower);
-    state = state.appendEvent(new TokenPlacedEvent(PlayEventMeta.createWithActivePlayer(state), token, ptr));
+    // a piece that captures (regular / black): what the tower reaches now, for the history
+    let reach = token === TowerCapability.TowerToken.WHITE_TOWER_PIECE ? null : TowerCapturePhase.reachOf(state, ptr, token);
+    if (reach !== null) {
+      // …and the meeples that stand in it now (the history draws them as they stood)
+      const range = reach.range;
+      const meeples: { meeple: Meeple; at: FeaturePointer }[] = [];
+      for (const t of state.getDeployedMeeples()) {
+        if (range.some((p) => p.equals(t._2.getPosition()))) meeples.push({ meeple: t._1, at: t._2 });
+      }
+      reach = { ...reach, meeples };
+    }
+    state = state.appendEvent(
+      new TokenPlacedEvent(PlayEventMeta.createWithActivePlayer(state), token, ptr, null, null, reach),
+    );
     state = this.clearActions(state);
     if (token === TowerCapability.TowerToken.WHITE_TOWER_PIECE) {
       return this.next(state);

@@ -900,6 +900,20 @@ export class StateGsonBuilder {
         // Royal Privileges: the score move that earned the token (TS-only)
         const track = ev.getScoreTrack();
         if (track !== null) data.scoreTrack = { from: track.from, to: track.to, pile: track.pile };
+        // a capturing tower piece: the tower's height and the placed tiles in its reach then (TS-only)
+        const reach = ev.getReach();
+        if (reach !== null) {
+          data.height = reach.height;
+          data.range = reach.range.map((p) => this.pos(p));
+          // the meeples that stood in its reach then, where they stood
+          if (reach.meeples) {
+            data.meeples = reach.meeples.map((m) => ({
+              type: simpleName(m.meeple.constructor as ClassToken),
+              player: m.meeple.getPlayer().getIndex(),
+              ...this.fp(m.at),
+            }));
+          }
+        }
         turnEvents.push(data);
       } else if (ev instanceof NeutralFigureMoved) {
         if (volcanoTile) {
@@ -1014,6 +1028,15 @@ export class StateGsonBuilder {
           from: this.boardPtr(ev.getFrom()),
           // the tower that captured it (whose piece was placed), so the client can point at it
           ...(ev.getTower() ? { tower: this.boardPtr(ev.getTower()!) } : {}),
+          // TS-only: the piece that captured (TOWER_PIECE / BLACK_TOWER_PIECE), the tower's height
+          // and the placed tiles in its reach then — the history shows the board as it was
+          ...(ev.getReach()
+            ? {
+                piece: ev.getReach()!.piece,
+                height: ev.getReach()!.height,
+                range: ev.getReach()!.range.map((p) => this.pos(p)),
+              }
+            : {}),
         });
       } else if (ev instanceof RansomPaidEvent) {
         turnEvents.push({

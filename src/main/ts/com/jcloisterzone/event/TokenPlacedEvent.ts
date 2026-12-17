@@ -1,4 +1,5 @@
 import type { BoardPointer } from "../board/pointer/BoardPointer.js";
+import type { TowerReach } from "./FollowerCaptured.js";
 import type { Token } from "../game/Token.js";
 import type { PlacementCause } from "./PlacementCause.js";
 import { PlayEvent, type PlayEventMeta } from "./PlayEvent.js";
@@ -24,6 +25,8 @@ export class TokenPlacedEvent extends PlayEvent {
     private readonly pointer: BoardPointer,
     private readonly cause: PlacementCause | null = null,
     private readonly scoreTrack: ScoreTrack | null = null,
+    /** a capturing tower piece: what the tower reaches after it (TS-only) */
+    private readonly reach: TowerReach | null = null,
   ) {
     super(metadata);
   }
@@ -44,5 +47,11 @@ export class TokenPlacedEvent extends PlayEvent {
   /** Royal Privileges: the score move that earned the token (TS-only). */
   getScoreTrack(): ScoreTrack | null {
     return this.scoreTrack;
+  }
+
+  /** A tower piece that captures (regular / black): the tower's height and the placed tiles in its
+   *  reach right after it was placed (TS-only). */
+  getReach(): TowerReach | null {
+    return this.reach;
   }
 }

@@ -3,6 +3,8 @@ import type { ClassToken } from "../../../../lang/Class.js";
 import type { Arr, List } from "../../../../io/vavr/SeqTypes.js";
 import { FeaturePointer } from "../../board/pointer/FeaturePointer.js";
 import { MeeplePointer } from "../../board/pointer/MeeplePointer.js";
+import type { Position } from "../../board/Position.js";
+import type { TowerReach } from "../../event/FollowerCaptured.js";
 import { Castle } from "../../feature/Castle.js";
 import { Tower } from "../../feature/Tower.js";
 import { Follower } from "../../figure/Follower.js";
@@ -44,14 +46,8 @@ export class TowerCapturePhase extends Phase {
     for (const t of state.getDeployedMeeples()) {
       const m = t._1;
       const fp = t._2;
-      const pos = fp.getPosition();
       if (!(m instanceof Follower)) continue;
-      const aligned = isStraight
-        ? pos.x === towerPos.x || pos.y === towerPos.y
-        : Math.abs(pos.x - towerPos.x) === Math.abs(pos.y - towerPos.y);
-      if (!aligned) continue;
-      const dist = isStraight ? pos.squareDistance(towerPos) : pos.diagonalDistance(towerPos);
-      if (dist > towerHeight) continue;
+      if (!TowerCapturePhase.inReach(isStraight, towerPos, towerHeight, fp.getPosition())) continue;
       if (state.getFeature(fp) instanceof Castle) continue;
       opts.push(new MeeplePointer(fp, m.getId()));
     }
@@ -67,6 +63,30 @@ export class TowerCapturePhase extends Phase {
       ),
     );
     return this.promote(state);
+  }
+
+  /** A tower piece reaches along its lines (straight: the row and column; black: the diagonals) as
+   *  far as the tower is high. */
+  private static inReach(isStraight: boolean, towerPos: Position, height: number, pos: Position): boolean {
+    const aligned = isStraight
+      ? pos.x === towerPos.x || pos.y === towerPos.y
+      : Math.abs(pos.x - towerPos.x) === Math.abs(pos.y - towerPos.y);
+    if (!aligned) return false;
+    const dist = isStraight ? pos.squareDistance(towerPos) : pos.diagonalDistance(towerPos);
+    return dist <= height;
+  }
+
+  /** What a tower reaches now, its piece just placed: the piece, the height and the placed tiles in
+   *  its reach (recorded on the placement and the capture, so the history shows the board as it
+   *  was). */
+  static reachOf(state: GameState, ptr: FeaturePointer, token: TowerCapability.TowerToken): TowerReach {
+    const height = (state.getFeature(ptr) as Tower).getPieces().size();
+    const isStraight = token === TowerCapability.TowerToken.TOWER_PIECE;
+    const range: Position[] = [];
+    for (const t of state.getPlacedTiles()) {
+      if (TowerCapturePhase.inReach(isStraight, ptr.getPosition(), height, t._1)) range.push(t._1);
+    }
+    return { piece: token.name(), height, range };
   }
 
   handleCaptureFollower(state: GameState, msg: CaptureFollowerMessage): StepResult {
@@ -85,7 +105,11 @@ export class TowerCapturePhase extends Phase {
       .find((e) => e instanceof TokenPlacedEvent && e.getPointer() instanceof FeaturePointer)
       .getOrNull() as TokenPlacedEvent | null;
     const tower = towerPlaced ? (towerPlaced.getPointer() as FeaturePointer) : null;
-    state = new CaptureMeeple(meeple, tower).apply(state);
+    const reach = towerPlaced
+      ? towerPlaced.getReach() ??
+        TowerCapturePhase.reachOf(state, tower!, towerPlaced.getToken() as TowerCapability.TowerToken)
+      : null;
+    state = new CaptureMeeple(meeple, tower, reach).apply(state);
 
     // skip exchange when the player's OWN follower was captured
     if (!player.equals(meeple.getPlayer())) {
