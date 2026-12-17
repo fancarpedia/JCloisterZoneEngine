@@ -79,16 +79,8 @@ export class TowerCapability extends Capability<Arr<List<Follower>>> {
       if (tower.getPieces().size() > 0) followerFps.push(place);
     }
 
-    if (pieceFps.length > 0) {
-      const positions: Set<Position> = HashSet.ofAll(pieceFps.map((fp) => fp.getPosition()));
-      if (state.getPlayers().getPlayerTokenCount(player.getIndex(), T.TOWER_PIECE) > 0) {
-        as = as.appendAction(new TowerPieceAction(positions, T.TOWER_PIECE) as unknown as PlayerAction<unknown>);
-      }
-      if (state.getPlayers().getPlayerTokenCount(player.getIndex(), T.BLACK_TOWER_PIECE) > 0) {
-        as = as.appendAction(new TowerPieceAction(positions, T.BLACK_TOWER_PIECE) as unknown as PlayerAction<unknown>);
-      }
-    }
-
+    // the order offered: the followers on top of a tower first, then the pieces — regular, black,
+    // white (the white one caps a tower that already has a piece)
     if (followerFps.length > 0) {
       const followerOptions: Set<FeaturePointer> = HashSet.ofAll(followerFps);
       // the followers that may go on top of a tower (also a Black Tower — the same Tower feature with
@@ -101,10 +93,21 @@ export class TowerCapability extends Capability<Arr<List<Follower>>> {
         (meeple) => new MeepleAction(meeple, followerOptions) as unknown as PlayerAction<unknown>,
       );
       as = as.appendActions(meepleActions).mergeMeepleActions();
-      if (state.getPlayers().getPlayerTokenCount(player.getIndex(), T.WHITE_TOWER_PIECE) > 0) {
-        const wpos: Set<Position> = HashSet.ofAll(followerFps.map((fp) => fp.getPosition()));
-        as = as.appendAction(new TowerPieceAction(wpos, T.WHITE_TOWER_PIECE) as unknown as PlayerAction<unknown>);
+    }
+
+    if (pieceFps.length > 0) {
+      const positions: Set<Position> = HashSet.ofAll(pieceFps.map((fp) => fp.getPosition()));
+      if (state.getPlayers().getPlayerTokenCount(player.getIndex(), T.TOWER_PIECE) > 0) {
+        as = as.appendAction(new TowerPieceAction(positions, T.TOWER_PIECE) as unknown as PlayerAction<unknown>);
       }
+      if (state.getPlayers().getPlayerTokenCount(player.getIndex(), T.BLACK_TOWER_PIECE) > 0) {
+        as = as.appendAction(new TowerPieceAction(positions, T.BLACK_TOWER_PIECE) as unknown as PlayerAction<unknown>);
+      }
+    }
+
+    if (followerFps.length > 0 && state.getPlayers().getPlayerTokenCount(player.getIndex(), T.WHITE_TOWER_PIECE) > 0) {
+      const wpos: Set<Position> = HashSet.ofAll(followerFps.map((fp) => fp.getPosition()));
+      as = as.appendAction(new TowerPieceAction(wpos, T.WHITE_TOWER_PIECE) as unknown as PlayerAction<unknown>);
     }
 
     return state.setPlayerActions(as);
