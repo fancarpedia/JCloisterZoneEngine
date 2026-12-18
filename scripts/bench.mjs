@@ -221,6 +221,15 @@ if (only === "duel") {
     const { MediumRanking } = await import(mod("ai/player/MediumRanking.js"));
     for (const o of off.split(",")) MediumRanking.off.add(o);
   }
+  const set = arg("--medium-set", null); // EXPERIMENT: name=value,... of MediumRanking.tune
+  if (set) {
+    const { MediumRanking } = await import(mod("ai/player/MediumRanking.js"));
+    for (const kv of set.split(",")) {
+      const [k, v] = kv.split("=");
+      if (!(k in MediumRanking.tune)) throw new Error("no MediumRanking.tune." + k);
+      MediumRanking.tune[k] = Number(v);
+    }
+  }
   const worker = arg("--duel-worker", null); // "<setup>:<seed>": one seed; a GAME line per game
   if (worker !== null) {
     const [setup, seed] = worker.split(":");
@@ -275,7 +284,7 @@ if (only === "duel") {
     const sec = (performance.now() - t0) / 1000;
     const eta = all.games > 0 && !done ? clock((sec / all.games) * (planned - all.games)) : "-";
     const lines = [
-      `Medium AI vs Easy AI${off ? ` (Medium without: ${off})` : ""} - ${done ? "FINISHED" : "RUNNING"}`,
+      `Medium AI vs Easy AI${off ? ` (Medium without: ${off})` : ""}${set ? ` (Medium with: ${set})` : ""} - ${done ? "FINISHED" : "RUNNING"}`,
       `games ${all.games}/${planned} (${((100 * all.games) / planned).toFixed(0)}%), elapsed ${clock(sec)}, ` +
         `about ${eta} left, ${jobs} jobs`,
       "",
@@ -298,6 +307,7 @@ if (only === "duel") {
       const args = [fileURLToPath(import.meta.url), "--only", "duel", "--duel-worker", `${setup}:${seed}`];
       args.push("--dist", resolve(arg("--dist", join(REPO, "dist"))));
       if (off) args.push("--medium-off", off);
+      if (set) args.push("--medium-set", set);
       const child = spawn(process.execPath, args, { stdio: ["ignore", "pipe", "inherit"] });
       const tag = `${setup} #${seed}`;
       running.add(tag);

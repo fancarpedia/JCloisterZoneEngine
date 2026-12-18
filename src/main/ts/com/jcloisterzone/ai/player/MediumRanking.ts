@@ -13,6 +13,7 @@ import type { Player } from "../../Player.js";
 import { ScoreField } from "../../reducers/ScoreField.js";
 import { ScoreFieldBarn } from "../../reducers/ScoreFieldBarn.js";
 import type { GameState } from "../../game/state/GameState.js";
+import type { CompletableRanking } from "./CompletableRanking.js";
 import { type FieldScore, LegacyRanking } from "./LegacyRanking.js";
 
 /**
@@ -35,6 +36,14 @@ import { type FieldScore, LegacyRanking } from "./LegacyRanking.js";
 export class MediumRanking extends LegacyRanking {
   /** EXPERIMENT ONLY: ratings switched back to Legacy's (bench --medium-off). */
   static off = new Set<string>();
+  /** The weights of the ratings (bench --medium-set name=value tries others). */
+  static tune: Record<string, number> = {
+    fieldPenalty: 1.0, // scale of LegacyRanking.OPEN_FIELD_PENALTY
+    fieldGrowth: 1.5, // points per unfinished city next to an own field, times its odds
+    supply: 1.0, // scale of the follower-supply values
+    risk: 1.0, // scale of the open road / city / monastery penalties
+    closed: 0.8, // share of the not yet certain points that is counted (Legacy: 0.8)
+  };
 
   /** What one point of the player at this index is worth to me (my own: unused). */
   private opponentWeights: number[] = [];
@@ -79,6 +88,13 @@ export class MediumRanking extends LegacyRanking {
   private weight(p: Player): number {
     const w = this.opponentWeights[p.getIndex()];
     return w === undefined ? 1.0 : w;
+  }
+
+  protected override getCompletablePoints(cr: CompletableRanking): number {
+    let prob = cr.getProbability();
+    if (prob > 0.85) prob = 1.0;
+    const uncertain = cr.getCompletePoints() - cr.getIncompletePoints();
+    return cr.getIncompletePoints() + prob * MediumRanking.tune.closed! * uncertain;
   }
 
   /** 1 while the game is young, falling to 0 over its last `turns` turns. */
@@ -130,8 +146,8 @@ export class MediumRanking extends LegacyRanking {
   protected override rateOpenFeatures(): number {
     if (MediumRanking.off.has("open")) return super.rateOpenFeatures();
     // near the end an open feature is no risk any more: it simply scores as it is
-    const risk = 0.3 + 0.7 * this.timeFactor(8);
-    const fieldCost = this.timeFactor(10);
+    const risk = MediumRanking.tune.risk! * (0.3 + 0.7 * this.timeFactor(8));
+    const fieldCost = MediumRanking.tune.fieldPenalty! * this.timeFactor(10);
     const idx = (n: number) => Math.min(n, 8);
     let r = 0.0;
     for (const player of this.state.getPlayers().getPlayers()) {
@@ -196,7 +212,7 @@ export class MediumRanking extends LegacyRanking {
       if (feature.isCompleted(this.state)) continue; // already in the field's points
       const prob = this.probabilities.get(feature);
       // half of the 3 points: the city has to be completed first, and may still be stolen
-      growth += 1.5 * (prob === undefined ? 0.3 : prob);
+      growth += MediumRanking.tune.fieldGrowth! * (prob === undefined ? 0.3 : prob);
     }
     return growth;
   }
@@ -217,7 +233,7 @@ export class MediumRanking extends LegacyRanking {
       }
       let value = inSupply < supplyValue.length ? supplyValue[inSupply]! : 0.3 * (inSupply - supplyValue.length);
       value += 0.08 * minis;
-      r += this.ptsforPlayer(player, time * value);
+      r += this.ptsforPlayer(player, MediumRanking.tune.supply! * time * value);
     }
     return r;
   }
