@@ -124,6 +124,8 @@ interface ReplayEntry {
   player?: number | null;
   seq?: number | null;
   random?: number | null;
+  /** AI request only: the AI level ("easy" | "medium"), beside `player`. */
+  level?: string | null;
 }
 
 /** Parses replay JSON entries into Message objects (subset used by basic games). */
@@ -275,6 +277,9 @@ export class MessageParser {
         m.setPlayer(player);
         m.setSeq(seq);
         if (random !== undefined && random !== null) m.setRandom(random as number);
+        // the AI level: top level like `player`, or in the payload; absent = "easy"
+        const level = entry.level ?? (p.level as string | null | undefined);
+        m.setLevel(typeof level === "string" ? level : null);
         return m;
       }
       default:

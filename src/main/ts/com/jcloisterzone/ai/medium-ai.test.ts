@@ -1,0 +1,149 @@
+// The "Medium AI" (MediumAiPlayer / MediumRanking) and the `level` of an AI request.
+// What is checked here is that it PLAYS: every move it picks is legal and a whole game against
+// the Easy AI reaches its end. How much stronger it is than the Easy AI is measured, not
+// asserted: `npm run bench -- --only duel` (scripts/bench.mjs).
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { DOMParser } from "@xmldom/xmldom";
+import { describe, it, expect } from "vitest";
+import { setDomParserFactory, type XmlDOMParser } from "../XmlUtils.js";
+import { Engine } from "../engine/Engine.js";
+import { createSetupFromMessage } from "../engine/EngineSetup.js";
+import { GameStatePhaseReducer } from "../game/GameStatePhaseReducer.js";
+import { GameOverPhase } from "../game/phase/GameOverPhase.js";
+import { GameStateBuilder } from "../game/state/GameStateBuilder.js";
+import type { GameState } from "../game/state/GameState.js";
+import { MessageParser } from "../io/MessageParser.js";
+import type { Message } from "../io/message/Message.js";
+import { Player } from "../Player.js";
+import { createAiPlayer, parseAiLevel } from "./AiLevel.js";
+import { LegacyAiPlayer } from "./player/LegacyAiPlayer.js";
+import { MediumAiPlayer } from "./player/MediumAiPlayer.js";
+import { MediumRanking } from "./player/MediumRanking.js";
+
+setDomParserFactory(() => new DOMParser() as unknown as XmlDOMParser);
+
+const REPO = process.cwd();
+const XMLS = ["basic.xml", "inns_and_cathedrals.xml", "traders_and_builders.xml"];
+
+function newGame(initialRandom: number, players: number): { reducer: GameStatePhaseReducer; state: GameState } {
+  const setupMsg = new MessageParser().parseSetup({
+    sets: { "basic:1": 1, "inns-and-cathedrals:1": 1, "traders-and-builders:1": 1 },
+    elements: {
+      "small-follower": 7,
+      "big-follower": 1,
+      farmers: true,
+      cathedral: true,
+      inn: true,
+      builder: 1,
+      pig: 1,
+      traders: true,
+      "pig-herd": true,
+    },
+    rules: {},
+    timer: null,
+    start: [{ tile: "BA/RCr", x: 0, y: 0, rotation: 0 }],
+    players,
+    initialRandom,
+    gameAnnotations: null,
+  });
+  const setup = createSetupFromMessage(setupMsg);
+  const reducer = new GameStatePhaseReducer(setup, initialRandom);
+  const definitions = XMLS.map((x) => readFileSync(join(REPO, "xmls", x), "utf8"));
+  let state = new GameStateBuilder(definitions, setup, setupMsg.getPlayers(), initialRandom).createInitialState();
+  const firstPhase = reducer.getFirstPhase();
+  state = state.setPhase(firstPhase);
+  state = reducer.applyStepResult(firstPhase.enter(state));
+  return { reducer, state };
+}
+
+function startEngine(): Engine {
+  const jcz = JSON.parse(readFileSync(join(REPO, "engine-tests/basic/city-and-road-scoring.jcz"), "utf8")) as {
+    setup: Record<string, unknown>;
+    players: unknown[];
+    initialRandom: number;
+    gameAnnotations: unknown;
+  };
+  const engine = new Engine((p) => readFileSync(p, "utf8"));
+  engine.processInput("%load " + resolve(join(REPO, "xmls/basic.xml")));
+  engine.processInput(
+    JSON.stringify({
+      type: "GAME_SETUP",
+      payload: {
+        ...jcz.setup,
+        players: jcz.players.length,
+        initialRandom: jcz.initialRandom,
+        gameAnnotations: jcz.gameAnnotations,
+      },
+    }),
+  );
+  return engine;
+}
+
+describe("AI levels", () => {
+  it("takes no level, or an unknown one, as easy", () => {
+    expect(parseAiLevel(undefined)).toBe("easy");
+    expect(parseAiLevel(null)).toBe("easy");
+    expect(parseAiLevel("easy")).toBe("easy");
+    expect(parseAiLevel("hard")).toBe("easy");
+    expect(parseAiLevel("medium")).toBe("medium");
+  });
+
+  it("creates the player of the level", () => {
+    const { reducer } = newGame(0.3, 2);
+    expect(createAiPlayer("easy", reducer, new Player(0))).toBeInstanceOf(LegacyAiPlayer);
+    expect(createAiPlayer("medium", reducer, new Player(0))).toBeInstanceOf(MediumAiPlayer);
+  });
+
+  it.each([
+    ["at the top level", { type: "AI", payload: { gameId: "g1" }, player: 0, seq: 0, level: "medium" }],
+    ["in the payload", { type: "AI", payload: { player: 0, seq: 0, level: "medium" } }],
+    ["of an unknown name", { type: "AI", payload: { gameId: "g1" }, player: 0, seq: 0, level: "hard" }],
+  ])("the engine answers an AI request with a level %s", (_name, request) => {
+    const engine = startEngine();
+    const aiResp = engine.processInput(JSON.stringify(request));
+    expect(aiResp).not.toBeNull();
+    const parsed = JSON.parse(aiResp!) as {
+      type: string;
+      payload: { type: string; payload: Record<string, unknown>; player: number };
+    };
+    expect(parsed.type).toBe("AI_MESSAGE");
+    expect(parsed.payload.player).toBe(0);
+    expect(parsed.payload.type).toBe("PLACE_TILE");
+    // the move is a legal one: the engine takes it
+    const afterMove = engine.processInput(
+      JSON.stringify({ type: parsed.payload.type, payload: parsed.payload.payload }),
+    );
+    expect(afterMove).not.toBeNull();
+    expect((JSON.parse(afterMove!) as { type?: string }).type).not.toBe("ERROR");
+  });
+});
+
+describe("MediumAiPlayer", () => {
+  it("rates every position of a game with a finite number", () => {
+    let { reducer, state } = newGame(0.61, 3);
+    const ais = [0, 1, 2].map((i) => new MediumAiPlayer(reducer, new Player(i)));
+    const rankings = [0, 1, 2].map((i) => new MediumRanking(new Player(i)));
+    for (let moves = 0; moves < 60 && !(state.getPhase() instanceof GameOverPhase); moves++) {
+      const active = state.getActivePlayer()!.getIndex();
+      state = reducer.apply(state, ais[active]!.apply(state) as unknown as Message);
+      if (state.getPhase() instanceof GameOverPhase || state.getLastPlaced() === null) continue;
+      for (const ranking of rankings) expect(Number.isFinite(ranking.apply(state))).toBe(true);
+    }
+  });
+
+  it("plays a whole game against the Easy AI with legal moves only", { timeout: 300_000 }, () => {
+    let { reducer, state } = newGame(0.37, 2);
+    const ais = [new MediumAiPlayer(reducer, new Player(0)), new LegacyAiPlayer(reducer, new Player(1))];
+    let moves = 0;
+    while (!(state.getPhase() instanceof GameOverPhase)) {
+      const msg = ais[state.getActivePlayer()!.getIndex()]!.apply(state);
+      expect(msg).toBeDefined();
+      // an illegal move makes the reducer throw
+      state = reducer.apply(state, msg as unknown as Message);
+      expect(++moves).toBeLessThan(5000);
+    }
+    const score = state.getPlayers().getScore();
+    expect(score.get(0) + score.get(1)).toBeGreaterThan(0);
+  });
+});

@@ -13,7 +13,7 @@ import { PlaceTokenConfirmMessage } from "../io/message/PlaceTokenConfirmMessage
 import { isInstanceOfNonUndoableMessage } from "../io/message/NonUndoableMessage.js";
 import { PlaceTileMessage } from "../io/message/PlaceTileMessage.js";
 import { PlacePreDrawnMessage } from "../io/message/PlacePreDrawnMessage.js";
-import { LegacyAiPlayer } from "../ai/player/LegacyAiPlayer.js";
+import { createAiPlayer, parseAiLevel } from "../ai/AiLevel.js";
 import { Player } from "../Player.js";
 import { createSetupFromMessage } from "./EngineSetup.js";
 import { Game } from "./Game.js";
@@ -31,7 +31,8 @@ import { rotateStartConfiguration, type RotatedStart } from "./StartRotation.js"
  * responsible for reading files referenced by `%load` (via the `loadFile` hook).
  *
  * Handles `%`-directives, GAME_SETUP, replayable game messages, UNDO, and AI requests
- * (`AiMessage` → `LegacyAiPlayer` computes the move and replies with an AI_MESSAGE).
+ * (`AiMessage` → the AI of the requested `level`, LegacyAiPlayer ("easy", the default) or
+ * MediumAiPlayer ("medium"), computes the move and replies with an AI_MESSAGE).
  */
 export class Engine {
   private readonly parser = new MessageParser();
@@ -288,7 +289,8 @@ export class Engine {
       let aiResponse: string | null = null;
       const reqIdx = msg.getPlayer();
       if (oldActivePlayer !== null && reqIdx !== null && reqIdx === oldActivePlayer.getIndex()) {
-        const aiPlayer = new LegacyAiPlayer(this.reducer!, new Player(reqIdx));
+        // `level` of the request picks the AI: "medium", else (absent / unknown) the easy one
+        const aiPlayer = createAiPlayer(parseAiLevel(msg.getLevel()), this.reducer!, new Player(reqIdx));
         const chosen = aiPlayer.apply(this.state!);
         const wire = this.parser.toWire(chosen);
         aiResponse = JSON.stringify({

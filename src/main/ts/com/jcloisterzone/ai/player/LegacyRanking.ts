@@ -25,12 +25,13 @@ import type { GameStateRanking } from "../GameStateRanking.js";
 import { CompletableRanking } from "./CompletableRanking.js";
 
 /** A scored field reducer (ScoreField or ScoreFieldBarn). */
-interface FieldScore {
+export interface FieldScore {
   getOwners(): Set<Player>;
   getFeaturePointsForPlayer(player: Player): PointsExpression | null;
 }
 
-/** Legacy heuristic state-ranking AI (port of `ai/player/LegacyRanking`). Scores a
+/** Legacy heuristic state-ranking AI (port of `ai/player/LegacyRanking`) - the "Easy AI". Its
+ *  members are protected so MediumRanking can refine single ratings; its own play must not change. Scores a
  *  game state from `me`'s perspective: own points/prospects positive, opponents' negative. */
 export class LegacyRanking implements GameStateRanking {
   static readonly OPEN_ROAD_PENALTY = [0.0, 1.0, 2.5, 4.5, 7.5, 10.5, 14.5, 19.0, 29.0];
@@ -38,17 +39,17 @@ export class LegacyRanking implements GameStateRanking {
   static readonly OPEN_FIELD_PENALTY = [0.0, 5.0, 10.0, 19.0, 28.0, 37.0, 47.0, 57.0, 67.0];
   static readonly OPEN_CLOISTER_PENALTY = [0.0, 0.0, 0.4, 0.8, 1.2, 2.0, 4.0, 7.0, 11.0];
 
-  private readonly me: Player;
+  protected readonly me: Player;
 
   // ranking context (set per apply)
-  private state!: GameState;
-  private numberOfPlayers = 0;
-  private remainingTurns = 0;
-  private lastPlaced!: PlacedTile;
-  private positionProbability!: VMap<Position, number>;
-  private edges!: VMap<Edge, CompletableRanking>;
-  private occupiedCompletables!: CompletableRanking[];
-  private occupiedFields!: FieldScore[];
+  protected state!: GameState;
+  protected numberOfPlayers = 0;
+  protected remainingTurns = 0;
+  protected lastPlaced!: PlacedTile;
+  protected positionProbability!: VMap<Position, number>;
+  protected edges!: VMap<Edge, CompletableRanking>;
+  protected occupiedCompletables!: CompletableRanking[];
+  protected occupiedFields!: FieldScore[];
 
   constructor(me: Player) {
     this.me = me;
@@ -75,11 +76,11 @@ export class LegacyRanking implements GameStateRanking {
     return ranking;
   }
 
-  private ptsforPlayer(p: Player, pts: number): number {
+  protected ptsforPlayer(p: Player, pts: number): number {
     return p.getIndex() === this.me.getIndex() ? pts : -pts;
   }
 
-  private getPositionProbability(): VMap<Position, number> {
+  protected getPositionProbability(): VMap<Position, number> {
     const packPatterns = this.state.getTilePack()!.getPatterns();
     let result: VMap<Position, number> = HashMap.empty<Position, number>();
     for (const avail of this.state.getAvailablePlacements()) {
@@ -98,7 +99,7 @@ export class LegacyRanking implements GameStateRanking {
     return result;
   }
 
-  private ratePoints(): number {
+  protected ratePoints(): number {
     let r = 0.0;
     const ps = this.state.getPlayers();
     const score = ps.getScore();
@@ -108,7 +109,7 @@ export class LegacyRanking implements GameStateRanking {
     return r;
   }
 
-  private countCompleteProbability(completable: Completable): number {
+  protected countCompleteProbability(completable: Completable): number {
     let prob = 1.0;
     if (completable instanceof CompletableFeature) {
       const cf = completable as CompletableFeature<never>;
@@ -121,7 +122,7 @@ export class LegacyRanking implements GameStateRanking {
     return prob;
   }
 
-  private getCompletablePoints(cr: CompletableRanking): number {
+  protected getCompletablePoints(cr: CompletableRanking): number {
     let prob = cr.getProbability();
     if (prob > 0.85) prob = 1.0;
     const uncertain = cr.getCompletePoints() - cr.getIncompletePoints();
@@ -129,7 +130,7 @@ export class LegacyRanking implements GameStateRanking {
     return cr.getIncompletePoints() + prob * 0.8 * uncertain;
   }
 
-  private rateOpenFeatures(): number {
+  protected rateOpenFeatures(): number {
     let r = 0.0;
     for (const player of this.state.getPlayers().getPlayers()) {
       let cloisters = 0,
@@ -156,7 +157,7 @@ export class LegacyRanking implements GameStateRanking {
     return r;
   }
 
-  private rateUnfinishedFeatures(): number {
+  protected rateUnfinishedFeatures(): number {
     let r = 0.0;
     for (const feature of this.state.getFeatures()) {
       if (!isInstanceOfCompletable(feature)) continue;
@@ -189,7 +190,12 @@ export class LegacyRanking implements GameStateRanking {
       }
       r += fr;
     }
+    return this.rateFields(r);
+  }
 
+  /** The fields part of rateUnfinishedFeatures (also fills occupiedFields): adds to the running
+   *  sum `r`, in the same order as before the split, so the result is bit-for-bit the same. */
+  protected rateFields(r: number): number {
     for (const field of this.state.getFeatures(Field)) {
       const hasBarn = field.getSpecialMeeples(this.state).find((m) => m instanceof Barn).isDefined();
       const sr: FieldScore = hasBarn ? new ScoreFieldBarn(field, true) : new ScoreField(field, true);
@@ -208,7 +214,7 @@ export class LegacyRanking implements GameStateRanking {
     return r;
   }
 
-  private rateMeeples(): number {
+  protected rateMeeples(): number {
     let r = 0.0;
     for (const player of this.state.getPlayers().getPlayers()) {
       const q = player.getIndex() === this.me.getIndex() ? 1.0 : -1.0;
@@ -228,7 +234,7 @@ export class LegacyRanking implements GameStateRanking {
     return r;
   }
 
-  private rateDragon(): number {
+  protected rateDragon(): number {
     const pos = this.state.getNeutralFigures().getDragonDeployment();
     if (pos === null) return 0.0;
     let r = 0.0;
@@ -240,11 +246,11 @@ export class LegacyRanking implements GameStateRanking {
     return r;
   }
 
-  private rateBoardShape(): number {
+  protected rateBoardShape(): number {
     return 0.0001 * this.state.getAdjacentTiles2(this.lastPlaced.getPosition()).size();
   }
 
-  private getCombinedPowers(r1: CompletableRanking, r2: CompletableRanking): VMap<Player, number> {
+  protected getCombinedPowers(r1: CompletableRanking, r2: CompletableRanking): VMap<Player, number> {
     let combinedPowers = r1.getPowers();
     for (const t of r2.getPowers()) {
       const p = combinedPowers.get(t._1).getOrElse(0);
@@ -253,7 +259,7 @@ export class LegacyRanking implements GameStateRanking {
     return combinedPowers;
   }
 
-  private rateConnection(e1: Edge, e2: Edge, prob: number): number {
+  protected rateConnection(e1: Edge, e2: Edge, prob: number): number {
     let r1 = this.edges.get(e1).getOrNull();
     let r2 = this.edges.get(e2).getOrNull();
     if (
@@ -290,7 +296,7 @@ export class LegacyRanking implements GameStateRanking {
     return r;
   }
 
-  private rateConnections(): number {
+  protected rateConnections(): number {
     let r = 0.0;
     for (const pp of this.positionProbability) {
       if (pp._2 < 0.55) continue;

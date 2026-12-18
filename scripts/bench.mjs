@@ -9,6 +9,11 @@
 //   ai      — LegacyAiPlayer plays both sides, basic game (abbot is not included: not all
 //             actions implement `select()` yet, so the AI cannot handle it)
 //
+//   duel    — MediumAiPlayer ("Medium AI") against LegacyAiPlayer ("Easy AI"): every seed is
+//             played twice with the seats swapped, so neither side gains from moving first or
+//             from the draw. Prints wins and points - the measure of the Medium AI's strength.
+//             Not part of the default run (slow): ask for it with `--only duel`.
+//
 // Every game is seeded, so the move count and final scores are fixed for a given engine
 // behaviour. An optimization must not change them — compare them across runs.
 //
@@ -16,6 +21,7 @@
 //   npm run bench
 //   npm run bench -- --games 100 --ai-games 1
 //   npm run bench -- --only random
+//   npm run bench -- --only duel --duel-games 20
 // To compare two builds, compile each with `npx tsc -p tsconfig.build.json --outDir <dir>` and
 // run `node scripts/bench.mjs --dist <dir>` for each, interleaving the runs.
 import { readFileSync } from "node:fs";
@@ -32,6 +38,7 @@ function arg(name, def) {
 }
 const randomGames = Number(arg("--games", 60));
 const aiGames = Number(arg("--ai-games", 2));
+const duelGames = Number(arg("--duel-games", 10));
 const only = arg("--only", null);
 const distBase = join(resolve(arg("--dist", join(REPO, "dist"))), "com", "jcloisterzone");
 
@@ -48,6 +55,7 @@ const { GameStateBuilder } = await import(mod("game/state/GameStateBuilder.js"))
 const { GameOverPhase } = await import(mod("game/phase/GameOverPhase.js"));
 const { AiPlayer } = await import(mod("ai/AiPlayer.js"));
 const { LegacyAiPlayer } = await import(mod("ai/player/LegacyAiPlayer.js"));
+const { MediumAiPlayer } = await import(mod("ai/player/MediumAiPlayer.js"));
 const { Player } = await import(mod("Player.js"));
 
 const BASIC = {
@@ -59,6 +67,29 @@ const INNS = {
   xmls: ["basic.xml", "inns_and_cathedrals.xml"],
   sets: { "basic:1": 1, "inns-and-cathedrals:1": 1 },
   elements: { "small-follower": 7, farmers: true, "big-follower": 1, cathedral: true, inn: true },
+};
+
+const TRADERS = {
+  xmls: ["basic.xml", "inns_and_cathedrals.xml", "traders_and_builders.xml"],
+  sets: { "basic:1": 1, "inns-and-cathedrals:1": 1, "traders-and-builders:1": 1 },
+  elements: {
+    "small-follower": 7,
+    farmers: true,
+    "big-follower": 1,
+    cathedral: true,
+    inn: true,
+    builder: 1,
+    pig: 1,
+    traders: true,
+    "pig-herd": true,
+  },
+};
+
+// Traders & Builders alone (TRADERS above is the combination with Inns & Cathedrals)
+const TRADERS_ONLY = {
+  xmls: ["basic.xml", "traders_and_builders.xml"],
+  sets: { "basic:1": 1, "traders-and-builders:1": 1 },
+  elements: { "small-follower": 7, farmers: true, builder: 1, pig: 1, traders: true, "pig-herd": true },
 };
 
 /** Small seeded PRNG (mulberry32), returns floats in [0, 1). */
@@ -153,4 +184,164 @@ if (only === null || only === "random") {
 }
 if (only === null || only === "ai") {
   run("LegacyAiPlayer, basic", BASIC, aiGames, aiPolicy);
+}
+
+/** Medium AI against Easy AI on one seed, played twice with the seats swapped. `onGame` is
+ *  told every finished game. */
+function duelSeed(cfg, seed, onGame) {
+  const out = { mediumWins: 0, easyWins: 0, draws: 0, mediumPoints: 0, easyPoints: 0, games: 0 };
+  for (const mediumSeat of [0, 1]) {
+    const rnd = seeded(5000 + seed);
+    let { reducer, state } = newGame(cfg, rnd());
+    const players = [0, 1].map((i) =>
+      i === mediumSeat ? new MediumAiPlayer(reducer, new Player(i)) : new LegacyAiPlayer(reducer, new Player(i)),
+    );
+    while (!(state.getPhase() instanceof GameOverPhase)) {
+      state = reducer.apply(state, players[state.getActivePlayer().getIndex()].apply(state));
+    }
+    const score = state.getPlayers().getScore().toArray();
+    const medium = score[mediumSeat];
+    const easy = score[1 - mediumSeat];
+    out.mediumPoints += medium;
+    out.easyPoints += easy;
+    out.games++;
+    if (medium > easy) out.mediumWins++;
+    else if (easy > medium) out.easyWins++;
+    else out.draws++;
+    onGame({ mediumSeat, medium, easy });
+  }
+  return out;
+}
+
+const DUEL_SETUPS = { basic: BASIC, inns: INNS, traders: TRADERS_ONLY, "inns+traders": TRADERS };
+
+if (only === "duel") {
+  const off = arg("--medium-off", null); // EXPERIMENT ONLY, see MediumRanking.off
+  if (off) {
+    const { MediumRanking } = await import(mod("ai/player/MediumRanking.js"));
+    for (const o of off.split(",")) MediumRanking.off.add(o);
+  }
+  const worker = arg("--duel-worker", null); // "<setup>:<seed>": one seed; a GAME line per game
+  if (worker !== null) {
+    const [setup, seed] = worker.split(":");
+    const res = duelSeed(DUEL_SETUPS[setup], Number(seed), (g) => console.log("GAME " + JSON.stringify(g)));
+    console.log(JSON.stringify(res));
+    process.exit(0);
+  }
+  // every (setup, seed) in a process of its own, `--jobs` at a time (default: all cores but one)
+  const { spawn } = await import("node:child_process");
+  const { cpus } = await import("node:os");
+  const { writeFileSync, mkdirSync } = await import("node:fs");
+  const jobs = Number(arg("--jobs", Math.max(1, cpus().length - 1)));
+  const setups = (arg("--duel-setup", null) ?? Object.keys(DUEL_SETUPS).join(",")).split(",");
+  // the live table: rewritten after every game (and every few seconds), to look at while it runs
+  const progressFile = resolve(arg("--progress-file", join(REPO, "build", "duel-progress.txt")));
+  mkdirSync(dirname(progressFile), { recursive: true });
+  const totals = Object.fromEntries(
+    setups.map((s) => [s, { mediumWins: 0, easyWins: 0, draws: 0, mediumPoints: 0, easyPoints: 0, games: 0 }]),
+  );
+  const queue = [];
+  for (let g = 0; g < duelGames; g++) for (const s of setups) queue.push([s, g]);
+  const planned = queue.length * 2;
+  const perSetup = duelGames * 2;
+  const running = new Set();
+  const t0 = performance.now();
+  const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+  const sum = () =>
+    Object.values(totals).reduce(
+      (x, t) => ({
+        games: x.games + t.games,
+        mediumWins: x.mediumWins + t.mediumWins,
+        easyWins: x.easyWins + t.easyWins,
+        draws: x.draws + t.draws,
+        mediumPoints: x.mediumPoints + t.mediumPoints,
+        easyPoints: x.easyPoints + t.easyPoints,
+      }),
+      { games: 0, mediumWins: 0, easyWins: 0, draws: 0, mediumPoints: 0, easyPoints: 0 },
+    );
+  const row = (name, t, of) => {
+    const pct = t.games ? `${((100 * t.mediumWins) / t.games).toFixed(0)}%` : "-";
+    const pts = t.games
+      ? `${(t.mediumPoints / t.games).toFixed(1)} : ${(t.easyPoints / t.games).toFixed(1)}`
+      : "-";
+    const diff = t.games ? ((t.mediumPoints - t.easyPoints) / t.games).toFixed(1) : "-";
+    return (
+      `${name.padEnd(14)} ${`${t.games}/${of}`.padStart(7)}  ${`${t.mediumWins} : ${t.easyWins}`.padStart(9)}` +
+      `  ${String(t.draws).padStart(5)}  ${pct.padStart(5)}  ${pts.padStart(15)}  ${diff.padStart(7)}`
+    );
+  };
+  const table = (done) => {
+    const all = sum();
+    const sec = (performance.now() - t0) / 1000;
+    const eta = all.games > 0 && !done ? clock((sec / all.games) * (planned - all.games)) : "-";
+    const lines = [
+      `Medium AI vs Easy AI${off ? ` (Medium without: ${off})` : ""} - ${done ? "FINISHED" : "RUNNING"}`,
+      `games ${all.games}/${planned} (${((100 * all.games) / planned).toFixed(0)}%), elapsed ${clock(sec)}, ` +
+        `about ${eta} left, ${jobs} jobs`,
+      "",
+      `${"setup".padEnd(14)} ${"games".padStart(7)}  ${"Med : Easy".padStart(9)}  draws  M won  ${"points per game".padStart(15)}  ${"diff".padStart(7)}`,
+      ...setups.map((s) => row(s, totals[s], perSetup)),
+      row("ALL", all, planned),
+    ];
+    if (!done) lines.push("", "playing now: " + [...running].join(", "));
+    return lines.join("\n") + "\n";
+  };
+  const writeProgress = (done) => {
+    try {
+      writeFileSync(progressFile, table(done));
+    } catch {
+      // the table is a convenience: a file that cannot be written must not stop the duel
+    }
+  };
+  const runOne = ([setup, seed]) =>
+    new Promise((done, fail) => {
+      const args = [fileURLToPath(import.meta.url), "--only", "duel", "--duel-worker", `${setup}:${seed}`];
+      args.push("--dist", resolve(arg("--dist", join(REPO, "dist"))));
+      if (off) args.push("--medium-off", off);
+      const child = spawn(process.execPath, args, { stdio: ["ignore", "pipe", "inherit"] });
+      const tag = `${setup} #${seed}`;
+      running.add(tag);
+      let text = "";
+      child.stdout.on("data", (d) => {
+        text += d;
+        let nl;
+        while ((nl = text.indexOf("\n")) >= 0) {
+          const line = text.slice(0, nl).trim();
+          text = text.slice(nl + 1);
+          if (!line.startsWith("GAME ")) continue;
+          const g = JSON.parse(line.slice(5));
+          const t = totals[setup];
+          t.games++;
+          t.mediumPoints += g.medium;
+          t.easyPoints += g.easy;
+          if (g.medium > g.easy) t.mediumWins++;
+          else if (g.easy > g.medium) t.easyWins++;
+          else t.draws++;
+          const all = sum();
+          const sec = (performance.now() - t0) / 1000;
+          console.error(
+            `[${String(all.games).padStart(3)}/${planned}] ${clock(sec)}  ${tag.padEnd(18)} Medium ${g.medium} : ${g.easy} Easy` +
+              `  ${g.medium > g.easy ? "won " : g.medium < g.easy ? "lost" : "draw"}` +
+              ` | so far ${all.mediumWins} : ${all.easyWins} (${((100 * all.mediumWins) / all.games).toFixed(0)}% won),` +
+              ` about ${clock((sec / all.games) * (planned - all.games))} left`,
+          );
+          writeProgress(false);
+        }
+      });
+      child.on("close", (code) => {
+        running.delete(tag);
+        if (code !== 0) return fail(new Error(`duel ${setup}:${seed} failed (${code})`));
+        done();
+      });
+    });
+  console.error(`Medium AI vs Easy AI: ${planned} games, ${jobs} at a time. Live table: ${progressFile}`);
+  writeProgress(false);
+  const ticker = setInterval(() => writeProgress(false), 5000);
+  const pool = Array.from({ length: jobs }, async () => {
+    while (queue.length > 0) await runOne(queue.shift());
+  });
+  await Promise.all(pool);
+  clearInterval(ticker);
+  writeProgress(true);
+  console.log(table(true));
 }
