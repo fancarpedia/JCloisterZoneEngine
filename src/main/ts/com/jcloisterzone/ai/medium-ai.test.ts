@@ -1,7 +1,9 @@
-// The "Medium AI" (MediumAiPlayer / MediumRanking) and the `level` of an AI request.
+// The "Medium AI" (MediumAiPlayer / MediumRanking), the "Combo AI" (ComboAiPlayer) and the `level`
+// of an AI request.
 // What is checked here is that it PLAYS: every move it picks is legal and a whole game against
 // the Easy AI reaches its end. How much stronger it is than the Easy AI is measured, not
-// asserted: `npm run bench -- --only duel` (scripts/bench.mjs).
+// asserted: `npm run bench -- --only duel` (scripts/bench.mjs) and `npm run ai-match`
+// (scripts/ai-match.mjs, any two levels).
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DOMParser } from "@xmldom/xmldom";
@@ -18,6 +20,7 @@ import type { Message } from "../io/message/Message.js";
 import { Player } from "../Player.js";
 import { createAiPlayer, parseAiLevel } from "./AiLevel.js";
 import { LegacyAiPlayer } from "./player/LegacyAiPlayer.js";
+import { ComboAiPlayer } from "./player/ComboAiPlayer.js";
 import { MediumAiPlayer } from "./player/MediumAiPlayer.js";
 import { MediumRanking } from "./player/MediumRanking.js";
 
@@ -85,20 +88,23 @@ describe("AI levels", () => {
     expect(parseAiLevel(undefined)).toBe("easy");
     expect(parseAiLevel(null)).toBe("easy");
     expect(parseAiLevel("easy")).toBe("easy");
-    expect(parseAiLevel("hard")).toBe("easy");
+    expect(parseAiLevel("expert")).toBe("easy");
     expect(parseAiLevel("medium")).toBe("medium");
+    expect(parseAiLevel("combo")).toBe("combo");
   });
 
   it("creates the player of the level", () => {
     const { reducer } = newGame(0.3, 2);
     expect(createAiPlayer("easy", reducer, new Player(0))).toBeInstanceOf(LegacyAiPlayer);
     expect(createAiPlayer("medium", reducer, new Player(0))).toBeInstanceOf(MediumAiPlayer);
+    expect(createAiPlayer("combo", reducer, new Player(0))).toBeInstanceOf(ComboAiPlayer);
   });
 
   it.each([
     ["at the top level", { type: "AI", payload: { gameId: "g1" }, player: 0, seq: 0, level: "medium" }],
     ["in the payload", { type: "AI", payload: { player: 0, seq: 0, level: "medium" } }],
-    ["of an unknown name", { type: "AI", payload: { gameId: "g1" }, player: 0, seq: 0, level: "hard" }],
+    ["combo", { type: "AI", payload: { gameId: "g1" }, player: 0, seq: 0, level: "combo" }],
+    ["of an unknown name", { type: "AI", payload: { gameId: "g1" }, player: 0, seq: 0, level: "expert" }],
   ])("the engine answers an AI request with a level %s", (_name, request) => {
     const engine = startEngine();
     const aiResp = engine.processInput(JSON.stringify(request));
@@ -145,5 +151,23 @@ describe("MediumAiPlayer", () => {
     }
     const score = state.getPlayers().getScore();
     expect(score.get(0) + score.get(1)).toBeGreaterThan(0);
+  });
+});
+
+describe("ComboAiPlayer", () => {
+  it("plays legal moves with three players and the expansions", { timeout: 300_000 }, () => {
+    let { reducer, state } = newGame(0.53, 3);
+    const ais = [
+      new ComboAiPlayer(reducer, new Player(0)),
+      new MediumAiPlayer(reducer, new Player(1)),
+      new LegacyAiPlayer(reducer, new Player(2)),
+    ];
+    for (let moves = 0; moves < 60 && !(state.getPhase() instanceof GameOverPhase); moves++) {
+      const active = state.getActivePlayer()!.getIndex();
+      const msg = ais[active]!.apply(state);
+      expect(msg).toBeDefined();
+      // an illegal move makes the reducer throw
+      state = reducer.apply(state, msg as unknown as Message);
+    }
   });
 });

@@ -124,7 +124,7 @@ interface ReplayEntry {
   player?: number | null;
   seq?: number | null;
   random?: number | null;
-  /** AI request only: the AI level ("easy" | "medium"), beside `player`. */
+  /** AI request only: the AI level ("easy" | "medium" | "combo"), beside `player`. */
   level?: string | null;
 }
 

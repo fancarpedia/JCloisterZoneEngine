@@ -53,8 +53,13 @@ export abstract class TileFeature implements Structure {
   }
 
   // --- Structure defaults ---
+  /** `places` as a hash set, built on first use (features are immutable; called very often
+   *  by scoring and by the AI's look-ahead). */
+  private placeSet: Set<FeaturePointer> | null = null;
+
   getMeeples2(state: GameState): Stream<Tuple2<Meeple, FeaturePointer>> {
-    const fps = HashSet.ofAll(this.places);
+    if (this.placeSet === null) this.placeSet = HashSet.ofAll(this.places);
+    const fps = this.placeSet;
     return Stream.ofAll(state.getDeployedMeeples()).filter((t) => fps.contains(t._2)) as Stream<
       Tuple2<Meeple, FeaturePointer>
     >;

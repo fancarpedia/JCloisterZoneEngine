@@ -31,8 +31,8 @@ import { rotateStartConfiguration, type RotatedStart } from "./StartRotation.js"
  * responsible for reading files referenced by `%load` (via the `loadFile` hook).
  *
  * Handles `%`-directives, GAME_SETUP, replayable game messages, UNDO, and AI requests
- * (`AiMessage` → the AI of the requested `level`, LegacyAiPlayer ("easy", the default) or
- * MediumAiPlayer ("medium"), computes the move and replies with an AI_MESSAGE).
+ * (`AiMessage` → the AI of the requested `level`, LegacyAiPlayer ("easy", the default),
+ * MediumAiPlayer ("medium") or ComboAiPlayer ("combo"), computes the move and replies with an AI_MESSAGE).
  */
 export class Engine {
   private readonly parser = new MessageParser();
@@ -289,7 +289,7 @@ export class Engine {
       let aiResponse: string | null = null;
       const reqIdx = msg.getPlayer();
       if (oldActivePlayer !== null && reqIdx !== null && reqIdx === oldActivePlayer.getIndex()) {
-        // `level` of the request picks the AI: "medium", else (absent / unknown) the easy one
+        // `level` of the request picks the AI: "medium" or "combo", else (absent / unknown) the easy one
         const aiPlayer = createAiPlayer(parseAiLevel(msg.getLevel()), this.reducer!, new Player(reqIdx));
         const chosen = aiPlayer.apply(this.state!);
         const wire = this.parser.toWire(chosen);
