@@ -38,7 +38,7 @@ export class CleanUpTurnPhase extends Phase {
   }
 
   setAbbeyEndGamePhase(abbeyEndGamePhase: Phase | null): void {
-    this.abbeyEndGamePhase = abbeyEndGamePhase; // TODO(abbey)
+    this.abbeyEndGamePhase = abbeyEndGamePhase;
   }
 
   enter(state: GameState): StepResult {

@@ -72,9 +72,8 @@ import type { GameState } from "./state/GameState.js";
 /**
  * Applies a Message to derive a new GameState (Java Function2<GameState,Message,GameState>).
  *
- * Builds the linked phase chain from the setup. NOTE: only the BASIC chain is
- * built so far; expansion phases (bazaar/abbey/dragon/wagon/...) are TODO — they
- * are inserted conditionally on setup.contains(capability) once ported.
+ * Builds the linked phase chain from the setup: the base phases plus each
+ * expansion's phases, inserted when the setup has its capability.
  */
 export class GameStatePhaseReducer {
   private readonly firstPhase: Phase;

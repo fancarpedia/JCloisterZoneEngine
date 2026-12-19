@@ -121,18 +121,7 @@ import type { Game } from "./Game.js";
 /**
  * Serializes a {@link Game} to the JSON the FanCloisterZone client renders.
  * Port of the top-level structure of Java `StateGsonBuilder.GameSerializer`.
- *
- * STATUS: the top-level object now carries every key the client expects (so it no
- * longer drops on `undefined`). Cheap fields are emitted at full parity
- * (players/placedTiles/discardedTiles/deployedMeeples/phase/turnPlayer/undo/flags/
- * tilePack). The heavy graphs are valid-but-incomplete and TODO'd:
- *   - features:[]           → board feature graph (Java serializeFeatures)
- *   - tokens:{}             → tunnel/ferry/gold/little-building token placements
- *   - neutralFigures:{}     → dragon/fairy/mage/witch/count placements
- *   - action.items:[]       → per-action serializers (TilePlacement/Meeple/Flock/...)
- *   - history:[]            → play-event log
- *   - players[].tokens:{}   → king/robber/etc. token holdings
- * Drive these to parity via the golden-diff harness (state-parity.test.ts).
+ * The golden-diff harness (state-parity.test.ts) checks the JSON against the captured goldens.
  */
 /** Gson omits null object-fields by default; mirror that so JSON matches the jar.
  *  (Null elements inside arrays are kept — Gson keeps those too.) */
@@ -249,7 +238,7 @@ export class StateGsonBuilder {
     return out;
   }
 
-  /** Neutral figure placements (port of serializeNeutralFigures). Ported subset. */
+  /** Neutral figure placements (port of serializeNeutralFigures). */
   private neutralFigures(state: GameState): Record<string, unknown> {
     const out: Record<string, unknown> = {};
     const nf = state.getNeutralFigures();
@@ -394,7 +383,6 @@ export class StateGsonBuilder {
         .toArray()
         .map((fp) => this.boardPtr(fp));
     }
-    // TODO(serializer): gamblers-luck token placements.
     return out;
   }
 
@@ -1429,7 +1417,7 @@ export class StateGsonBuilder {
       };
     }
     // Fallback (SelectFeature family, ...): name w/o "Action".
-    // TODO(serializer): dedicated serializers (options list etc.) per action type.
+    // Actions without their own serializer above send just their type.
     return { type: simpleName(action.constructor as ClassToken).replace(/Action$/, "") };
   }
 

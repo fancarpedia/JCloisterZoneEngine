@@ -277,7 +277,8 @@ export class ActionPhase extends AbstractActionPhase {
       state = this.clearActions(state);
       return this.next(state);
     }
-    // TODO(neutral): other neutral figures.
+    // Only the fairies and the donkey move in this phase (the Count, dragon, mage and
+    // witch have their own phases): any other figure is a move that was never offered.
     throw new Error("Illegal neutral figure move");
   }
 

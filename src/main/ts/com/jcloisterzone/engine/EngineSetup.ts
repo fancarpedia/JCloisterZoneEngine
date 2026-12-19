@@ -94,7 +94,7 @@ import type { GameSetupMessage } from "../io/message/GameSetupMessage.js";
 type MeepleClass = ClassToken<Meeple>;
 type CapClass = ClassToken<Capability<unknown>>;
 
-// element key -> meeple class (ported subset).
+// element key -> meeple class.
 const MEEPLES: Array<[string, MeepleClass]> = [
   ["small-follower", SmallFollower as unknown as MeepleClass],
   ["abbot", Abbot as unknown as MeepleClass],
@@ -110,10 +110,9 @@ const MEEPLES: Array<[string, MeepleClass]> = [
   ["obelisk", Obelisk as unknown as MeepleClass],
   ["windmill", Windmill as unknown as MeepleClass],
   ["decinsky-sneznik", DecinskySneznik as unknown as MeepleClass],
-  // TODO(figures): barn, obelisk, windmill, decinsky-sneznik.
 ];
 
-// element key -> capability class (ported subset).
+// element key -> capability class.
 const CAPABILITIES: Array<[string, CapClass]> = [
   ["farmers", FieldCapability as unknown as CapClass],
   ["garden", GardenCapability as unknown as CapClass],
@@ -183,7 +182,6 @@ const CAPABILITIES: Array<[string, CapClass]> = [
   ["serf", SerfCapability as unknown as CapClass],
   ["royal-privileges", RoyalPrivilegesCapability as unknown as CapClass],
   ["kingdom-palace", KingdomPalaceCapability as unknown as CapClass],
-  // TODO(capabilities): the many unported expansion capabilities.
 ];
 
 /** Builds a GameSetup from a GameSetupMessage. Port of Engine.createSetupFromMessage:
