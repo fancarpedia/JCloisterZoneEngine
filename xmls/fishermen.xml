@@ -2,14 +2,13 @@
 <defs>
   <expansion id="FISHERMEN">
     <title>Fishermen</title>
-    <minimumVersionForAI>9999.0.0</minimumVersionForAI>
     <group id="river" />
     <sets>
       <ref tile-set="fishermen" />
     </sets>
     <implies element="fishermen" />
     <impliesAllowed element="shrine" />
-    <impliesAllowed element="pig_herd" />
+    <impliesAllowed element="pig-herd" />
     <impliesAllowed element="inn" />
     <icon>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
@@ -196,7 +195,7 @@
     </tile>
     <tile id="fishermen/icif" group="river">
       <city>E</city>
-      <pig_herd>I</pig_herd>
+      <pig-herd>I</pig-herd>
       <field pig-herd="true">NL SR WL WR</field>
       <field city="E">NR SL</field>
       <river>N S</river>

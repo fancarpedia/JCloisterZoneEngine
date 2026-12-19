@@ -2,7 +2,6 @@
 <defs>
   <expansion id="THE-COURIER">
     <title>The Courier</title>
-    <minimumVersionForAI>9999.0.0</minimumVersionForAI>
     <sets>
       <ref tile-set="the-courier" />
     </sets>
