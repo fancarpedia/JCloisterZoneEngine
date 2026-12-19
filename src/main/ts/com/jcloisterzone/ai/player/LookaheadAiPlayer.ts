@@ -12,16 +12,41 @@ import type { ReplayableMessage } from "../../io/message/ReplayableMessage.js";
 import { Player } from "../../Player.js";
 import { AiPlayer } from "../AiPlayer.js";
 import type { GameStateRanking } from "../GameStateRanking.js";
+import type { AiLevel } from "../capability/AiCapabilities.js";
+import { AiTuning } from "../capability/AiTuning.js";
 import { CapabilityRanking } from "../capability/CapabilityRanking.js";
 
 /** No turn part is this long (see RankingAiPlayer). */
 const MAX_CHAIN = 64;
-/** How many of the best chains get the look-ahead. */
-const LOOKAHEAD_CHAINS = 6;
-/** How many different next tiles the opponent is tried with. */
-const TILE_SAMPLES = 3;
-/** The opponent's answer: how many of its tile placements get their meeple options searched. */
-const OPPONENT_BEAM = 3;
+/** How far and how wide a look-ahead player searches. */
+export interface LookaheadConfig {
+  /** How many of the best chains get the look-ahead. */
+  chains: number;
+  /** How many different next tiles the opponent is tried with. */
+  tileSamples: number;
+  /** The opponent's answer: how many of its tile placements get their meeple options searched. */
+  opponentBeam: number;
+  /** The AI player whose ranking the opponent is assumed to answer by. */
+  opponentLevel: AiLevel;
+  /** Share of the plain one-turn ranking mixed into the look-ahead score (0: look-ahead only). */
+  ownShare: number;
+  /** true: the next tiles tried are spread evenly over the tile pack (which lies sorted by kind
+   *  of tile), so the samples cover the kinds of tile in their proportions; false: random ones. */
+  spreadSamples: boolean;
+  /** Over 0: a second pass. The best this many chains of the look-ahead are tried again with
+   *  EVERY kind of tile left in the pack (each weighted by how many of it are left) instead of
+   *  a few samples, and the best of that pass is played. */
+  exactChains: number;
+  /** The second pass tries at most this many kinds of tile; a pack with more kinds is sampled
+   *  evenly with this many tiles instead. */
+  exactKinds: number;
+}
+
+/** A next tile to try: the random that draws it and its weight in the average. */
+interface Draw {
+  random: number;
+  weight: number;
+}
 
 interface Candidate {
   chain: ReplayableMessage[];
@@ -31,32 +56,44 @@ interface Candidate {
   score: number;
 }
 
-/** The "Combo AI": the judgement of the AiCapabilities at their `combo` level (where a capability
- *  defines none: its medium, then its easy level) plus a look at the opponent's answer.
+AiTuning.define({
+  lookahead: 1, // EXPERIMENT ONLY: 0 plays the best chain of the plain ranking (no look-ahead)
+});
+
+/** An AI player that looks at the opponent's answer: the search of the Medium and the Hard AI
+ *  (their widths: {@link LookaheadConfig}).
  *
- *  Every move chain of the current turn part is ranked with that ranking. The best
- *  {@link LOOKAHEAD_CHAINS} are then checked one turn deeper: the turn is committed with
- *  {@link TILE_SAMPLES} different next tiles, the next player answers the way the Easy AI would
- *  (greedy by the easy ranking from its own side; a capability's combo level may
- *  say which answers are not worth searching, `lookahead.keepOpponentOption`), and the chain is scored by the average ranking
- *  after that answer. This catches moves that hand the opponent a cheap steal, join or
- *  completion, which the one-turn search of Easy and Medium cannot see.
- *
- *  Measured with scripts/ai-match.mjs (basic game with farmers, 2 players, 80 games, seats
- *  swapped): 58.8% against Medium, +5.5 points a game. About 8x the thinking time of Medium
- *  (~1 s a move in the base game). */
-export class ComboAiPlayer extends AiPlayer {
+ *  Every move chain of the current turn part is ranked with the ranking of the player's level.
+ *  The best `chains` are then checked one turn deeper: the turn is committed with `tileSamples`
+ *  different next tiles, the next player answers greedily by the ranking of `opponentLevel`
+ *  from its own side (a capability may say which answers are not worth searching,
+ *  `lookahead.keepOpponentOption`), and the chain is scored by the average ranking after that
+ *  answer. This catches moves that hand the opponent a cheap steal, join or completion, which
+ *  the one-turn search of the Easy AI cannot see. */
+export abstract class LookaheadAiPlayer extends AiPlayer {
   private readonly phaseReducer: GameStatePhaseReducer;
   private readonly me: Player;
   private readonly ranking: GameStateRanking;
   private readonly opponentRankings = new Map<number, GameStateRanking>();
   private messages: ReplayableMessage[] = [];
+  private readonly config: LookaheadConfig;
 
-  constructor(phaseReducer: GameStatePhaseReducer, me: Player) {
-    super("combo");
+  constructor(
+    phaseReducer: GameStatePhaseReducer,
+    me: Player,
+    level: AiLevel,
+    config: LookaheadConfig,
+  ) {
+    super(level);
     this.phaseReducer = phaseReducer;
     this.me = me;
-    this.ranking = new CapabilityRanking(me, "combo");
+    this.ranking = new CapabilityRanking(me, level);
+    this.config = config;
+  }
+
+  /** The search widths of this player (a subclass may read them from somewhere else). */
+  protected lookahead(): LookaheadConfig {
+    return this.config;
   }
 
   override apply(state: GameState): ReplayableMessage {
@@ -136,35 +173,68 @@ export class ComboAiPlayer extends AiPlayer {
     const all = this.candidates(state);
     let best = all[0]!;
     for (const c of all) if (c.score > best.score) best = c;
-    if (all.length === 1 || LOOKAHEAD_CHAINS <= 1) return best.chain;
+    const cfg = this.lookahead();
+    if (all.length === 1 || cfg.chains <= 1 || AiTuning.tune.lookahead === 0) return best.chain;
 
-    const top = all.slice().sort((a, b) => b.score - a.score).slice(0, LOOKAHEAD_CHAINS);
-    let bestScore = Number.NEGATIVE_INFINITY;
-    for (const c of top) {
-      const last = c.chain[c.chain.length - 1]!;
-      // only a COMMIT draws the next tile; anything else ends the same way every time
-      const samples = last instanceof CommitMessage ? TILE_SAMPLES : 1;
-      let sum = 0;
-      for (let s = 0; s < samples; s++) {
-        let after = c.after;
-        if (last instanceof CommitMessage) {
-          // like every engine AI, the look-ahead moves the reducer's random; live play
-          // re-seeds it with the next random-carrying message
-          this.phaseReducer.getRandomGenerator().setRandom(sampleRandom(state, s));
-          after = this.phaseReducer.apply(c.before, last as unknown as Message);
-        }
-        sum += this.ranking.apply(this.opponentAnswer(after));
-      }
-      const score = sum / samples;
-      if (score > bestScore) {
-        bestScore = score;
-        best = c;
-      }
+    let top = all.slice().sort((a, b) => b.score - a.score).slice(0, cfg.chains);
+    // only a COMMIT draws the next tile; anything else ends the same way every time
+    const draws = (c: Candidate) => c.chain[c.chain.length - 1] instanceof CommitMessage;
+    const sampled: Draw[] = [];
+    for (let s = 0; s < cfg.tileSamples; s++) {
+      sampled.push({ random: cfg.spreadSamples ? (s + 0.5) / cfg.tileSamples : sampleRandom(state, s), weight: 1 });
     }
-    return best.chain;
+    const first = top.map((c) => ({ c, score: this.lookAt(c, draws(c) ? sampled : null, cfg) }));
+    first.sort((a, b) => b.score - a.score);
+    if (cfg.exactChains > 0 && first.length > 1 && draws(first[0]!.c)) {
+      // second pass: the best chains against every kind of tile left
+      top = first.slice(0, cfg.exactChains).map((f) => f.c);
+      let bestScore = Number.NEGATIVE_INFINITY;
+      for (const c of top) {
+        const score = this.lookAt(c, draws(c) ? this.everyKind(c.before, cfg) : null, cfg);
+        if (score > bestScore) {
+          bestScore = score;
+          best = c;
+        }
+      }
+      return best.chain;
+    }
+    return first[0]!.c.chain;
   }
 
-  /** Plays the next opponent's turn the way the easy AI would; stops when it ends. */
+  /** The chain's look-ahead score: the ranking after the opponent's answer, averaged over the
+   *  next tiles `draws` (null: the chain's end draws no tile). */
+  private lookAt(c: Candidate, draws: Draw[] | null, cfg: LookaheadConfig): number {
+    let avg: number;
+    if (draws === null || draws.length === 0) {
+      avg = this.ranking.apply(this.opponentAnswer(c.after));
+    } else {
+      const last = c.chain[c.chain.length - 1]!;
+      let sum = 0;
+      let weights = 0;
+      for (const draw of draws) {
+        // like every engine AI, the look-ahead moves the reducer's random; live play
+        // re-seeds it with the next random-carrying message
+        this.phaseReducer.getRandomGenerator().setRandom(draw.random);
+        const after = this.phaseReducer.apply(c.before, last as unknown as Message);
+        sum += draw.weight * this.ranking.apply(this.opponentAnswer(after));
+        weights += draw.weight;
+      }
+      avg = sum / weights;
+    }
+    return (1 - cfg.ownShare) * avg + cfg.ownShare * c.score;
+  }
+
+  /** Every kind of tile the pack of `state` can bring next, weighted by its count (a pack with
+   *  more than `exactKinds` kinds: that many tiles spread evenly over it). */
+  private everyKind(state: GameState, cfg: LookaheadConfig): Draw[] {
+    const kinds = state.getTilePack()!.getDrawKinds();
+    if (kinds.length <= cfg.exactKinds) return kinds.map((k) => ({ random: k.random, weight: k.count }));
+    const draws: Draw[] = [];
+    for (let s = 0; s < cfg.exactKinds; s++) draws.push({ random: (s + 0.5) / cfg.exactKinds, weight: 1 });
+    return draws;
+  }
+
+  /** Plays the next opponent's turn greedily by the ranking of `opponentLevel`; stops when it ends. */
   private opponentAnswer(state: GameState): GameState {
     const turn = state.getTurnPlayer();
     if (turn === null || turn.getIndex() === this.me.getIndex()) return state;
@@ -176,10 +246,10 @@ export class ComboAiPlayer extends AiPlayer {
       if (active === null || tp === null || tp.getIndex() !== turn.getIndex()) break;
       let ranking = this.opponentRankings.get(active.getIndex());
       if (!ranking) {
-        ranking = new CapabilityRanking(new Player(active.getIndex()), "easy");
+        ranking = new CapabilityRanking(new Player(active.getIndex()), this.lookahead().opponentLevel);
         this.opponentRankings.set(active.getIndex(), ranking);
       }
-      const options = this.candidates(s, active, ranking, OPPONENT_BEAM, true);
+      const options = this.candidates(s, active, ranking, this.lookahead().opponentBeam, true);
       if (options.length === 0) break;
       let best = options[0]!;
       for (const o of options) if (o.score > best.score) best = o;

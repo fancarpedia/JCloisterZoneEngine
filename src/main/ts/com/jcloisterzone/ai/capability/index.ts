@@ -64,6 +64,7 @@ import { CourierAiCapability } from "./CourierAiCapability.js";
 import { CornCircleAiCapability } from "./CornCircleAiCapability.js";
 import { FlierAiCapability } from "./FlierAiCapability.js";
 import { RussianTrapAiCapability } from "./RussianTrapAiCapability.js";
+import { YagaAiCapability } from "./YagaAiCapability.js";
 import { GamblersLuckAiCapability } from "./GamblersLuckAiCapability.js";
 import { MonasteriesAiCapability } from "./MonasteriesAiCapability.js";
 import { ClericAiCapability } from "./ClericAiCapability.js";
@@ -139,6 +140,7 @@ for (const capability of [
   CornCircleAiCapability,
   FlierAiCapability,
   RussianTrapAiCapability,
+  YagaAiCapability,
   GamblersLuckAiCapability,
   MonasteriesAiCapability,
   ClericAiCapability,

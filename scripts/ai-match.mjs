@@ -6,11 +6,12 @@
 // much each AI searched. With it, both games of a seed draw (nearly) the same tiles.
 //
 // Usage (builds first):
-//   npm run ai-match -- --a combo --b medium --games 50
-//   npm run ai-match -- --a combo --b medium --games 50 --config inns --workers 4
+//   npm run ai-match -- --a hard --b medium --games 50
+//   npm run ai-match -- --a medium --b easy --games 50 --config inns --workers 4
 //
 // Options:
-//   --a / --b      AI levels (see ai/AiLevel.ts: easy, medium, combo)
+//   --a / --b      AI levels (see ai/AiLevel.ts: easy, medium, hard).
+//                  `--a-tune lookahead=0` lets medium / hard play by their judgement alone (fast)
 //   --a-off / --b-off  ratings switched off for that side only, comma separated (AiTuning.off,
 //                  e.g. `--b-off tower`: b makes tower moves without the tower rating)
 //   --a-tune / --b-tune  weights changed for that side only (AiTuning.tune), e.g.
@@ -127,7 +128,7 @@ function tuneText(tune) {
 if (!isMainThread) {
   parentPort.postMessage({ results: await playGames(workerData) });
 } else {
-  const a = arg("--a", "combo");
+  const a = arg("--a", "medium");
   const b = arg("--b", "medium");
   const games = Number(arg("--games", 20));
   const seed0 = Number(arg("--seed", 1));

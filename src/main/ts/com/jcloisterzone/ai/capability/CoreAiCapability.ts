@@ -21,23 +21,23 @@ import { AiTuning } from "./AiTuning.js";
  * The core of every game: cities, roads, monasteries, the followers and their supply, the
  * points on the board.
  *
- * easy   - the legacy heuristic (port of Java's `ai/player/LegacyRanking`): own points and
- *          prospects for me, the opponents' against me.
- * medium - the ratings a decent human player would not get wrong:
- *          - monasteries: easy takes every monastery as certain to be completed (9 points the
+ * level 1 - the legacy heuristic (port of Java's `ai/player/LegacyRanking`): own points and
+ *           prospects for me, the opponents' against me.
+ * level 2 - the ratings a decent human player would not get wrong:
+ *           - monasteries: level 1 takes every monastery as certain to be completed (9 points the
  *            moment a monk is placed). Here it is worth its tiles plus the neighbours that can
  *            still be expected, and open monasteries count towards the "too many open features"
- *            penalty (dead in easy);
- *          - followers: the supply is worth more the emptier it is (running out early loses
+ *            penalty (dead in level 1);
+ *           - followers: the supply is worth more the emptier it is (running out early loses
  *            games), and nothing at the very end, when every follower left in the supply is a
  *            wasted point;
- *          - three and more players: an opponent's point is not worth a full point of mine -
- *            the leader among the opponents counts most (easy plays every game as a duel
+ *           - three and more players: an opponent's point is not worth a full point of mine -
+ *            the leader among the opponents counts most (level 1 plays every game as a duel
  *            against everybody).
- * combo  - not defined: falls down to medium.
  *
  * The order of the terms is the order the legacy ranking summed them in. Keep it: another
  * order rounds differently and can flip a tie between two moves.
+ * Easy plays level 1, Medium and Hard play level 2.
  */
 
 export const OPEN_ROAD_PENALTY = [0.0, 1.0, 2.5, 4.5, 7.5, 10.5, 14.5, 19.0, 29.0];
@@ -47,10 +47,10 @@ export const OPEN_CLOISTER_PENALTY = [0.0, 0.0, 0.4, 0.8, 1.2, 2.0, 4.0, 7.0, 11
 AiTuning.define({
   supply: 1.0, // scale of the follower-supply values
   risk: 1.0, // scale of the open road / city / monastery penalties
-  closed: 0.8, // share of the not yet certain points that is counted (easy: 0.8)
+  closed: 0.8, // share of the not yet certain points that is counted (level 1: 0.8)
 });
 
-// ---------------------------------------------------------------- easy
+// ---------------------------------------------------------------- level 1
 
 function ratePoints(ctx: AiContext): number {
   let r = 0.0;
@@ -228,9 +228,9 @@ const easyTerms: AiTerm[] = [
   { order: CoreOrder.connections, name: "connections", rate: rateConnections },
 ];
 
-const easy: AiCapabilityLevel = { terms: easyTerms };
+const level1: AiCapabilityLevel = { terms: easyTerms };
 
-// ---------------------------------------------------------------- medium
+// ---------------------------------------------------------------- level 2
 
 /** 1 with two players (zero-sum). With more, the opponent(s) in the lead count most. */
 function countOpponentWeights(ctx: AiContext): number[] {
@@ -256,7 +256,7 @@ function countOpponentWeights(ctx: AiContext): number[] {
  * the missing neighbours can still be expected. Returned as the expected share of the missing
  * tiles - completablePoints then yields "tiles so far + expected neighbours".
  */
-function countMonasticProbability(ctx: AiContext, monastic: MonasticFeature): number {
+export function countMonasticProbability(ctx: AiContext, monastic: MonasticFeature): number {
   const pos = monastic.getPosition();
   let missing = 0;
   let expected = 0.0;
@@ -334,7 +334,7 @@ function rateMeeplesMedium(ctx: AiContext): number {
   return r;
 }
 
-const medium: AiCapabilityLevel = {
+const level2: AiCapabilityLevel = {
   prepare(ctx: AiContext): void {
     ctx.opponentWeights = countOpponentWeights(ctx);
     ctx.closedShare = AiTuning.tune.closed!;
@@ -355,5 +355,6 @@ export const CoreAiCapability: AiCapability = {
   always: true,
   elements: ["small-follower"],
   rules: ["tiny-city-scoring"],
-  levels: { easy, medium },
+  levels: { 1: level1, 2: level2 },
+  players: { easy: 1, medium: 2, hard: 2 },
 };

@@ -1,4 +1,4 @@
-// The AiCapabilities helper: the level fallback, how the AI of a game is assembled from the
+// The AiCapabilities helper: which level of a capability each AI player plays, how the AI of a game is assembled from the
 // elements switched on, the support query and the manifest.
 import { describe, it, expect } from "vitest";
 import { PassMessage } from "../../io/message/PassMessage.js";
@@ -7,54 +7,88 @@ import { AiAssembly, type AiCapability, type AiCapabilityLevel } from "./AiCapab
 import type { AiContext } from "./AiContext.js";
 import { AiCapabilities } from "./index.js";
 
-const onlyEasy: AiCapability = { id: "only-easy", elements: ["x"], levels: { easy: { terms: [] } } };
-const easyMedium: AiCapability = {
-  id: "easy-medium",
-  elements: ["y"],
-  levels: { easy: {}, medium: {} },
+const oneLevel: AiCapability = {
+  id: "one-level",
+  elements: ["x"],
+  levels: { 1: { terms: [] } },
+  players: { easy: 1, medium: 1, hard: 1 },
 };
-const allThree: AiCapability = {
-  id: "all-three",
+const twoLevels: AiCapability = {
+  id: "two-levels",
+  elements: ["y"],
+  levels: { 1: {}, 2: {} },
+  players: { easy: 1, medium: 1, hard: 2 },
+};
+const manyLevels: AiCapability = {
+  id: "many-levels",
   elements: ["z"],
-  levels: { easy: {}, medium: {}, combo: {} },
+  levels: { 1: {}, 4: {}, 10: {} },
+  players: { easy: 1, medium: 4, hard: 10 },
 };
 
 const ids = (elements: Record<string, unknown>) =>
   AiCapabilities.select((id) => elements[id], "medium").map((r) => r.capability.id);
 
 describe("the level of a capability", () => {
-  it("easy only: medium and combo play it at easy", () => {
-    expect(AiCapabilities.resolve(onlyEasy, "easy").level).toBe("easy");
-    expect(AiCapabilities.resolve(onlyEasy, "medium").level).toBe("easy");
-    expect(AiCapabilities.resolve(onlyEasy, "combo").level).toBe("easy");
-    expect(AiCapabilities.resolve(onlyEasy, "combo").def).toBe(onlyEasy.levels.easy);
+  it("one level: every player plays it", () => {
+    for (const player of ["easy", "medium", "hard"] as const) {
+      expect(AiCapabilities.resolve(oneLevel, player).level).toBe(1);
+      expect(AiCapabilities.resolve(oneLevel, player).def).toBe(oneLevel.levels[1]);
+      expect(AiCapabilities.resolve(oneLevel, player).player).toBe(player);
+    }
   });
 
-  it("easy and medium: combo plays it at medium, easy stays easy", () => {
-    expect(AiCapabilities.resolve(easyMedium, "combo").level).toBe("medium");
-    expect(AiCapabilities.resolve(easyMedium, "combo").def).toBe(easyMedium.levels.medium);
-    expect(AiCapabilities.resolve(easyMedium, "medium").level).toBe("medium");
-    expect(AiCapabilities.resolve(easyMedium, "easy").level).toBe("easy");
+  it("two levels: the capability says who plays which (medium may play what easy plays)", () => {
+    expect(AiCapabilities.resolve(twoLevels, "easy").level).toBe(1);
+    expect(AiCapabilities.resolve(twoLevels, "medium").level).toBe(1);
+    expect(AiCapabilities.resolve(twoLevels, "hard").level).toBe(2);
+    expect(AiCapabilities.resolve(twoLevels, "hard").def).toBe(twoLevels.levels[2]);
   });
 
-  it("all three: every level plays its own", () => {
-    expect(AiCapabilities.resolve(allThree, "combo").level).toBe("combo");
-    expect(AiCapabilities.resolve(allThree, "combo").asked).toBe("combo");
+  it("the numbers are the capability's own: easy 1, medium 4, hard 10", () => {
+    expect(AiCapabilities.resolve(manyLevels, "easy").level).toBe(1);
+    expect(AiCapabilities.resolve(manyLevels, "medium").level).toBe(4);
+    expect(AiCapabilities.resolve(manyLevels, "medium").def).toBe(manyLevels.levels[4]);
+    expect(AiCapabilities.resolve(manyLevels, "hard").level).toBe(10);
+    expect(AiCapabilities.levelsOf(manyLevels)).toEqual([1, 4, 10]);
   });
 
-  it("every registered capability defines easy", () => {
-    for (const c of AiCapabilities.all()) expect(c.levels.easy, c.id).toBeDefined();
+  it("nothing falls down: a player without a defined level is an error", () => {
+    const noHard = { ...twoLevels, players: { easy: 1, medium: 2 } } as unknown as AiCapability;
+    expect(() => AiCapabilities.check(noHard)).toThrow(/hard/);
+    const missing: AiCapability = { ...twoLevels, players: { easy: 1, medium: 2, hard: 3 } };
+    expect(() => AiCapabilities.check(missing)).toThrow(/hard/);
+    expect(() => AiCapabilities.resolve(missing, "hard")).toThrow(/hard/);
+    const noOne = { ...twoLevels, levels: { 2: {} }, players: { easy: 2, medium: 2, hard: 2 } } as unknown as AiCapability;
+    expect(() => AiCapabilities.check(noOne)).toThrow(/level 1/);
+    expect(() => AiCapabilities.check(manyLevels)).not.toThrow();
   });
 
-  it("the registered levels: core and farmers have a medium, a combo only where the look-ahead needs one", () => {
-    const levels = Object.fromEntries(AiCapabilities.manifest().capabilities.map((c) => [c.id, c.levels]));
-    expect(levels.core).toEqual(["easy", "medium"]);
-    expect(levels.farmers).toEqual(["easy", "medium"]);
-    expect(levels.builder).toEqual(["easy", "medium"]);
-    expect(levels.traders).toEqual(["easy", "medium"]);
-    expect(levels["big-follower"]).toEqual(["easy"]);
-    const combo = Object.keys(levels).filter((id) => levels[id]!.includes("combo")).sort();
-    expect(combo).toEqual(["black-fairy", "donkey", "fairy", "little-buildings", "mage-witch"]);
+  it("every registered capability defines level 1 and a level for every player", () => {
+    for (const c of AiCapabilities.all()) {
+      expect(c.levels[1], c.id).toBeDefined();
+      expect(() => AiCapabilities.check(c), c.id).not.toThrow();
+      // a stronger player never plays a lower level than a weaker one
+      expect(c.players.medium, c.id).toBeGreaterThanOrEqual(c.players.easy);
+      expect(c.players.hard, c.id).toBeGreaterThanOrEqual(c.players.medium);
+      // easy is the legacy heuristic everywhere
+      expect(c.players.easy, c.id).toBe(1);
+    }
+  });
+
+  it("the registered levels: who has a second level, and who plays it", () => {
+    const m = Object.fromEntries(AiCapabilities.manifest().capabilities.map((c) => [c.id, c]));
+    for (const id of ["core", "farmers", "builder", "traders", "tower", "dragon", "shepherd"]) {
+      expect(m[id]!.levels, id).toEqual([1, 2]);
+      expect(m[id]!.players, id).toEqual({ easy: 1, medium: 2, hard: 2 });
+    }
+    expect(m["big-follower"]!.levels).toEqual([1]);
+    expect(m["big-follower"]!.players).toEqual({ easy: 1, medium: 1, hard: 1 });
+    const two = Object.keys(m).filter((id) => m[id]!.levels.length > 1).sort();
+    expect(two).toEqual([
+      "black-fairy", "builder", "core", "donkey", "dragon", "fairy", "farmers", "little-buildings", "mage-witch",
+      "shepherd", "tower", "traders",
+    ]);
   });
 });
 
@@ -82,14 +116,14 @@ describe("the AI of a game is assembled from its elements", () => {
 
 describe("the support query", () => {
   it("a setup of claimed elements can have AI players, at the level each capability has", () => {
-    const s = AiCapabilities.support({ "small-follower": 7, farmers: true, "big-follower": 1, builder: 1 }, {}, "combo");
+    const s = AiCapabilities.support({ "small-follower": 7, farmers: true, "big-follower": 1, builder: 1 }, {}, "medium");
     expect(s.ok).toBe(true);
     expect(s.elements).toEqual([]);
     expect(s.capabilities).toEqual([
-      { id: "core", level: "medium" },
-      { id: "farmers", level: "medium" },
-      { id: "big-follower", level: "easy" },
-      { id: "builder", level: "medium" },
+      { id: "core", level: 2 },
+      { id: "farmers", level: 2 },
+      { id: "big-follower", level: 1 },
+      { id: "builder", level: 2 },
     ]);
   });
 
@@ -117,7 +151,7 @@ describe("the support query", () => {
 describe("the manifest", () => {
   it("lists the elements and rules the client offered the AI for before AiCapabilities, and the towers", () => {
     const m = AiCapabilities.manifest();
-    expect(m.levels).toEqual(["easy", "medium", "combo"]);
+    expect(m.levels).toEqual(["easy", "medium", "hard"]);
     // FanCloisterZone src/renderer/utils/ai-support.js: AI_ELEMENT_KEYS + AI_ELEMENT_IDS, AI_RULE_KEYS
     expect([...m.elements].sort()).toEqual(
       [
@@ -128,7 +162,7 @@ describe("the manifest", () => {
         // the small and the fan expansions
         "garden", "abbot", "phantom", "mage", "witch", "gold", "ferry", "tunnel", "festival", "siege", "escape",
         "families", "robbers-son", "la-porxada", "flowers", "marketplace", "donkey", "windmill", "meteorite",
-        "fishhut", "fishermen", "watchtower", "courier", "corn-circle", "flier", "russian-trap", "gamblersluck",
+        "fishhut", "fishermen", "watchtower", "courier", "corn-circle", "flier", "russian-trap", "yaga", "gamblersluck",
         "monastery", "cleric", "serf", "kingdom-palace", "bards-lute", "decinsky-sneznik", "little-buildings",
         "obelisk", "mini-follower", "curd-cheese", "royal-privileges", "black-fairy",
       ].sort(),
@@ -144,7 +178,11 @@ describe("the manifest", () => {
 });
 
 describe("an assembly", () => {
-  const level = (def: AiCapabilityLevel, id: string): AiCapability => ({ id, levels: { easy: def } });
+  const level = (def: AiCapabilityLevel, id: string): AiCapability => ({
+    id,
+    levels: { 1: def },
+    players: { easy: 1, medium: 1, hard: 1 },
+  });
   const resolved = (c: AiCapability) => AiCapabilities.resolve(c, "easy");
 
   it("sums the terms by their order, whatever capability they come from", () => {
@@ -165,6 +203,8 @@ describe("an assembly", () => {
     ]);
     expect(a.fold("p", null as unknown as AiContext, 1, [])).toBe(20);
     expect(a.fold("nobody", null as unknown as AiContext, 1, [])).toBe(1);
+    expect(a.levelOf("a")).toBe(1);
+    expect(a.levelOf("nobody")).toBe(0);
   });
 
   it("collects the extra moves and the look-ahead filters", () => {

@@ -12,14 +12,14 @@ import { AiTuning } from "./AiTuning.js";
 /**
  * Farmers (element `farmers`): the fields.
  *
- * easy   - a field is worth the points it would score now; every field a player holds counts
- *          towards the "too many open features" penalty, so easy never farms late.
- * medium - a field is also worth the cities that are likely to be completed next to it, and
- *          lying a farmer down costs less the closer the end is.
- * combo  - not defined: falls down to medium.
+ * level 1 - a field is worth the points it would score now; every field a player holds counts
+ *           towards the "too many open features" penalty, so level 1 never farms late.
+ * level 2 - a field is also worth the cities that are likely to be completed next to it, and
+ *           lying a farmer down costs less the closer the end is.
  *
  * Both parts are added inside sums of the core (the fields inside its features sum, the penalty
  * inside each player's open features), in the place the legacy ranking had them.
+ * Easy plays level 1, Medium and Hard play level 2.
  */
 
 export const OPEN_FIELD_PENALTY = [0.0, 5.0, 10.0, 19.0, 28.0, 37.0, 47.0, 57.0, 67.0];
@@ -48,7 +48,7 @@ function countFields(ctx: AiContext, player: Player): number {
   return fields;
 }
 
-// ---------------------------------------------------------------- easy
+// ---------------------------------------------------------------- level 1
 
 /** Adds to the running sum `r` of the core's features. */
 function rateFields(ctx: AiContext, r: number): number {
@@ -72,11 +72,11 @@ function openPenalty(ctx: AiContext, pr: number, player: Player): number {
   return pr;
 }
 
-const easy: AiCapabilityLevel = {
+const level1: AiCapabilityLevel = {
   extend: { features: rateFields, open: openPenalty },
 };
 
-// ---------------------------------------------------------------- medium
+// ---------------------------------------------------------------- level 2
 
 /** Points the field can still be expected to gain: its unfinished cities, by their odds. */
 function countFieldGrowth(ctx: AiContext, field: Field): number {
@@ -118,12 +118,13 @@ function openPenaltyMedium(ctx: AiContext, pr: number, player: Player): number {
   return pr;
 }
 
-const medium: AiCapabilityLevel = {
+const level2: AiCapabilityLevel = {
   extend: { features: rateFieldsMedium, open: openPenaltyMedium },
 };
 
 export const FarmersAiCapability: AiCapability = {
   id: "farmers",
   elements: ["farmers"],
-  levels: { easy, medium },
+  levels: { 1: level1, 2: level2 },
+  players: { easy: 1, medium: 2, hard: 2 },
 };

@@ -1,4 +1,5 @@
 import { DecinskySneznik } from "../../figure/DecinskySneznik.js";
+import { Position } from "../../board/Position.js";
 import type { AiCapability } from "./AiCapabilities.js";
 import { AiTuning } from "./AiTuning.js";
 import { rangeFigureTerm } from "./RangeFigureAi.js";
@@ -8,9 +9,9 @@ import { rangeFigureTerm } from "./RangeFigureAi.js";
  * that tile and its four neighbours once all are there - 5 points - and nothing at the end if
  * one is missing.
  *
- * easy   - one rating (RangeFigureAi): on the board it is worth its 5 points with the odds that the
- *          missing neighbours come; in the supply what a good place pays later.
- * medium, combo - not defined: fall down to easy.
+ * level 1 - one rating (RangeFigureAi): on the board it is worth its 5 points with the odds that the
+ *           missing neighbours come; in the supply what a good place pays later.
+ * Easy, Medium and Hard play level 1.
  */
 
 AiTuning.define({
@@ -22,12 +23,14 @@ export const DecinskySneznikAiCapability: AiCapability = {
   id: "decinsky-sneznik",
   elements: ["decinsky-sneznik"],
   levels: {
-    easy: {
+    1: {
       terms: [
         rangeFigureTerm(290, "decinsky-sneznik", {
           off: "decinsky-sneznik",
           figure: DecinskySneznik as never,
           full: 5,
+          // the tile and the four beside it (DecinskySneznik.getRangeTiles)
+          range: [new Position(0, 0), new Position(0, -1), new Position(1, 0), new Position(0, 1), new Position(-1, 0)],
           incompletePays: false,
           fill: "sneznikFill",
           hold: "sneznikHold",
@@ -35,4 +38,5 @@ export const DecinskySneznikAiCapability: AiCapability = {
       ],
     },
   },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

@@ -11,12 +11,13 @@ import { AiTuning } from "./AiTuning.js";
  * points. The castle then scores the points of the next feature completed in its vicinity
  * (the six tiles around it) - or nothing, if the game ends first.
  *
- * easy   - one rating: a castle is worth more than the 4 points it cost while the game is
- *          young (a road or city next to it will be completed), and less and less as the tiles
- *          run out. So the AI builds castles early and takes the 4 points late.
- * medium, combo - not defined: fall down to easy. Tried and dropped: rating a castle by the
- *          best feature about to be completed in its vicinity lost against the flat value at
- *          medium (43.8 % of 32 games; with other weights 40.0 % of 60).
+ * level 1 - one rating: a castle is worth more than the 4 points it cost while the game is
+ *           young (a road or city next to it will be completed), and less and less as the tiles
+ *           run out. So the AI builds castles early and takes the 4 points late.
+ * Tried and dropped: rating a castle by the
+ *           best feature about to be completed in its vicinity lost against the flat value at
+ *           level 2 (43.8 % of 32 games; with other weights 40.0 % of 60).
+ * Easy, Medium and Hard play level 1.
  */
 
 AiTuning.define({
@@ -46,6 +47,7 @@ export const CastleAiCapability: AiCapability = {
   id: "castle",
   elements: ["castle"],
   levels: {
-    easy: { terms: [{ order: 160, name: "castle", rate: rateCastles }] },
+    1: { terms: [{ order: 160, name: "castle", rate: rateCastles }] },
   },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

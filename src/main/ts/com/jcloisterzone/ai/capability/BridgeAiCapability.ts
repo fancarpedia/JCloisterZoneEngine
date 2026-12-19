@@ -10,9 +10,9 @@ import { AiTuning } from "./AiTuning.js";
  * offers the legal places (and the tile placements that only a bridge makes legal); what the
  * longer or completed road is worth, the core rates like any road.
  *
- * easy   - one rating: a bridge in the supply is worth a little, so it is used where it earns
- *          something and not thrown away.
- * medium, combo - not defined: fall down to easy.
+ * level 1 - one rating: a bridge in the supply is worth a little, so it is used where it earns
+ *           something and not thrown away.
+ * Easy, Medium and Hard play level 1.
  */
 
 AiTuning.define({
@@ -35,5 +35,6 @@ function rateBridges(ctx: AiContext): number {
 export const BridgeAiCapability: AiCapability = {
   id: "bridge",
   elements: ["bridge"],
-  levels: { easy: { terms: [{ order: 170, name: "bridge", rate: rateBridges }] } },
+  levels: { 1: { terms: [{ order: 170, name: "bridge", rate: rateBridges }] } },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

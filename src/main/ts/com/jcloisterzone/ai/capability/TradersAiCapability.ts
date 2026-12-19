@@ -6,10 +6,10 @@ import { AiTuning } from "./AiTuning.js";
 /**
  * Trade goods (element `traders`): 10 points at the end for the most tokens of each kind.
  *
- * easy   - no rating of its own (the tokens are collected by accident).
- * medium - early a lead is worth a part of the 10 points (it can still be caught up), at the
- *          end the whole 10 - or nothing.
- * combo  - not defined: falls down to medium.
+ * level 1 - no rating of its own (the tokens are collected by accident).
+ * level 2 - early a lead is worth a part of the 10 points (it can still be caught up), at the
+ *           end the whole 10 - or nothing.
+ * Easy plays level 1, Medium and Hard play level 2.
  */
 
 function rateTradeGoods(ctx: AiContext): number {
@@ -33,14 +33,15 @@ function rateTradeGoods(ctx: AiContext): number {
   return r;
 }
 
-const easy: AiCapabilityLevel = {};
+const level1: AiCapabilityLevel = {};
 
-const medium: AiCapabilityLevel = {
+const level2: AiCapabilityLevel = {
   terms: [{ order: 90, name: "goods", rate: rateTradeGoods }],
 };
 
 export const TradersAiCapability: AiCapability = {
   id: "traders",
   elements: ["traders"],
-  levels: { easy, medium },
+  levels: { 1: level1, 2: level2 },
+  players: { easy: 1, medium: 2, hard: 2 },
 };

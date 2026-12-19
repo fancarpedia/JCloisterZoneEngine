@@ -8,9 +8,9 @@ import { finalScoringTerm } from "./FinalScoringAi.js";
  * neighbour; whoever scores a feature there shares the gold, and the gold held pays at the end
  * (1 to 4 points a piece, the more pieces the more each is worth).
  *
- * easy   - one rating: the gold a player holds is worth what the final scoring pays for it now.
- *          Gold is never lost again, so it counts in full from the start.
- * medium, combo - not defined: fall down to easy.
+ * level 1 - one rating: the gold a player holds is worth what the final scoring pays for it now.
+ *           Gold is never lost again, so it counts in full from the start.
+ * Easy, Medium and Hard play level 1.
  */
 
 AiTuning.define({
@@ -21,6 +21,7 @@ export const GoldAiCapability: AiCapability = {
   id: "gold",
   elements: ["gold"],
   levels: {
-    easy: { terms: [finalScoringTerm(230, "gold", GoldminesCapability as never, "gold", "goldKeep")] },
+    1: { terms: [finalScoringTerm(230, "gold", GoldminesCapability as never, "gold", "goldKeep")] },
   },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

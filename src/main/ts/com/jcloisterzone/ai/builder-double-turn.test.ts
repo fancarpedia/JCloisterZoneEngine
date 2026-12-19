@@ -17,7 +17,7 @@ import { CommitMessage } from "../io/message/CommitMessage.js";
 import type { Message } from "../io/message/Message.js";
 import { PlaceTileMessage } from "../io/message/PlaceTileMessage.js";
 import { Player } from "../Player.js";
-import { LegacyAiPlayer } from "./player/LegacyAiPlayer.js";
+import { EasyAiPlayer } from "./player/EasyAiPlayer.js";
 
 setDomParserFactory(() => new DOMParser() as unknown as XmlDOMParser);
 
@@ -49,7 +49,7 @@ describe("RankingAiPlayer with the builder", () => {
   // each of these seeds reaches a builder double turn within the first ~25 turns
   it.each([0.2, 0.4, 0.5, 0.9])("plays the builder's second turn part with the drawn tile (seed %s)", (seed) => {
     let { reducer, state } = newGame(seed);
-    const ais = [new LegacyAiPlayer(reducer, new Player(0)), new LegacyAiPlayer(reducer, new Player(1))];
+    const ais = [new EasyAiPlayer(reducer, new Player(0)), new EasyAiPlayer(reducer, new Player(1))];
 
     let doubleTurns = 0;
     let committedBy: number | null = null; // turn player who sent the last COMMIT

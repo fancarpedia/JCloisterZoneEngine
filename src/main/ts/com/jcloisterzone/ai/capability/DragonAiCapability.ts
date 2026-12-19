@@ -11,16 +11,16 @@ import { AiTuning } from "./AiTuning.js";
  * the search rates every tile the dragon may go to - with the followers it eats there gone -
  * so it walks towards the opponents' followers and away from its own.
  *
- * easy   - one rating: a meeple near the dragon is in danger, the nearer the more (the legacy
- *          ranking's rating: 3 less the distance, up to 3 tiles away). A meeple on the fairy's
- *          tile is safe. So the AI keeps new followers away from the dragon.
- * medium - the danger is measured by what the dragon would take: a follower near the dragon
- *          risks the points its feature is worth to its owner (a farmer its field), not a flat
- *          amount - so a follower in a big city is kept further away than one on a short road,
- *          and the dragon is walked towards the follower that holds the most. The dragon's reach
- *          is longer than easy assumes (it walks six tiles): four tiles are looked at.
- *          Measured against medium with the easy rating: 65.6 % of 32 games, +12.0 points.
- * combo  - not defined: falls down to medium.
+ * level 1 - one rating: a meeple near the dragon is in danger, the nearer the more (the legacy
+ *           ranking's rating: 3 less the distance, up to 3 tiles away). A meeple on the fairy's
+ *           tile is safe. So the AI keeps new followers away from the dragon.
+ * level 2 - the danger is measured by what the dragon would take: a follower near the dragon
+ *           risks the points its feature is worth to its owner (a farmer its field), not a flat
+ *           amount - so a follower in a big city is kept further away than one on a short road,
+ *           and the dragon is walked towards the follower that holds the most. The dragon's reach
+ *           is longer than level 1 assumes (it walks six tiles): four tiles are looked at.
+ *           Measured against level 2 with the level 1 rating: 65.6 % of 32 games, +12.0 points.
+ * Easy plays level 1, Medium and Hard play level 2.
  */
 
 AiTuning.define({
@@ -46,7 +46,7 @@ function rateDragon(ctx: AiContext): number {
 }
 
 AiTuning.define({
-  dragonStake: 1.0, // medium: scale of the points at risk
+  dragonStake: 1.0, // level 2: scale of the points at risk
 });
 
 /** How likely the dragon reaches a tile this far away before the follower is home. */
@@ -87,11 +87,11 @@ function rateDragonMedium(ctx: AiContext): number {
   return r;
 }
 
-const medium: AiCapabilityLevel = {
+const level2: AiCapabilityLevel = {
   terms: [{ order: 60, name: "dragon", rate: rateDragonMedium }],
 };
 
-const easy: AiCapabilityLevel = {
+const level1: AiCapabilityLevel = {
   terms: [{ order: 60, name: "dragon", rate: rateDragon }],
 };
 
@@ -99,5 +99,6 @@ export const DragonAiCapability: AiCapability = {
   id: "dragon",
   elements: ["dragon"],
   rules: ["dragon-move"],
-  levels: { easy, medium },
+  levels: { 1: level1, 2: level2 },
+  players: { easy: 1, medium: 2, hard: 2 },
 };

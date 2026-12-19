@@ -89,13 +89,13 @@ describe("the AI is offered for every piece of the small and the fan expansions"
     }
   });
 
-  it("at every level: a level a piece does not define falls down to easy", () => {
-    for (const level of ["easy", "medium", "combo"] as const) {
+  it("for every player: a piece with one level is played at it by all three", () => {
+    for (const level of ["easy", "medium", "hard"] as const) {
       const s = AiCapabilities.support({ ...BASE, gold: true, obelisk: 1, phantom: 1, mage: 1 }, {}, level);
       expect(s.ok).toBe(true);
-      expect(s.capabilities.find((c) => c.id === "gold")!.level).toBe("easy");
-      // medium asks the mage for medium and gets easy; combo gets its combo level
-      expect(s.capabilities.find((c) => c.id === "mage-witch")!.level).toBe(level === "combo" ? "combo" : "easy");
+      expect(s.capabilities.find((c) => c.id === "gold")!.level).toBe(1);
+      // the mage has a second level for the look-ahead players
+      expect(s.capabilities.find((c) => c.id === "mage-witch")!.level).toBe(level === "easy" ? 1 : 2);
     }
   });
 
@@ -105,50 +105,50 @@ describe("the AI is offered for every piece of the small and the fan expansions"
   });
 });
 
-describe("the medium levels of the expansions", () => {
+describe("the second levels of the expansions", () => {
   const opts = { timeout: 900_000 };
 
-  it("are defined where medium knows more than easy", () => {
-    const levels = Object.fromEntries(AiCapabilities.manifest().capabilities.map((c) => [c.id, c.levels]));
-    for (const id of ["tower", "shepherd", "dragon"]) {
-      expect(levels[id], id).toEqual(["easy", "medium"]);
+  it("are defined where medium and hard know more than easy", () => {
+    const m = Object.fromEntries(AiCapabilities.manifest().capabilities.map((c) => [c.id, c]));
+    // a finer rating, or (the last five) the rating of level 1 and what the look-ahead leaves out
+    for (const id of ["tower", "shepherd", "dragon", "fairy", "donkey", "mage-witch", "black-fairy", "little-buildings"]) {
+      expect(m[id]!.levels, id).toEqual([1, 2]);
+      expect(m[id]!.players, id).toEqual({ easy: 1, medium: 2, hard: 2 });
     }
-    // combo: the rating of the level below, and what the look-ahead leaves out
-    for (const id of ["fairy", "donkey", "mage-witch", "black-fairy", "little-buildings"]) {
-      expect(levels[id], id).toEqual(["easy", "combo"]);
-    }
-    // a piece with nothing more to know at medium falls down to easy
-    expect(levels.gold).toEqual(["easy"]);
+    // a piece with nothing more to know has one level
+    expect(m.gold!.levels).toEqual([1]);
+    expect(m.gold!.players).toEqual({ easy: 1, medium: 1, hard: 1 });
   });
 
+  // the judgement of medium, without its look-ahead (fast): what the second levels know
   it("Hills & Sheep at medium: the flock is grown or scored by the bag", opts, async () => {
-    const game = await playAiGame("hs", ["medium", "medium"], 1, { maxMoves: 150 });
+    const game = await playAiGame("hs", ["medium", "medium"], 1, { maxMoves: 150, lookahead: false });
     expect(game.moves.some((m) => m.type === "FLOCK_EXPAND_OR_SCORE")).toBe(true);
   });
 
   it("The Princess & the Dragon at medium: plays its first sixty moves", opts, async () => {
-    expect((await playAiGame("pd", ["medium", "medium"], 1, { maxMoves: 60 })).moves.length).toBe(60);
+    expect((await playAiGame("pd", ["medium", "medium"], 1, { maxMoves: 60, lookahead: false })).moves.length).toBe(60);
   });
 
   it("Bridges, Castles & Bazaars at medium: plays its first eighty moves", opts, async () => {
-    expect((await playAiGame("bcb", ["medium", "medium"], 1, { maxMoves: 80 })).moves.length).toBe(80);
+    expect((await playAiGame("bcb", ["medium", "medium"], 1, { maxMoves: 80, lookahead: false })).moves.length).toBe(80);
   });
 });
 
-describe("the combo look-ahead with the expansions", () => {
+describe("the look-ahead of medium with the expansions", () => {
   it("does not search the opponent's donkey, mage, fairy and little buildings", () => {
     const assembly = (elements: Record<string, unknown>) =>
-      AiCapabilities.support({ "small-follower": 7, ...elements }, {}, "combo").capabilities;
-    expect(assembly({ mage: 1 }).find((c) => c.id === "mage-witch")!.level).toBe("combo");
-    expect(assembly({ donkey: 1 }).find((c) => c.id === "donkey")!.level).toBe("combo");
-    expect(assembly({ fairy: 1 }).find((c) => c.id === "fairy")!.level).toBe("combo");
+      AiCapabilities.support({ "small-follower": 7, ...elements }, {}, "medium").capabilities;
+    expect(assembly({ mage: 1 }).find((c) => c.id === "mage-witch")!.level).toBe(2);
+    expect(assembly({ donkey: 1 }).find((c) => c.id === "donkey")!.level).toBe(2);
+    expect(assembly({ fairy: 1 }).find((c) => c.id === "fairy")!.level).toBe(2);
   });
 
-  it("village life at combo: plays its first thirty moves", { timeout: 900_000 }, async () => {
-    expect((await playAiGame("village", ["combo", "combo"], 3, { maxMoves: 30 })).moves.length).toBe(30);
+  it("village life at medium: plays its first thirty moves", { timeout: 900_000 }, async () => {
+    expect((await playAiGame("village", ["medium", "medium"], 3, { maxMoves: 30 })).moves.length).toBe(30);
   });
 
-  it("the flier at combo: plays its first forty moves (a die roll ends the plan)", { timeout: 900_000 }, async () => {
-    expect((await playAiGame("flier", ["combo", "combo"], 3, { maxMoves: 40 })).moves.length).toBe(40);
+  it("the flier at medium: plays its first forty moves (a die roll ends the plan)", { timeout: 900_000 }, async () => {
+    expect((await playAiGame("flier", ["medium", "medium"], 3, { maxMoves: 40 })).moves.length).toBe(40);
   });
 });

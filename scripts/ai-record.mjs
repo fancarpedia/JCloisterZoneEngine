@@ -11,7 +11,9 @@
 //
 // Options:
 //   --out DIR       where the recordings go (one JSON file per level, config, players, seed)
-//   --levels L,..   AI levels. Default easy,medium,combo
+//   --levels L,..   AI levels. Default easy,medium (hard is slow: ask for it)
+//   --lookahead 0   medium / hard play by their judgement alone (no look-ahead): what the
+//                   recordings of engine-tests/ai/ are made with
 //   --configs C,..  configs of scripts/ai-match.mjs. Default basic,nofarm,inns,tb,all
 //   --seeds N       seeds per level and config (from --seed). Default 2
 //   --seed S        first seed. Default 1
@@ -34,7 +36,7 @@ function arg(name, def) {
 }
 
 /** One game: every seat plays `level`. Returns the moves, the rankings and the final score. */
-export async function recordGame(distDir, { level, config, players, seed }) {
+export async function recordGame(distDir, { level, config, players, seed, lookahead = 1 }) {
   const distBase = join(resolve(distDir), "com", "jcloisterzone");
   const mod = (rel) => pathToFileURL(join(distBase, rel)).href;
   const { setDomParserFactory } = await import(mod("XmlUtils.js"));
@@ -45,6 +47,8 @@ export async function recordGame(distDir, { level, config, players, seed }) {
   const { GameStateBuilder } = await import(mod("game/state/GameStateBuilder.js"));
   const { GameOverPhase } = await import(mod("game/phase/GameOverPhase.js"));
   const { createAiPlayer } = await import(mod("ai/AiLevel.js"));
+  const { AiTuning } = await import(mod("ai/capability/AiTuning.js"));
+  AiTuning.tune.lookahead = lookahead;
   const { Player } = await import(mod("Player.js"));
   const cfg = CONFIGS[config];
   const definitions = cfg.xmls.map((x) => readFileSync(join(XMLS_DIR, x), "utf8"));
@@ -100,11 +104,12 @@ if (!isMainThread) {
 } else if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const out = arg("--out", null);
   if (!out) throw new Error("--out DIR is required");
-  const levels = arg("--levels", "easy,medium,combo").split(",");
+  const levels = arg("--levels", "easy,medium").split(",");
   const configs = arg("--configs", "basic,nofarm,inns,tb,all").split(",");
   const seeds = Number(arg("--seeds", 2));
   const seed0 = Number(arg("--seed", 1));
   const players = Number(arg("--players", 2));
+  const lookahead = Number(arg("--lookahead", 1));
   const workers = Number(arg("--workers", availableParallelism()));
   const dist = arg("--dist", join(REPO, "dist"));
   mkdirSync(out, { recursive: true });
@@ -114,7 +119,7 @@ if (!isMainThread) {
   for (const level of levels.slice().reverse()) {
     for (const config of configs.slice().reverse()) {
       if (!CONFIGS[config]) throw new Error("unknown config " + config);
-      for (let s = 0; s < seeds; s++) jobs.push({ level, config, players, seed: seed0 + s });
+      for (let s = 0; s < seeds; s++) jobs.push({ level, config, players, seed: seed0 + s, lookahead });
     }
   }
   const chunks = Array.from({ length: workers }, () => []);

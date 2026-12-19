@@ -115,6 +115,25 @@ export class TilePack {
     return this.setGroups(this.groups.remove(name) as LinkedHashMap<string, TileGroup>);
   }
 
+  /** The kinds of tile the next random draw can bring (tiles of one id are one kind): for each a
+   *  random number that draws it ({@link RandomGenerator.setRandom}) and how many of them lie
+   *  in the pack. For the AI's look-ahead, which tries every kind once instead of drawing. */
+  getDrawKinds(): Array<{ id: string; random: number; count: number }> {
+    const total = this.getInternalSize();
+    const kinds = new Map<string, { id: string; random: number; count: number }>();
+    let index = 0;
+    for (const group of this.getActiveGroups()) {
+      for (const tile of group.getTiles()) {
+        const id = tile.getId();
+        const kind = kinds.get(id);
+        if (kind) kind.count += 1;
+        else kinds.set(id, { id, random: (index + 0.5) / total, count: 1 });
+        index += 1;
+      }
+    }
+    return [...kinds.values()];
+  }
+
   drawTile(random: RandomGenerator): Tuple2<Tile, TilePack>;
   drawTile(groupName: string, tileId: string): Tuple2<Tile, TilePack>;
   drawTile(tileId: string): Tuple2<Tile, TilePack>;

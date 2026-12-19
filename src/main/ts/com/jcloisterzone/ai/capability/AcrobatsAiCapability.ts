@@ -11,13 +11,13 @@ import { AiTuning } from "./AiTuning.js";
  * three on a space. A full pyramid can be scored in place of a placement: 5 points for every
  * follower, to its owner, and they all go home. What is left at the end scores too.
  *
- * easy   - one rating: a follower on an acrobats space is worth little while the game is young
- *          (it is away until somebody scores the pyramid, and followers are needed elsewhere)
- *          and nearly its 5 points over the last turns, when it scores at the end anyway. So
- *          the AI sends spare followers to the acrobats late, and scores a full pyramid when
- *          the points it brings home beat the other moves. (A flat 4 points, and 1.5, tied the
- *          followers up early and lost: 39 % and 40 % of 40 games against playing without.)
- * medium, combo - not defined: fall down to easy.
+ * level 1 - one rating: a follower on an acrobats space is worth little while the game is young
+ *           (it is away until somebody scores the pyramid, and followers are needed elsewhere)
+ *           and nearly its 5 points over the last turns, when it scores at the end anyway. So
+ *           the AI sends spare followers to the acrobats late, and scores a full pyramid when
+ *           the points it brings home beat the other moves. (A flat 4 points, and 1.5, tied the
+ *           followers up early and lost: 39 % and 40 % of 40 games against playing without.)
+ * Easy, Medium and Hard play level 1.
  */
 
 AiTuning.define({
@@ -44,5 +44,6 @@ function rateAcrobats(ctx: AiContext): number {
 export const AcrobatsAiCapability: AiCapability = {
   id: "acrobats",
   elements: ["acrobats"],
-  levels: { easy: { terms: [{ order: 200, name: "acrobats", rate: rateAcrobats }] } },
+  levels: { 1: { terms: [{ order: 200, name: "acrobats", rate: rateAcrobats }] } },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

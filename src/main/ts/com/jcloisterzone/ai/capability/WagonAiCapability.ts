@@ -10,13 +10,14 @@ import type { AiCapability } from "./AiCapabilities.js";
  * the legal targets, and the AI's search rates each of them against taking the wagon back. So
  * the same code plays both editions.
  *
- * easy   - no rating of its own: the wagon is a follower of power 1 for the core (not placed on
- *          fields - the engine does not offer it), and its move is rated as a placement.
- * medium, combo - not defined: fall down to easy.
+ * level 1 - no rating of its own: the wagon is a follower of power 1 for the core (not placed on
+ *           fields - the engine does not offer it), and its move is rated as a placement.
+ * Easy, Medium and Hard play level 1.
  */
 export const WagonAiCapability: AiCapability = {
   id: "wagon",
   elements: ["wagon"],
   rules: ["wagon-move"],
-  levels: { easy: {} },
+  levels: { 1: {} },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

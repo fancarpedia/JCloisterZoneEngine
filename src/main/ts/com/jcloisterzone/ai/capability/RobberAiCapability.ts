@@ -7,15 +7,16 @@ import { rateAward } from "./KingAiCapability.js";
  * longest road so far. Like the King (KingAiCapability), for roads, in every value of the rule
  * `king-and-robber-scoring`.
  *
- * easy   - one rating: the token is worth what it would pay at the end, less while the game is
- *          young.
- * medium, combo - not defined: fall down to easy.
+ * level 1 - one rating: the token is worth what it would pay at the end, less while the game is
+ *           young.
+ * Easy, Medium and Hard play level 1.
  */
 export const RobberAiCapability: AiCapability = {
   id: "robber",
   elements: ["robber"],
   rules: ["king-and-robber-scoring"],
   levels: {
-    easy: { terms: [{ order: 140, name: "robber", rate: (ctx) => rateAward(ctx, BiggestFeatureAward.ROBBER) }] },
+    1: { terms: [{ order: 140, name: "robber", rate: (ctx) => rateAward(ctx, BiggestFeatureAward.ROBBER) }] },
   },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

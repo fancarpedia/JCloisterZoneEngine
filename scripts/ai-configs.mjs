@@ -180,7 +180,7 @@ export const CONFIGS = {
   russian: {
     xmls: ["basic.xml", "russian_promos.xml"],
     sets: { "basic:1": 1, "russian-promos/2013": 1, "russian-promos/2016": 1 },
-    elements: { "small-follower": 7, farmers: true, "russian-trap": true },
+    elements: { "small-follower": 7, farmers: true, yaga: true, "russian-trap": true },
   },
   gamblers: {
     xmls: ["basic.xml", "gamblers-luck.xml"],

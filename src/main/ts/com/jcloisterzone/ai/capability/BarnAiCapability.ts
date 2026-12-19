@@ -12,10 +12,10 @@ import { AiTuning } from "./AiTuning.js";
  * capability. A field held by a barn is not counted as a farmer lying in a field
  * (FarmersAiCapability.countFields).
  *
- * easy   - one rating: the barn in the supply is worth about one city, so it is not put on the
- *          first corner that earns anything, but kept for a field with cities. The value falls
- *          to nothing as the tiles run out, so the barn is not left over.
- * medium, combo - not defined: fall down to easy.
+ * level 1 - one rating: the barn in the supply is worth about one city, so it is not put on the
+ *           first corner that earns anything, but kept for a field with cities. The value falls
+ *           to nothing as the tiles run out, so the barn is not left over.
+ * Easy, Medium and Hard play level 1.
  */
 
 AiTuning.define({
@@ -40,5 +40,6 @@ export const BarnAiCapability: AiCapability = {
   id: "barn",
   elements: ["barn"],
   rules: ["barn-placement"],
-  levels: { easy: { terms: [{ order: 120, name: "barn", rate: rateBarns }] } },
+  levels: { 1: { terms: [{ order: 120, name: "barn", rate: rateBarns }] } },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

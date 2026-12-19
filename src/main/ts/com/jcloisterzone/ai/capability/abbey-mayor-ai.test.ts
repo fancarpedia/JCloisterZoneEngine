@@ -14,13 +14,13 @@ const BASE = { "small-follower": 7, farmers: true };
 
 describe("the AI is offered for Abbey & Mayor", () => {
   it("with the whole expansion, at every level and with both wagon moves", () => {
-    for (const level of ["easy", "medium", "combo"] as AiLevel[]) {
+    for (const level of ["easy", "medium", "hard"] as AiLevel[]) {
       for (const move of ["C1", "C2"]) {
         const s = AiCapabilities.support({ ...BASE, abbey: 1, barn: 1, mayor: 1, wagon: 1 }, { "wagon-move": move }, level);
         expect(s.ok, `${level}, wagon move ${move}`).toBe(true);
-        // one level each, so medium and combo fall down to easy for these four
+        // one level each: every player plays level 1 of these four
         for (const id of ["abbey", "barn", "mayor", "wagon"]) {
-          expect(s.capabilities.find((c) => c.id === id)!.level).toBe("easy");
+          expect(s.capabilities.find((c) => c.id === id)!.level).toBe(1);
         }
       }
     }
@@ -59,12 +59,12 @@ describe("whole games with Abbey & Mayor: every move the AI picks is legal", () 
       for (const piece of ["barn", "mayor", "wagon"]) expect(moved(game.moves, piece), piece).toBeGreaterThan(0);
     });
   }
-  it("medium, am: plays its first hundred moves", { timeout: 600_000 }, async () => {
-    const game = await playAiGame("am", ["medium", "medium"], 1, { maxMoves: 100 });
+  it("the judgement of medium, am: plays its first hundred moves", { timeout: 600_000 }, async () => {
+    const game = await playAiGame("am", ["medium", "medium"], 1, { maxMoves: 100, lookahead: false });
     expect(game.moves.length).toBe(100);
   });
-  it("combo, amc1: plays its first moves", { timeout: 600_000 }, async () => {
-    const game = await playAiGame("amc1", ["combo", "easy"], 1, { maxMoves: 24 });
+  it("medium with its look-ahead, amc1: plays its first moves", { timeout: 600_000 }, async () => {
+    const game = await playAiGame("amc1", ["medium", "easy"], 1, { maxMoves: 24 });
     expect(game.moves.length).toBe(24);
   });
 });

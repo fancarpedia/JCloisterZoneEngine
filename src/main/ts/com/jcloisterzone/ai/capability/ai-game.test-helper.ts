@@ -14,6 +14,7 @@ import { MessageParser } from "../../io/MessageParser.js";
 import type { Message } from "../../io/message/Message.js";
 import { Player } from "../../Player.js";
 import { createAiPlayer, type AiLevel } from "../AiLevel.js";
+import { AiTuning } from "./AiTuning.js";
 
 setDomParserFactory(() => new DOMParser() as unknown as XmlDOMParser);
 
@@ -36,13 +37,15 @@ export interface AiGameResult {
 
 /**
  * Plays a game with one AI level per seat. `onState` is called with every new position.
- * `maxMoves` stops a game early (for the slow levels).
+ * `maxMoves` stops a game early (for the slow players). `lookahead: false` lets Medium and Hard
+ * play by their judgement alone (the best chain of the plain ranking): fast, for tests of what
+ * the capabilities know.
  */
 export async function playAiGame(
   config: string,
   levels: AiLevel[],
   seed: number,
-  opts: { maxMoves?: number; onState?: (state: GameState) => void } = {},
+  opts: { maxMoves?: number; lookahead?: boolean; onState?: (state: GameState) => void } = {},
 ): Promise<AiGameResult> {
   const { CONFIGS, seeded } = (await import(pathToFileURL(join(REPO, "scripts", "ai-configs.mjs")).href)) as {
     CONFIGS: Record<string, Config>;
@@ -72,13 +75,19 @@ export async function playAiGame(
   const ais = levels.map((level, i) => createAiPlayer(level, reducer, new Player(i)));
   const moves: AiGameResult["moves"] = [];
   const maxMoves = opts.maxMoves ?? 5000;
-  while (!(state.getPhase() instanceof GameOverPhase) && moves.length < maxMoves) {
-    const msg = ais[state.getActivePlayer()!.getIndex()]!.apply(state);
-    moves.push(parser.toWire(msg as unknown as Message));
-    reducer.getRandomGenerator().setRandom(seeded(seed * 7919 + state.getPlacedTiles().size())());
-    // an illegal move throws here
-    state = reducer.apply(state, msg as unknown as Message);
-    if (!(state.getPhase() instanceof GameOverPhase)) opts.onState?.(state);
+  const lookaheadBefore = AiTuning.tune.lookahead!;
+  if (opts.lookahead === false) AiTuning.tune.lookahead = 0;
+  try {
+    while (!(state.getPhase() instanceof GameOverPhase) && moves.length < maxMoves) {
+      const msg = ais[state.getActivePlayer()!.getIndex()]!.apply(state);
+      moves.push(parser.toWire(msg as unknown as Message));
+      reducer.getRandomGenerator().setRandom(seeded(seed * 7919 + state.getPlacedTiles().size())());
+      // an illegal move throws here
+      state = reducer.apply(state, msg as unknown as Message);
+      if (!(state.getPhase() instanceof GameOverPhase)) opts.onState?.(state);
+    }
+  } finally {
+    AiTuning.tune.lookahead = lookaheadBefore;
   }
   const over = state.getPhase() instanceof GameOverPhase;
   if (!over && opts.maxMoves === undefined) throw new Error("game did not end");

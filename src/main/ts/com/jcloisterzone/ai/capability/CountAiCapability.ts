@@ -16,14 +16,14 @@ import { AiTuning } from "./AiTuning.js";
  *  - before a feature is scored: move followers from the matching quarter onto it (castle -
  *    cities, blacksmith - roads, cathedral - monasteries; the market - fields, at the end).
  *
- * easy   - one rating: a follower in a quarter is a majority waiting to be used, worth a few
- *          points while the game lasts - half of it while the Count stands on its quarter and
- *          locks it. So the AI sends followers in, moves the Count onto the quarter where the
- *          opponents have more than it has, and takes followers out when a feature pays more
- *          than the place in the city. A turn that opens the city (it scored for an opponent
- *          only) is worth most of a follower there, so the AI finishes a small feature of
- *          somebody else to get in.
- * medium, combo - not defined: fall down to easy.
+ * level 1 - one rating: a follower in a quarter is a majority waiting to be used, worth a few
+ *           points while the game lasts - half of it while the Count stands on its quarter and
+ *           locks it. So the AI sends followers in, moves the Count onto the quarter where the
+ *           opponents have more than it has, and takes followers out when a feature pays more
+ *           than the place in the city. A turn that opens the city (it scored for an opponent
+ *           only) is worth most of a follower there, so the AI finishes a small feature of
+ *           somebody else to get in.
+ * Easy, Medium and Hard play level 1.
  */
 
 AiTuning.define({
@@ -70,5 +70,6 @@ export const CountAiCapability: AiCapability = {
   id: "count",
   elements: ["count"],
   rules: ["count-move", "coc-final-scoring"],
-  levels: { easy: { terms: [{ order: 150, name: "count", rate: rateQuarters }] } },
+  levels: { 1: { terms: [{ order: 150, name: "count", rate: rateQuarters }] } },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

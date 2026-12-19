@@ -17,11 +17,11 @@ import { AiTuning } from "./AiTuning.js";
  *  - 15/40: 15 points at the end, 40 for the King and the Robber together;
  *  - continuously: 1 point at once for every city completed from now on, nothing at the end.
  *
- * easy   - one rating: the token is worth what it would pay at the end, less while the game is
- *          young (it can still be taken by a bigger city).
- * medium, combo - not defined: fall down to easy.
+ * level 1 - one rating: the token is worth what it would pay at the end, less while the game is
+ *           young (it can still be taken by a bigger city).
  *
  * The Robber (RobberAiCapability) is the same for roads, and uses `rateAward` of this file.
+ * Easy, Medium and Hard play level 1.
  */
 
 AiTuning.define({
@@ -71,6 +71,7 @@ export const KingAiCapability: AiCapability = {
   elements: ["king"],
   rules: ["king-and-robber-scoring"],
   levels: {
-    easy: { terms: [{ order: 130, name: "king", rate: (ctx) => rateAward(ctx, BiggestFeatureAward.KING) }] },
+    1: { terms: [{ order: 130, name: "king", rate: (ctx) => rateAward(ctx, BiggestFeatureAward.KING) }] },
   },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

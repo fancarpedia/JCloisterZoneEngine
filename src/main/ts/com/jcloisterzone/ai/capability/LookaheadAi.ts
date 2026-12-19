@@ -8,7 +8,7 @@ import type { ReplayableMessage } from "../../io/message/ReplayableMessage.js";
 import type { AiCapabilityLevel } from "./AiCapabilities.js";
 
 /**
- * Shared by the combo levels: what the look-ahead leaves out of the opponent's answer.
+ * Shared by the levels the look-ahead players (Medium, Hard) play: what the look-ahead leaves out of the opponent's answer.
  *
  * Combo plays out the next player's turn for each of its best moves. That answer is searched as
  * well, and every kind of move the opponent may make multiplies the work. A move that changes

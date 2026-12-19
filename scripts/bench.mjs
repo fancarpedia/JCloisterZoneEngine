@@ -6,10 +6,11 @@
 // Scenarios:
 //   random  — seeded random policy over all legal moves, basic game
 //   random  — the same with Inns & Cathedrals
-//   ai      — LegacyAiPlayer plays both sides, basic game (abbot is not included: not all
+//   ai      — EasyAiPlayer plays both sides, basic game (abbot is not included: not all
 //             actions implement `select()` yet, so the AI cannot handle it)
 //
-//   duel    — MediumAiPlayer ("Medium AI") against LegacyAiPlayer ("Easy AI"): every seed is
+//   duel    — the judgement of the Medium AI (MediumAiPlayer WITHOUT its look-ahead, so the duel
+//             stays fast and measures the ratings) against EasyAiPlayer ("Easy AI"): every seed is
 //             played twice with the seats swapped, so neither side gains from moving first or
 //             from the draw. Prints wins and points - the measure of the Medium AI's strength.
 //             Not part of the default run (slow): ask for it with `--only duel`.
@@ -54,7 +55,7 @@ const { GameStatePhaseReducer } = await import(mod("game/GameStatePhaseReducer.j
 const { GameStateBuilder } = await import(mod("game/state/GameStateBuilder.js"));
 const { GameOverPhase } = await import(mod("game/phase/GameOverPhase.js"));
 const { AiPlayer } = await import(mod("ai/AiPlayer.js"));
-const { LegacyAiPlayer } = await import(mod("ai/player/LegacyAiPlayer.js"));
+const { EasyAiPlayer } = await import(mod("ai/player/EasyAiPlayer.js"));
 const { MediumAiPlayer } = await import(mod("ai/player/MediumAiPlayer.js"));
 const { Player } = await import(mod("Player.js"));
 
@@ -174,7 +175,7 @@ const randomPolicy = (_reducer, rnd) => (state) => {
   return moves[Math.floor(rnd() * moves.length)];
 };
 const aiPolicy = (reducer) => {
-  const players = [new LegacyAiPlayer(reducer, new Player(0)), new LegacyAiPlayer(reducer, new Player(1))];
+  const players = [new EasyAiPlayer(reducer, new Player(0)), new EasyAiPlayer(reducer, new Player(1))];
   return (state) => players[state.getActivePlayer().getIndex()].apply(state);
 };
 
@@ -183,7 +184,7 @@ if (only === null || only === "random") {
   run("random, basic + inns", INNS, randomGames, randomPolicy);
 }
 if (only === null || only === "ai") {
-  run("LegacyAiPlayer, basic", BASIC, aiGames, aiPolicy);
+  run("EasyAiPlayer, basic", BASIC, aiGames, aiPolicy);
 }
 
 /** Medium AI against Easy AI on one seed, played twice with the seats swapped. `onGame` is
@@ -194,7 +195,7 @@ function duelSeed(cfg, seed, onGame) {
     const rnd = seeded(5000 + seed);
     let { reducer, state } = newGame(cfg, rnd());
     const players = [0, 1].map((i) =>
-      i === mediumSeat ? new MediumAiPlayer(reducer, new Player(i)) : new LegacyAiPlayer(reducer, new Player(i)),
+      i === mediumSeat ? new MediumAiPlayer(reducer, new Player(i)) : new EasyAiPlayer(reducer, new Player(i)),
     );
     while (!(state.getPhase() instanceof GameOverPhase)) {
       state = reducer.apply(state, players[state.getActivePlayer().getIndex()].apply(state));
@@ -216,18 +217,18 @@ function duelSeed(cfg, seed, onGame) {
 const DUEL_SETUPS = { basic: BASIC, inns: INNS, traders: TRADERS_ONLY, "inns+traders": TRADERS };
 
 if (only === "duel") {
-  const off = arg("--medium-off", null); // EXPERIMENT ONLY, see MediumRanking.off
+  const { AiTuning } = await import(mod("ai/capability/AiTuning.js"));
+  AiTuning.tune.lookahead = 0; // the judgement alone
+  const off = arg("--medium-off", null); // EXPERIMENT ONLY, see AiTuning.off
   if (off) {
-    const { MediumRanking } = await import(mod("ai/player/MediumRanking.js"));
-    for (const o of off.split(",")) MediumRanking.off.add(o);
+    for (const o of off.split(",")) AiTuning.off.add(o);
   }
-  const set = arg("--medium-set", null); // EXPERIMENT: name=value,... of MediumRanking.tune
+  const set = arg("--medium-set", null); // EXPERIMENT: name=value,... of AiTuning.tune
   if (set) {
-    const { MediumRanking } = await import(mod("ai/player/MediumRanking.js"));
     for (const kv of set.split(",")) {
       const [k, v] = kv.split("=");
-      if (!(k in MediumRanking.tune)) throw new Error("no MediumRanking.tune." + k);
-      MediumRanking.tune[k] = Number(v);
+      if (!(k in AiTuning.tune)) throw new Error("no AiTuning.tune." + k);
+      AiTuning.tune[k] = Number(v);
     }
   }
   const worker = arg("--duel-worker", null); // "<setup>:<seed>": one seed; a GAME line per game

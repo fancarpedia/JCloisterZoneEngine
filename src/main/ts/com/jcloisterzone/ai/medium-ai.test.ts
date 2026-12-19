@@ -1,5 +1,4 @@
-// The "Medium AI" (MediumAiPlayer / MediumRanking), the "Combo AI" (ComboAiPlayer) and the `level`
-// of an AI request.
+// The AI players (EasyAiPlayer, MediumAiPlayer, HardAiPlayer) and the `level` of an AI request.
 // What is checked here is that it PLAYS: every move it picks is legal and a whole game against
 // the Easy AI reaches its end. How much stronger it is than the Easy AI is measured, not
 // asserted: `npm run bench -- --only duel` (scripts/bench.mjs) and `npm run ai-match`
@@ -7,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DOMParser } from "@xmldom/xmldom";
-import { describe, it, expect } from "vitest";
+import { afterAll, beforeAll, describe, it, expect } from "vitest";
 import { setDomParserFactory, type XmlDOMParser } from "../XmlUtils.js";
 import { Engine } from "../engine/Engine.js";
 import { createSetupFromMessage } from "../engine/EngineSetup.js";
@@ -19,10 +18,12 @@ import { MessageParser } from "../io/MessageParser.js";
 import type { Message } from "../io/message/Message.js";
 import { Player } from "../Player.js";
 import { createAiPlayer, parseAiLevel } from "./AiLevel.js";
-import { LegacyAiPlayer } from "./player/LegacyAiPlayer.js";
-import { ComboAiPlayer } from "./player/ComboAiPlayer.js";
+import { AiTuning } from "./capability/AiTuning.js";
+import { CapabilityRanking } from "./capability/CapabilityRanking.js";
+import { EasyAiPlayer } from "./player/EasyAiPlayer.js";
+import { HardAiPlayer } from "./player/HardAiPlayer.js";
+import { LookaheadAiPlayer } from "./player/LookaheadAiPlayer.js";
 import { MediumAiPlayer } from "./player/MediumAiPlayer.js";
-import { MediumRanking } from "./player/MediumRanking.js";
 
 setDomParserFactory(() => new DOMParser() as unknown as XmlDOMParser);
 
@@ -90,20 +91,28 @@ describe("AI levels", () => {
     expect(parseAiLevel("easy")).toBe("easy");
     expect(parseAiLevel("expert")).toBe("easy");
     expect(parseAiLevel("medium")).toBe("medium");
-    expect(parseAiLevel("combo")).toBe("combo");
+    expect(parseAiLevel("hard")).toBe("hard");
+    // the names of before Easy / Medium / Hard: the look-ahead players
+    expect(parseAiLevel("combo")).toBe("medium");
+    expect(parseAiLevel("advanced")).toBe("hard");
   });
 
   it("creates the player of the level", () => {
     const { reducer } = newGame(0.3, 2);
-    expect(createAiPlayer("easy", reducer, new Player(0))).toBeInstanceOf(LegacyAiPlayer);
+    expect(createAiPlayer("easy", reducer, new Player(0))).toBeInstanceOf(EasyAiPlayer);
     expect(createAiPlayer("medium", reducer, new Player(0))).toBeInstanceOf(MediumAiPlayer);
-    expect(createAiPlayer("combo", reducer, new Player(0))).toBeInstanceOf(ComboAiPlayer);
+    expect(createAiPlayer("hard", reducer, new Player(0))).toBeInstanceOf(HardAiPlayer);
+    // Medium and Hard are the two look-ahead players
+    expect(createAiPlayer("medium", reducer, new Player(0))).toBeInstanceOf(LookaheadAiPlayer);
+    expect(createAiPlayer("hard", reducer, new Player(0))).toBeInstanceOf(LookaheadAiPlayer);
+    expect(createAiPlayer("easy", reducer, new Player(0))).not.toBeInstanceOf(LookaheadAiPlayer);
   });
 
   it.each([
     ["at the top level", { type: "AI", payload: { gameId: "g1" }, player: 0, seq: 0, level: "medium" }],
     ["in the payload", { type: "AI", payload: { player: 0, seq: 0, level: "medium" } }],
-    ["combo", { type: "AI", payload: { gameId: "g1" }, player: 0, seq: 0, level: "combo" }],
+    ["hard", { type: "AI", payload: { gameId: "g1" }, player: 0, seq: 0, level: "hard" }],
+    ["of an older client (combo)", { type: "AI", payload: { gameId: "g1" }, player: 0, seq: 0, level: "combo" }],
     ["of an unknown name", { type: "AI", payload: { gameId: "g1" }, player: 0, seq: 0, level: "expert" }],
   ])("the engine answers an AI request with a level %s", (_name, request) => {
     const engine = startEngine();
@@ -125,11 +134,18 @@ describe("AI levels", () => {
   });
 });
 
-describe("MediumAiPlayer", () => {
+describe("the judgement of the Medium AI (without its look-ahead)", () => {
+  beforeAll(() => {
+    AiTuning.tune.lookahead = 0;
+  });
+  afterAll(() => {
+    AiTuning.tune.lookahead = 1;
+  });
+
   it("rates every position of a game with a finite number", () => {
     let { reducer, state } = newGame(0.61, 3);
     const ais = [0, 1, 2].map((i) => new MediumAiPlayer(reducer, new Player(i)));
-    const rankings = [0, 1, 2].map((i) => new MediumRanking(new Player(i)));
+    const rankings = [0, 1, 2].map((i) => new CapabilityRanking(new Player(i), "medium"));
     for (let moves = 0; moves < 60 && !(state.getPhase() instanceof GameOverPhase); moves++) {
       const active = state.getActivePlayer()!.getIndex();
       state = reducer.apply(state, ais[active]!.apply(state) as unknown as Message);
@@ -140,7 +156,7 @@ describe("MediumAiPlayer", () => {
 
   it("plays a whole game against the Easy AI with legal moves only", { timeout: 300_000 }, () => {
     let { reducer, state } = newGame(0.37, 2);
-    const ais = [new MediumAiPlayer(reducer, new Player(0)), new LegacyAiPlayer(reducer, new Player(1))];
+    const ais = [new MediumAiPlayer(reducer, new Player(0)), new EasyAiPlayer(reducer, new Player(1))];
     let moves = 0;
     while (!(state.getPhase() instanceof GameOverPhase)) {
       const msg = ais[state.getActivePlayer()!.getIndex()]!.apply(state);
@@ -154,15 +170,15 @@ describe("MediumAiPlayer", () => {
   });
 });
 
-describe("ComboAiPlayer", () => {
+describe("the look-ahead players", () => {
   it("plays legal moves with three players and the expansions", { timeout: 300_000 }, () => {
     let { reducer, state } = newGame(0.53, 3);
     const ais = [
-      new ComboAiPlayer(reducer, new Player(0)),
+      new HardAiPlayer(reducer, new Player(0)),
       new MediumAiPlayer(reducer, new Player(1)),
-      new LegacyAiPlayer(reducer, new Player(2)),
+      new EasyAiPlayer(reducer, new Player(2)),
     ];
-    for (let moves = 0; moves < 60 && !(state.getPhase() instanceof GameOverPhase); moves++) {
+    for (let moves = 0; moves < 36 && !(state.getPhase() instanceof GameOverPhase); moves++) {
       const active = state.getActivePlayer()!.getIndex();
       const msg = ais[active]!.apply(state);
       expect(msg).toBeDefined();

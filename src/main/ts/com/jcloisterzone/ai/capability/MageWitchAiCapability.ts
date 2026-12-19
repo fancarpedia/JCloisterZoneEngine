@@ -11,14 +11,14 @@ import type { AiCapability } from "./AiCapabilities.js";
  * The mage and the witch (elements `mage`, `witch`): the mage adds a point per tile to its city or
  * road, the witch halves it.
  *
- * easy   - no rating of its own: both change the points of the feature they stand on, and the core
- *          rates features by the points the engine counts for them. Moving and removing the
- *          two are moves of the search.
- *          The engine offers every tile of every open city and road; it makes no difference
- *          on which tile of a feature the figure stands, so one place per feature is searched
- *          ({@link figureOptions}).
- * medium - not defined: falls down to easy.
- * combo  - the look-ahead does not search where the opponent would move the mage or the witch.
+ * level 1 - no rating of its own: both change the points of the feature they stand on, and the core
+ *           rates features by the points the engine counts for them. Moving and removing the
+ *           two are moves of the search.
+ *           The engine offers every tile of every open city and road; it makes no difference
+ *           on which tile of a feature the figure stands, so one place per feature is searched
+ *           ({@link figureOptions}).
+ * level 2 - the look-ahead does not search where the opponent would move the mage or the witch.
+ * Easy plays level 1, Medium and Hard play level 2.
  */
 
 /** One place per feature of those a neutral figure may go to. */
@@ -43,12 +43,13 @@ export const MageWitchAiCapability: AiCapability = {
   id: "mage-witch",
   elements: ["mage", "witch"],
   levels: {
-    easy: {},
-    combo: {
+    1: {},
+    2: {
       lookahead: {
         keepOpponentOption: (state, msg) =>
           MAGE.keepOpponentOption!(state, msg) && WITCH.keepOpponentOption!(state, msg),
       },
     },
   },
+  players: { easy: 1, medium: 2, hard: 2 },
 };

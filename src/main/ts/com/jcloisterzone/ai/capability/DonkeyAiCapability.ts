@@ -12,16 +12,16 @@ import { AiTuning } from "./AiTuning.js";
  * The donkey of Village Life (element `donkey`): a neutral figure; the feature it stands on may
  * not be completed.
  *
- * easy   - one rating: a city or road under the donkey will not be completed while it stands
- *          there, so its owners lose a share of what completing it would add. So the donkey
- *          goes to the feature an opponent is about to finish, and off the AI's own.
- *          The engine offers every tile of the board, every turn. The donkey matters only
- *          where it blocks something: the tiles searched are the few with the biggest open
- *          features another player holds ({@link donkeyOptions}).
- *          Moving the donkey takes the place of a meeple that turn.
- * medium - not defined: falls down to easy.
- * combo  - the rating of easy; the look-ahead does not search where the opponent would move
- *          the donkey.
+ * level 1 - one rating: a city or road under the donkey will not be completed while it stands
+ *           there, so its owners lose a share of what completing it would add. So the donkey
+ *           goes to the feature an opponent is about to finish, and off the AI's own.
+ *           The engine offers every tile of the board, every turn. The donkey matters only
+ *           where it blocks something: the tiles searched are the few with the biggest open
+ *           features another player holds ({@link donkeyOptions}).
+ *           Moving the donkey takes the place of a meeple that turn.
+ * level 2 - the rating of level 1; the look-ahead does not search where the opponent would move
+ *           the donkey.
+ * Easy plays level 1, Medium and Hard play level 2.
  */
 
 /** How many tiles the donkey is tried on. */
@@ -97,10 +97,11 @@ export const DonkeyAiCapability: AiCapability = {
   id: "donkey",
   elements: ["donkey"],
   levels: {
-    easy: { terms: [{ order: 320, name: "donkey", rate: rateDonkey }] },
-    combo: {
+    1: { terms: [{ order: 320, name: "donkey", rate: rateDonkey }] },
+    2: {
       terms: [{ order: 320, name: "donkey", rate: rateDonkey }],
       lookahead: withoutOpponentFigure(Donkey as never),
     },
   },
+  players: { easy: 1, medium: 2, hard: 2 },
 };

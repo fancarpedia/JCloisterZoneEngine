@@ -3,12 +3,13 @@ import type { AiCapability } from "./AiCapabilities.js";
 /**
  * Gamblers' Luck (element `gamblersluck`, rule `gamblers-luck-mayor-table`).
  *
- * easy   - no rating of its own: the engine's scoring of the city covers it.
- * medium, combo - not defined: fall down to easy.
+ * level 1 - no rating of its own: the engine's scoring of the city covers it.
+ * Easy, Medium and Hard play level 1.
  */
 export const GamblersLuckAiCapability: AiCapability = {
   id: "gamblersluck",
   elements: ["gamblersluck"],
   rules: ["gamblers-luck-mayor-table"],
-  levels: { easy: {} },
+  levels: { 1: {} },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

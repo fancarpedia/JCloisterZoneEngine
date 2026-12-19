@@ -220,19 +220,19 @@ describe("the AI knows where a tower reaches", () => {
 });
 
 describe("the AI plays towers", () => {
-  it("is offered for tower games: easy plays them at easy, medium and combo at medium", () => {
-    const tower = (level: "easy" | "medium" | "combo") => {
+  it("is offered for tower games: easy plays level 1 of the towers, medium and hard level 2", () => {
+    const tower = (level: AiLevel) => {
       const s = AiCapabilities.support({ "small-follower": 7, farmers: true, tower: 1, "black-tower": 1 }, {}, level);
       expect(s.ok).toBe(true);
       return s.capabilities.find((c) => c.id === "tower")!.level;
     };
-    expect(tower("easy")).toBe("easy");
-    expect(tower("medium")).toBe("medium");
-    expect(tower("combo")).toBe("medium"); // no combo level of its own: falls down
+    expect(tower("easy")).toBe(1);
+    expect(tower("medium")).toBe(2);
+    expect(tower("hard")).toBe(2);
     expect(AiCapabilities.manifest().elements).toEqual(expect.arrayContaining(["tower", "black-tower"]));
   });
 
-  for (const level of ["easy", "medium", "combo"]) {
+  for (const level of ["easy", "medium", "hard"]) {
     it(`${level}: captures a lone opponent follower with the tower tile it just drew`, () => {
       // Alice (scripted) puts a monk on (1,0); Bob (the AI) draws a tower foundation
       const g = new Game({ start: [L(0, 0)], draws: ["BA/L", "TO/F"] });
@@ -314,10 +314,10 @@ describe("whole games with towers: every move the AI picks is legal", () => {
   const count = (moves: Array<{ type: string }>, type: string) => moves.filter((m) => m.type === type).length;
 
   // one full game per level and expansion is enough here (a game takes about half a minute):
-  // easy with The Tower, medium with the Black Tower
+  // easy with The Tower, the judgement of medium (without its look-ahead) with the Black Tower
   for (const [level, config] of [["easy", "tower"], ["medium", "blacktower"]] as Array<[AiLevel, string]>) {
     it(`${level}, ${config}: plays to the end, captures and pays ransom`, { timeout: 600_000 }, async () => {
-      const game = await playAiGame(config, [level, level], 1);
+      const game = await playAiGame(config, [level, level], 1, { lookahead: false });
       expect(game.over).toBe(true);
       expect(count(game.moves, "PLACE_TOKEN")).toBeGreaterThan(0);
       expect(count(game.moves, "CAPTURE_FOLLOWER")).toBeGreaterThan(0);
@@ -325,8 +325,8 @@ describe("whole games with towers: every move the AI picks is legal", () => {
     });
   }
   // the look-ahead is slow: the first turns only
-  it("combo, blacktower: plays its first moves", { timeout: 600_000 }, async () => {
-    const game = await playAiGame("blacktower", ["combo", "easy"], 1, { maxMoves: 24 });
+  it("medium with its look-ahead, blacktower: plays its first moves", { timeout: 600_000 }, async () => {
+    const game = await playAiGame("blacktower", ["medium", "easy"], 1, { maxMoves: 24 });
     expect(game.moves.length).toBe(24);
   });
 });

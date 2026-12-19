@@ -1,4 +1,4 @@
-// Smoke test for the engine-side AI (LegacyAiPlayer). There is no Java golden for AI
+// Smoke test for the engine-side AI (EasyAiPlayer). There is no Java golden for AI
 // (no `.jcz` sends an AI message), so this verifies the AI subsystem end-to-end: the
 // Engine answers an AI request with a legal move for the active player, and that move
 // round-trips back through the engine (the reverse MessageParser.toWire serialization
@@ -14,7 +14,7 @@ setDomParserFactory(() => new DOMParser() as unknown as XmlDOMParser);
 
 const REPO = process.cwd();
 
-describe("engine-side AI (LegacyAiPlayer)", () => {
+describe("engine-side AI (EasyAiPlayer)", () => {
   it("computes a legal move for the active player and round-trips it", () => {
     const jcz = JSON.parse(
       readFileSync(join(REPO, "engine-tests/basic/city-and-road-scoring.jcz"), "utf8"),

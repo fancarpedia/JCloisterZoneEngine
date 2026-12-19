@@ -10,11 +10,11 @@ import { AiTuning } from "./AiTuning.js";
  * place of drawing a tile, and once more after the last tile), and the search rates it like any
  * tile - what it completes around it, and its own monastery.
  *
- * easy   - one rating: an abbey still in the supply is worth something, because placing it costs
- *          the tile the player would have drawn. So it is kept until it earns more than an
- *          ordinary turn. The value falls to nothing as the tiles run out - in the round after
- *          the last tile every hole that earns anything is taken.
- * medium, combo - not defined: fall down to easy.
+ * level 1 - one rating: an abbey still in the supply is worth something, because placing it costs
+ *           the tile the player would have drawn. So it is kept until it earns more than an
+ *           ordinary turn. The value falls to nothing as the tiles run out - in the round after
+ *           the last tile every hole that earns anything is taken.
+ * Easy, Medium and Hard play level 1.
  */
 
 AiTuning.define({
@@ -38,5 +38,6 @@ function rateAbbeys(ctx: AiContext): number {
 export const AbbeyAiCapability: AiCapability = {
   id: "abbey",
   elements: ["abbey"],
-  levels: { easy: { terms: [{ order: 110, name: "abbey", rate: rateAbbeys }] } },
+  levels: { 1: { terms: [{ order: 110, name: "abbey", rate: rateAbbeys }] } },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

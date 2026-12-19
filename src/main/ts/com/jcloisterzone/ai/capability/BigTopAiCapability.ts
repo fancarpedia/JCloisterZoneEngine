@@ -13,10 +13,10 @@ import { AiTuning } from "./AiTuning.js";
  * the game ends, an animal token is turned over and every follower on the nine tiles around
  * it scores the token's value.
  *
- * easy   - one rating: a follower next to the big top is worth a share of the average token
- *          still unused (it may have gone home before the big top leaves). So the AI likes a
- *          follower near the big top, and a circus tile placed next to its own followers.
- * medium, combo - not defined: fall down to easy.
+ * level 1 - one rating: a follower next to the big top is worth a share of the average token
+ *           still unused (it may have gone home before the big top leaves). So the AI likes a
+ *           follower near the big top, and a circus tile placed next to its own followers.
+ * Easy, Medium and Hard play level 1.
  */
 
 AiTuning.define({
@@ -48,5 +48,6 @@ function rateBigTop(ctx: AiContext): number {
 export const BigTopAiCapability: AiCapability = {
   id: "big-top",
   elements: ["big-top"],
-  levels: { easy: { terms: [{ order: 190, name: "big-top", rate: rateBigTop }] } },
+  levels: { 1: { terms: [{ order: 190, name: "big-top", rate: rateBigTop }] } },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

@@ -20,22 +20,22 @@ import { AiTuning } from "./AiTuning.js";
  * The search cannot know the token that will be drawn (it sees a draw, not the draw), so the
  * choice is made by what a flock on the board is worth:
  *
- * easy   - one rating: a flock on the board is worth a good half of its sheep (the wolf may
- *          come, the field may not grow again), and less and less over the last turns. So the
- *          AI lets a small flock grow and brings a bigger one home, and a shepherd does not
- *          take the place of a follower that earns more. Measured: a flock rated near its full
- *          sheep was left out too long and lost (37 % against scoring every flock at once);
- *          these weights gave 56 %.
- * medium - the choice between one more sheep and bringing the flock home is made by the bag,
- *          not by the search (which sees the token it would draw, and so knows more than a
- *          player may): the flock grows while the sheep it can expect to gain outweigh the
- *          sheep the wolf would take, and
- *          it is brought home over the last turns ({@link flockChoice}). The rating is that of
- *          easy.
- *          Measured against medium deciding by the search (60 games each): growing up to the
- *          bag's break-even size 50.8 % and +2.2 points - as strong, without seeing the token;
- *          up to a quarter of it 41.7 %, half 46.7 %, twice 40.8 %.
- * combo  - not defined: falls down to medium.
+ * level 1 - one rating: a flock on the board is worth a good half of its sheep (the wolf may
+ *           come, the field may not grow again), and less and less over the last turns. So the
+ *           AI lets a small flock grow and brings a bigger one home, and a shepherd does not
+ *           take the place of a follower that earns more. Measured: a flock rated near its full
+ *           sheep was left out too long and lost (37 % against scoring every flock at once);
+ *           these weights gave 56 %.
+ * level 2 - the choice between one more sheep and bringing the flock home is made by the bag,
+ *           not by the search (which sees the token it would draw, and so knows more than a
+ *           player may): the flock grows while the sheep it can expect to gain outweigh the
+ *           sheep the wolf would take, and
+ *           it is brought home over the last turns ({@link flockChoice}). The rating is that of
+ *           level 1.
+ *           Measured against level 2 deciding by the search (60 games each): growing up to the
+ *           bag's break-even size 50.8 % and +2.2 points - as strong, without seeing the token;
+ *           up to a quarter of it 41.7 %, half 46.7 %, twice 40.8 %.
+ * Easy plays level 1, Medium and Hard play level 2.
  */
 
 const SHEEP_CLS = SheepCapability as unknown as ClassToken<Capability<SheepCapabilityModel>>;
@@ -47,17 +47,17 @@ AiTuning.define({
 });
 
 AiTuning.define({
-  flockMargin: 1.0, // medium: the share of the bag's break-even flock size up to which it grows
+  flockMargin: 1.0, // level 2: the share of the bag's break-even flock size up to which it grows
 });
 
 /**
  * Medium: grow the flock (true) or score it (false), by what is left in the bag.
  * One more draw gains the average sheep token with the odds of no wolf, and loses the whole
  * flock with the odds of the wolf: it pays while the flock is smaller than
- * (1 - wolf) * average / wolf. null: the level does not decide (easy, or the experiment switch).
+ * (1 - wolf) * average / wolf. null: the level does not decide (level 1, or the experiment switch).
  */
-export function flockChoice(state: GameState, action: FlockAction, level: AiLevel): boolean | null {
-  if (level === "easy" || AiTuning.off.has("shepherd-medium")) return null;
+export function flockChoice(state: GameState, action: FlockAction, level: number): boolean | null {
+  if (level < 2 || AiTuning.off.has("shepherd-medium")) return null;
   const capability = state.getCapabilities().get(SheepCapability);
   if (capability === null) return null;
   const bag = capability.getBagConent(state);
@@ -111,8 +111,9 @@ export const ShepherdAiCapability: AiCapability = {
   id: "shepherd",
   elements: ["shepherd"],
   levels: {
-    easy: { terms: [{ order: 180, name: "shepherd", rate: rateFlocks }] },
-    // the same rating; what medium adds is the flock's choice (flockChoice, asked by AiPlayer)
-    medium: { terms: [{ order: 180, name: "shepherd", rate: rateFlocks }] },
+    1: { terms: [{ order: 180, name: "shepherd", rate: rateFlocks }] },
+    // the same rating; what level 2 adds is the flock's choice (flockChoice, asked by AiPlayer)
+    2: { terms: [{ order: 180, name: "shepherd", rate: rateFlocks }] },
   },
+  players: { easy: 1, medium: 2, hard: 2 },
 };

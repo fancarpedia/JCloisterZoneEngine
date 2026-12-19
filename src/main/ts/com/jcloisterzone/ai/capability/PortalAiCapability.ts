@@ -26,8 +26,8 @@ import { ringmasterSpaces } from "./RingmasterAiCapability.js";
  *    spaces score more; with the big top, the places next to it;
  *  - with none of these: one place of a feature is enough to rate the placement.
  *
- * easy   - no rating of its own: `portalOptions` is the list of places the search looks at.
- * medium, combo - not defined: fall down to easy.
+ * level 1 - no rating of its own: `portalOptions` is the list of places the search looks at.
+ * Easy, Medium and Hard play level 1.
  */
 
 /** The places a follower may go to through the portal that are worth rating (see above). The
@@ -89,5 +89,6 @@ export function portalOptions(state: GameState, action: MeepleAction): Set<Featu
 export const PortalAiCapability: AiCapability = {
   id: "portal",
   elements: ["portal"],
-  levels: { easy: {} },
+  levels: { 1: {} },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

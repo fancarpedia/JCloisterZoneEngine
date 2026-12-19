@@ -7,10 +7,10 @@ import { AiTuning } from "./AiTuning.js";
 /**
  * The builder (element `builder`).
  *
- * easy   - no rating of its own: the builder is placed only by accident.
- * medium - standing on an open own feature is worth something: it promises double turns while
- *          the feature grows.
- * combo  - not defined: falls down to medium.
+ * level 1 - no rating of its own: the builder is placed only by accident.
+ * level 2 - standing on an open own feature is worth something: it promises double turns while
+ *           the feature grows.
+ * Easy plays level 1, Medium and Hard play level 2.
  */
 
 function rateBuilders(ctx: AiContext): number {
@@ -35,14 +35,15 @@ function rateBuilders(ctx: AiContext): number {
   return r;
 }
 
-const easy: AiCapabilityLevel = {};
+const level1: AiCapabilityLevel = {};
 
-const medium: AiCapabilityLevel = {
+const level2: AiCapabilityLevel = {
   terms: [{ order: 80, name: "builder", rate: rateBuilders }],
 };
 
 export const BuilderAiCapability: AiCapability = {
   id: "builder",
   elements: ["builder"],
-  levels: { easy, medium },
+  levels: { 1: level1, 2: level2 },
+  players: { easy: 1, medium: 2, hard: 2 },
 };

@@ -3,11 +3,12 @@ import type { AiCapability } from "./AiCapabilities.js";
 /**
  * Family Feud (element `families`): cities of two different families may not be joined.
  *
- * easy   - no rating of its own: the engine does not offer the forbidden placements.
- * medium, combo - not defined: fall down to easy.
+ * level 1 - no rating of its own: the engine does not offer the forbidden placements.
+ * Easy, Medium and Hard play level 1.
  */
 export const FamiliesAiCapability: AiCapability = {
   id: "families",
   elements: ["families"],
-  levels: { easy: {} },
+  levels: { 1: {} },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

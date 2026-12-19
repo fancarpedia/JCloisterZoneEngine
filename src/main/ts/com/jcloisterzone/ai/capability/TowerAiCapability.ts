@@ -34,17 +34,17 @@ import { AiTuning } from "./AiTuning.js";
  *  - ransom (3 points, once a turn) is not a player action of the engine: the capability adds
  *    it to the moves (`options`).
  *
- * easy   - the three simple ratings: a prisoner is worth something to the jailer and costs its
- *          owner; a follower in the reach of a tower is in danger (by what it stands to lose);
- *          a floor in the supply is worth a little, so it is not thrown away.
- * medium - the same three, judged finer: the danger of a follower by how likely the capture is
- *          (how many towers reach it, how many floors the opponents have left) and by what its
- *          owner really loses without it (the majority, or only a spare follower); a prisoner
- *          without counting the missing follower twice (medium's supply rating already does);
- *          the last floors worth more than the first, so some are kept for the end; a follower
- *          on top of a tower costs a follower for the rest of the game, so a white floor is
- *          preferred to close a tower.
- * combo  - not defined: falls down to medium.
+ * level 1 - the three simple ratings: a prisoner is worth something to the jailer and costs its
+ *           owner; a follower in the reach of a tower is in danger (by what it stands to lose);
+ *           a floor in the supply is worth a little, so it is not thrown away.
+ * level 2 - the same three, judged finer: the danger of a follower by how likely the capture is
+ *           (how many towers reach it, how many floors the opponents have left) and by what its
+ *           owner really loses without it (the majority, or only a spare follower); a prisoner
+ *           without counting the missing follower twice (level 2's supply rating already does);
+ *           the last floors worth more than the first, so some are kept for the end; a follower
+ *           on top of a tower costs a follower for the rest of the game, so a white floor is
+ *           preferred to close a tower.
+ * Easy plays level 1, Medium and Hard play level 2.
  */
 
 const T = TowerCapability.TowerToken;
@@ -58,7 +58,7 @@ AiTuning.define({
   towerThreatMin: 1.0, // the least a threatened follower stands to lose (itself)
   towerFloor: 0.4, // a regular or black floor in the supply
   towerWhiteFloor: 0.3, // a white floor in the supply
-  // medium
+  // level 2
   towerMPrisoner: 1.5, // a prisoner, for the jailer
   towerMPrisonerOwn: 1.5, // a prisoner, for its owner, on top of the supply rating
   towerMThreatOwn: 0.5, // share of my threatened follower's stake, times the odds of the capture
@@ -217,7 +217,7 @@ function ransomOptions(state: GameState, player: Player): ReplayableMessage[] {
   return result;
 }
 
-// ---------------------------------------------------------------- easy
+// ---------------------------------------------------------------- level 1
 
 /** A prisoner: the jailer can expect the ransom, the owner misses a follower (or 3 points).
  *  Worth less as the game ends: a prisoner held at the end scores nothing. */
@@ -311,15 +311,15 @@ function rateTowersEasy(ctx: AiContext): number {
   return r;
 }
 
-const easy: AiCapabilityLevel = {
+const level1: AiCapabilityLevel = {
   options: ransomOptions,
   terms: [{ order: 100, name: "tower", rate: rateTowersEasy }],
 };
 
-// ---------------------------------------------------------------- medium
+// ---------------------------------------------------------------- level 2
 
 /** The prisoner again, but the follower missing from its owner's supply is already rated by
- *  medium's supply curve (an empty supply is very expensive there): here only the ransom. */
+ *  level 2's supply curve (an empty supply is very expensive there): here only the ransom. */
 function ratePrisonersMedium(ctx: AiContext): number {
   const model = prisons(ctx.state);
   if (model === null) return 0.0;
@@ -449,7 +449,7 @@ function rateClosersMedium(ctx: AiContext, map: TowerMap): number {
 
 function rateTowersMedium(ctx: AiContext): number {
   if (AiTuning.off.has("tower")) return 0.0;
-  // EXPERIMENT ONLY: medium's tower rating switched back to easy's
+  // EXPERIMENT ONLY: level 2's tower rating switched back to level 1's
   if (AiTuning.off.has("tower-medium")) return rateTowersEasy(ctx);
   const map = new TowerMap(ctx.state);
   let r = 0.0;
@@ -460,7 +460,7 @@ function rateTowersMedium(ctx: AiContext): number {
   return r;
 }
 
-const medium: AiCapabilityLevel = {
+const level2: AiCapabilityLevel = {
   options: ransomOptions,
   terms: [{ order: 100, name: "tower", rate: rateTowersMedium }],
 };
@@ -468,5 +468,6 @@ const medium: AiCapabilityLevel = {
 export const TowerAiCapability: AiCapability = {
   id: "tower",
   elements: ["tower", "black-tower"],
-  levels: { easy, medium },
+  levels: { 1: level1, 2: level2 },
+  players: { easy: 1, medium: 2, hard: 2 },
 };

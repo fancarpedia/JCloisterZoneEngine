@@ -7,8 +7,8 @@ import { finalScoringTerm } from "./FinalScoringAi.js";
  * Kingdoms (element `kingdom-palace`): a palace makes a city of its player a capital; a completed
  * capital scores the completed cities around its fields at the end.
  *
- * easy   - one rating: a kingdom is worth what the final scoring pays for it now.
- * medium, combo - not defined: fall down to easy.
+ * level 1 - one rating: a kingdom is worth what the final scoring pays for it now.
+ * Easy, Medium and Hard play level 1.
  */
 
 AiTuning.define({
@@ -19,6 +19,7 @@ export const KingdomPalaceAiCapability: AiCapability = {
   id: "kingdom-palace",
   elements: ["kingdom-palace"],
   levels: {
-    easy: { terms: [finalScoringTerm(280, "kingdom-palace", KingdomPalaceCapability as never, "kingdom-palace", "kingdomKeep")] },
+    1: { terms: [finalScoringTerm(280, "kingdom-palace", KingdomPalaceCapability as never, "kingdom-palace", "kingdomKeep")] },
   },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

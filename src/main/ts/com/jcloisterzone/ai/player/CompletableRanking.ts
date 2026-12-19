@@ -4,7 +4,7 @@ import type { Player } from "../../Player.js";
 import type { Completable } from "../../feature/Completable.js";
 import type { GameState } from "../../game/state/GameState.js";
 
-/** Per-completable-feature scoring snapshot used by {@link LegacyRanking}. */
+/** Per-completable-feature scoring snapshot used by the core AiCapability. */
 export class CompletableRanking {
   private readonly feature: Completable;
   private readonly incompletePoints: number;

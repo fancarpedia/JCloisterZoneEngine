@@ -49,7 +49,8 @@ import { AiCapabilities } from "./capability/index.js";
 /** Base for engine-side AI players: picks a move for the active player.
  *  Port of Java's `AiPlayer extends Function1<GameState, ReplayableMessage>`. */
 export abstract class AiPlayer {
-  /** The level this player plays at: it picks the level of every AiCapability of the game. */
+  /** Which AI player this is (easy, medium, hard): every AiCapability of the game says which of
+   *  its levels that player plays. */
   protected readonly level: AiLevel;
   private assembly: AiAssembly | null = null;
 
@@ -57,7 +58,7 @@ export abstract class AiPlayer {
     this.level = level;
   }
 
-  /** The AiCapabilities of the game at this player's level (a player serves one game). */
+  /** The AiCapabilities of the game at the levels this player plays (a player serves one game). */
   protected getAssembly(state: GameState): AiAssembly {
     if (this.assembly === null) this.assembly = AiCapabilities.assemble(state, this.level);
     return this.assembly;
@@ -150,8 +151,8 @@ export abstract class AiPlayer {
         return Vector.of(new ShepherdPlacementConfirmMessage() as unknown as ReplayableMessage);
       }
       if (action instanceof FlockAction) {
-        // medium and combo decide by the bag; easy lets the search rate both
-        const grow = flockChoice(state, action, this.level);
+        // level 2 of the shepherd decides by the bag; level 1 lets the search rate both
+        const grow = flockChoice(state, action, this.getAssembly(state).levelOf("shepherd"));
         if (grow !== null) {
           const option = grow ? FlockMessage.FlockOption.EXPAND : FlockMessage.FlockOption.SCORE;
           return Vector.of(new FlockMessage(option) as unknown as ReplayableMessage);

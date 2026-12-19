@@ -19,7 +19,7 @@ import { Follower } from "./Follower.js";
  *
  * Extends Follower directly, NOT SmallFollower: Phantom and Ringmaster do that, and several
  * places test `constructor === SmallFollower` exactly (Player.getMeepleFromSupply,
- * LegacyRanking) — subclassing it would make a Mini read as a plain follower there.
+ * the core AiCapability) — subclassing it would make a Mini read as a plain follower there.
  *
  * Otherwise a Mini is an ordinary follower: it is scored, eaten, captured, ransomed and exchanged
  * like any other, always returning to its owner's supply. Majorities go through getPower, so an

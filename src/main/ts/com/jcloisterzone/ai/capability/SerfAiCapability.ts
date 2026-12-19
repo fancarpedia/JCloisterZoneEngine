@@ -7,9 +7,9 @@ import { finalScoringTerm } from "./FinalScoringAi.js";
  * The Serf of Cleric and Serf (element `serf`, rule `serf-variant`): the tile goes to the best barn,
  * or without barns to the largest farm.
  *
- * easy   - one rating: the Serf is worth what the final scoring pays for it now, less while the game
- *          is young.
- * medium, combo - not defined: fall down to easy.
+ * level 1 - one rating: the Serf is worth what the final scoring pays for it now, less while the game
+ *           is young.
+ * Easy, Medium and Hard play level 1.
  */
 
 AiTuning.define({
@@ -21,6 +21,7 @@ export const SerfAiCapability: AiCapability = {
   elements: ["serf"],
   rules: ["serf-variant"],
   levels: {
-    easy: { terms: [finalScoringTerm(270, "serf", SerfCapability as never, "serf", "serfKeep")] },
+    1: { terms: [finalScoringTerm(270, "serf", SerfCapability as never, "serf", "serfKeep")] },
   },
+  players: { easy: 1, medium: 1, hard: 1 },
 };
