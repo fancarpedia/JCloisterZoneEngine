@@ -12,6 +12,8 @@
 //
 // Modes (mirrors the jar):
 //   jcz-engine --version          → print version and exit
+//   jcz-engine --ai-capabilities  → print what the AI plays (the AiCapabilities manifest, JSON)
+//                                   and exit; released beside the bundle as ai-capabilities.json
 //   jcz-engine                    → stdin/stdout pipe (default; what `spawn` uses)
 //   jcz-engine -p <port>          → TCP socket server (matches SocketEngine)
 //
@@ -25,12 +27,18 @@ import { createServer, type Socket } from "node:net";
 import { DOMParser } from "@xmldom/xmldom";
 import { setDomParserFactory, type XmlDOMParser } from "../com/jcloisterzone/XmlUtils.js";
 import { Engine } from "../com/jcloisterzone/engine/Engine.js";
+import { AiCapabilities } from "../com/jcloisterzone/ai/capability/index.js";
 import { ENGINE_VERSION } from "../version.js";
 
 const VERSION = "jcloisterzone-engine-ts " + ENGINE_VERSION;
 
 if (process.argv.includes("--version")) {
   process.stdout.write(VERSION + "\n");
+  process.exit(0);
+}
+
+if (process.argv.includes("--ai-capabilities")) {
+  process.stdout.write(JSON.stringify({ engine: ENGINE_VERSION, ...AiCapabilities.manifest() }, null, 2) + "\n");
   process.exit(0);
 }
 

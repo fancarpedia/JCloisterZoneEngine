@@ -56,6 +56,9 @@ jobs:
       - name: Attach bundle to the release
         uses: softprops/action-gh-release@v2
         with:
-          files: bundle/jcz-engine.js
+          # ai-capabilities.json: what the AI of this engine plays, read by the client
+          files: |
+            bundle/jcz-engine.js
+            bundle/ai-capabilities.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

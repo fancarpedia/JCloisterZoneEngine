@@ -1,0 +1,52 @@
+import type { ClassToken } from "../../../../lang/Class.js";
+import { Position } from "../../board/Position.js";
+import { Follower } from "../../figure/Follower.js";
+import { BigTopCapability } from "../../game/capability/BigTopCapability.js";
+import type { AiCapability } from "./AiCapabilities.js";
+import type { AiContext } from "./AiContext.js";
+import { AiTuning } from "./AiTuning.js";
+
+/**
+ * The big top of Under the Big Top (element `big-top`).
+ *
+ * The big top stands on the last circus tile placed. When it leaves (the next circus tile) or
+ * the game ends, an animal token is turned over and every follower on the nine tiles around
+ * it scores the token's value.
+ *
+ * easy   - one rating: a follower next to the big top is worth a share of the average token
+ *          still unused (it may have gone home before the big top leaves). So the AI likes a
+ *          follower near the big top, and a circus tile placed next to its own followers.
+ * medium, combo - not defined: fall down to easy.
+ */
+
+AiTuning.define({
+  bigTopShare: 0.6, // odds that a follower next to the big top is still there when it scores
+});
+
+function rateBigTop(ctx: AiContext): number {
+  // EXPERIMENT ONLY
+  if (AiTuning.off.has("big-top")) return 0.0;
+  const pos = ctx.state.getNeutralFigures().getBigTopDeployment();
+  if (pos === null) return 0.0;
+  const capability = ctx.state.getCapabilities().get(BigTopCapability as unknown as ClassToken<BigTopCapability>);
+  if (capability === null) return 0.0;
+  const tokens = capability.getUnusedTokens(ctx.state);
+  if (tokens.length === 0) return 0.0;
+  let sum = 0;
+  for (const token of tokens) sum += token.points;
+  const value = AiTuning.tune.bigTopShare! * (sum / tokens.length);
+  let r = 0.0;
+  for (const t of ctx.state.getDeployedMeeples()) {
+    if (!(t._1 instanceof Follower)) continue;
+    const p: Position = t._2.getPosition();
+    if (Math.abs(p.x - pos.x) > 1 || Math.abs(p.y - pos.y) > 1) continue;
+    r += ctx.ptsforPlayer(t._1.getPlayer(), value);
+  }
+  return r;
+}
+
+export const BigTopAiCapability: AiCapability = {
+  id: "big-top",
+  elements: ["big-top"],
+  levels: { easy: { terms: [{ order: 190, name: "big-top", rate: rateBigTop }] } },
+};

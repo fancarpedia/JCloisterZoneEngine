@@ -1,0 +1,46 @@
+import { TradeGoodsCapability } from "../../game/capability/TradeGoodsCapability.js";
+import type { AiCapability, AiCapabilityLevel } from "./AiCapabilities.js";
+import type { AiContext } from "./AiContext.js";
+import { AiTuning } from "./AiTuning.js";
+
+/**
+ * Trade goods (element `traders`): 10 points at the end for the most tokens of each kind.
+ *
+ * easy   - no rating of its own (the tokens are collected by accident).
+ * medium - early a lead is worth a part of the 10 points (it can still be caught up), at the
+ *          end the whole 10 - or nothing.
+ * combo  - not defined: falls down to medium.
+ */
+
+function rateTradeGoods(ctx: AiContext): number {
+  if (AiTuning.off.has("goods")) return 0.0;
+  if (!ctx.state.hasCapability(TradeGoodsCapability)) return 0.0;
+  const ps = ctx.state.getPlayers();
+  const early = ctx.timeFactor(12);
+  let r = 0.0;
+  for (const goods of TradeGoodsCapability.TradeGoods.values()) {
+    const mine = ps.getPlayerTokenCount(ctx.me.getIndex(), goods);
+    let theirs = 0;
+    for (const player of ps.getPlayers()) {
+      if (player.getIndex() === ctx.me.getIndex()) continue;
+      theirs = Math.max(theirs, ps.getPlayerTokenCount(player.getIndex(), goods));
+    }
+    const lead = mine - theirs;
+    const now = Math.max(-10, Math.min(10, 2.5 * lead));
+    const final = lead > 0 ? 10 : lead < 0 ? -10 : 0;
+    r += early * now + (1 - early) * final;
+  }
+  return r;
+}
+
+const easy: AiCapabilityLevel = {};
+
+const medium: AiCapabilityLevel = {
+  terms: [{ order: 90, name: "goods", rate: rateTradeGoods }],
+};
+
+export const TradersAiCapability: AiCapability = {
+  id: "traders",
+  elements: ["traders"],
+  levels: { easy, medium },
+};

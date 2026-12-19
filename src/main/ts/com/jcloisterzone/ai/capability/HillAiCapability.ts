@@ -1,0 +1,19 @@
+import type { AiCapability } from "./AiCapabilities.js";
+
+/**
+ * Hills of Hills & Sheep (element `hill`), with both values of the rule `hill-tiebreaker`.
+ *
+ * A hill tile hides another tile under it and breaks ties: a follower on a hill wins a tied
+ * feature.
+ *
+ * easy   - no rating of its own. The points the AI expects from a feature are counted by the
+ *          powers of the followers on it, so a tie a hill would break is still rated as shared:
+ *          the AI plays hills legally, but does not go for the tie on purpose.
+ * medium, combo - not defined: fall down to easy.
+ */
+export const HillAiCapability: AiCapability = {
+  id: "hill",
+  elements: ["hill"],
+  rules: ["hill-tiebreaker"],
+  levels: { easy: {} },
+};

@@ -1,0 +1,359 @@
+import { type Map as VMap } from "../../../../io/vavr/Map.js";
+import { Tuple2 } from "../../../../io/vavr/Tuple.js";
+import { Edge } from "../../board/Edge.js";
+import { Location } from "../../board/Location.js";
+import { Position } from "../../board/Position.js";
+import { Rotation } from "../../board/Rotation.js";
+import { City } from "../../feature/City.js";
+import { type Completable, isInstanceOfCompletable } from "../../feature/Completable.js";
+import { CompletableFeature } from "../../feature/CompletableFeature.js";
+import { MonasticFeature } from "../../feature/MonasticFeature.js";
+import { Road } from "../../feature/Road.js";
+import { MiniFollower } from "../../figure/MiniFollower.js";
+import { SmallFollower } from "../../figure/SmallFollower.js";
+import type { Player } from "../../Player.js";
+import { CompletableRanking } from "../player/CompletableRanking.js";
+import type { AiCapability, AiCapabilityLevel, AiTerm } from "./AiCapabilities.js";
+import type { AiContext } from "./AiContext.js";
+import { AiTuning } from "./AiTuning.js";
+
+/**
+ * The core of every game: cities, roads, monasteries, the followers and their supply, the
+ * points on the board.
+ *
+ * easy   - the legacy heuristic (port of Java's `ai/player/LegacyRanking`): own points and
+ *          prospects for me, the opponents' against me.
+ * medium - the ratings a decent human player would not get wrong:
+ *          - monasteries: easy takes every monastery as certain to be completed (9 points the
+ *            moment a monk is placed). Here it is worth its tiles plus the neighbours that can
+ *            still be expected, and open monasteries count towards the "too many open features"
+ *            penalty (dead in easy);
+ *          - followers: the supply is worth more the emptier it is (running out early loses
+ *            games), and nothing at the very end, when every follower left in the supply is a
+ *            wasted point;
+ *          - three and more players: an opponent's point is not worth a full point of mine -
+ *            the leader among the opponents counts most (easy plays every game as a duel
+ *            against everybody).
+ * combo  - not defined: falls down to medium.
+ *
+ * The order of the terms is the order the legacy ranking summed them in. Keep it: another
+ * order rounds differently and can flip a tie between two moves.
+ */
+
+export const OPEN_ROAD_PENALTY = [0.0, 1.0, 2.5, 4.5, 7.5, 10.5, 14.5, 19.0, 29.0];
+export const OPEN_CITY_PENALTY = [0.0, 0.5, 1.5, 3.0, 5.0, 8.0, 12.0, 17.0, 27.0];
+export const OPEN_CLOISTER_PENALTY = [0.0, 0.0, 0.4, 0.8, 1.2, 2.0, 4.0, 7.0, 11.0];
+
+AiTuning.define({
+  supply: 1.0, // scale of the follower-supply values
+  risk: 1.0, // scale of the open road / city / monastery penalties
+  closed: 0.8, // share of the not yet certain points that is counted (easy: 0.8)
+});
+
+// ---------------------------------------------------------------- easy
+
+function ratePoints(ctx: AiContext): number {
+  let r = 0.0;
+  const ps = ctx.state.getPlayers();
+  const score = ps.getScore();
+  for (const player of ps.getPlayers()) {
+    r += ctx.ptsforPlayer(player, score.get(player.getIndex()));
+  }
+  return r;
+}
+
+/** Every completable feature: what it promises its owners, and a penalty for followers on
+ *  features that will hardly be completed. Other capabilities add to the same sum at
+ *  "features" (the farmers: their fields). */
+function rateUnfinishedFeatures(ctx: AiContext): number {
+  let r = 0.0;
+  for (const feature of ctx.state.getFeatures()) {
+    if (!isInstanceOfCompletable(feature)) continue;
+    const completable = feature as unknown as Completable;
+    const cr = new CompletableRanking(ctx.state, completable);
+    ctx.completables.set(completable as unknown as object, cr);
+    let fr = 0.0;
+    if (completable instanceof CompletableFeature) {
+      const cf = completable as CompletableFeature<never>;
+      for (const edge of cf.getOpenEdges()) {
+        ctx.edges = ctx.edges.put(edge, cr);
+      }
+      ctx.occupiedCompletables.push(cr);
+    }
+    const prob = ctx.completeProbability(completable);
+    cr.setProbability(prob);
+    let penalty: Tuple2<number, number> | null = null;
+    if (prob < 0.0001) penalty = new Tuple2(12.0, 3.0);
+    else if (prob < 0.2) penalty = new Tuple2(3.0, 0.75);
+    else if (prob < 0.55) penalty = new Tuple2(1.2, 0.3);
+
+    if (ctx.remainingTurns > 7 && penalty !== null) {
+      for (const follower of completable.getFollowers(ctx.state)) {
+        if (follower.getPlayer().getIndex() === ctx.me.getIndex()) fr -= penalty._1;
+        else fr += penalty._2;
+      }
+    }
+    const points = ctx.completablePoints(cr);
+    for (const player of cr.getOwners()) {
+      fr += ctx.ptsforPlayer(player, points);
+    }
+    r += fr;
+  }
+  return ctx.fold("features", r);
+}
+
+/** How many open roads and cities the player owns alone. */
+function countOpen(ctx: AiContext, player: Player): { roads: number; cities: number } {
+  let roads = 0,
+    cities = 0;
+  for (const cr of ctx.occupiedCompletables) {
+    const owners = cr.getOwners();
+    if (owners.size() !== 1) continue;
+    if (owners.head().getIndex() !== player.getIndex()) continue;
+    if (cr.getFeature() instanceof Road) roads += 1;
+    else if (cr.getFeature() instanceof City) cities += 1;
+  }
+  return { roads, cities };
+}
+
+/** Too many open features at once: the followers are stuck. Other capabilities add their
+ *  penalty to the player's sum at "open" (the farmers: the fields). */
+function rateOpenFeatures(ctx: AiContext): number {
+  let r = 0.0;
+  for (const player of ctx.state.getPlayers().getPlayers()) {
+    const { roads, cities } = countOpen(ctx, player);
+    const cloisters = 0;
+    let pr = 0.0;
+    pr -= OPEN_ROAD_PENALTY[roads];
+    pr -= OPEN_CITY_PENALTY[cities];
+    pr -= OPEN_CLOISTER_PENALTY[cloisters];
+    pr = ctx.fold("open", pr, player);
+    r += ctx.ptsforPlayer(player, pr);
+  }
+  return r;
+}
+
+function rateMeeples(ctx: AiContext): number {
+  let r = 0.0;
+  for (const player of ctx.state.getPlayers().getPlayers()) {
+    const q = player.getIndex() === ctx.me.getIndex() ? 1.0 : -1.0;
+    let inSupply = 0;
+    for (const f of player.getFollowers(ctx.state).filter((x) => x.isInSupply(ctx.state))) {
+      // instanceof can't be used because of Phantom (extends Follower)
+      // A Mini is worth about half a plain follower (power 0.5 vs 1) - weighted roughly
+      // half of SmallFollower 0.15. Untuned beyond that; Mini Meeples are AI-off by
+      // default in the client setup.
+      if ((f as object).constructor === MiniFollower) r += q * 0.08;
+      else if ((f as object).constructor === SmallFollower) r += q * 0.15;
+      else r += q * 0.25;
+      inSupply += 1;
+    }
+    if (inSupply === 0) r += ctx.ptsforPlayer(player, -4.0);
+  }
+  return r;
+}
+
+function rateBoardShape(ctx: AiContext): number {
+  return 0.0001 * ctx.state.getAdjacentTiles2(ctx.lastPlaced.getPosition()).size();
+}
+
+function getCombinedPowers(r1: CompletableRanking, r2: CompletableRanking): VMap<Player, number> {
+  let combinedPowers = r1.getPowers();
+  for (const t of r2.getPowers()) {
+    const p = combinedPowers.get(t._1).getOrElse(0);
+    combinedPowers = combinedPowers.put(t._1, p + t._2);
+  }
+  return combinedPowers;
+}
+
+function rateConnection(ctx: AiContext, e1: Edge, e2: Edge, prob: number): number {
+  let r1 = ctx.edges.get(e1).getOrNull();
+  let r2 = ctx.edges.get(e2).getOrNull();
+  if (
+    r1 === null ||
+    r2 === null ||
+    (r1.getFeature() as object).constructor !== (r2.getFeature() as object).constructor
+  ) {
+    return 0.0;
+  }
+  if (r2.getOwnersPower() > r1.getOwnersPower()) {
+    const tmp = r2;
+    r2 = r1;
+    r1 = tmp;
+  }
+  if (r1.getOwnersPower() === 0) return 0.0;
+
+  const combinedPowers = getCombinedPowers(r1, r2);
+  let combinedMaxPower = 0;
+  for (const v of combinedPowers.values()) combinedMaxPower = Math.max(combinedMaxPower, v);
+  const combinedOwners = combinedPowers.keySet().filter((p) => combinedPowers.get(p).get() === combinedMaxPower);
+  const loss1 = r1.getOwners().diff(combinedOwners);
+  const loss2 = r2.getOwners().diff(combinedOwners);
+  const gain1 = combinedOwners.diff(r1.getOwners());
+  const gain2 = combinedOwners.diff(r2.getOwners());
+  const featurePoints1 = ctx.completablePoints(r1);
+  const featurePoints2 = ctx.completablePoints(r2);
+  const points1 = 0.5 * prob * featurePoints1;
+  const points2 = 0.5 * prob * featurePoints2;
+  let r = 0.0;
+  for (const p of loss1) r -= ctx.ptsforPlayer(p, points1);
+  for (const p of loss2) r -= ctx.ptsforPlayer(p, points2);
+  for (const p of gain1) r += ctx.ptsforPlayer(p, points1);
+  for (const p of gain2) r += ctx.ptsforPlayer(p, points2);
+  return r;
+}
+
+/** Two features of the same kind that a likely tile would join: who wins, who loses. */
+function rateConnections(ctx: AiContext): number {
+  let r = 0.0;
+  for (const pp of ctx.positionProbability) {
+    if (pp._2 < 0.55) continue;
+    const pos = pp._1;
+    for (const loc of Location.SIDES) {
+      r += rateConnection(ctx, new Edge(pos, loc), new Edge(pos, loc.rotateCW(Rotation.R90)), pp._2);
+    }
+  }
+  return r;
+}
+
+/** The places of the core's terms in the sum (other capabilities take the numbers between). */
+export const CoreOrder = { points: 10, features: 20, open: 30, meeples: 40, shape: 50, connections: 70 };
+
+const easyTerms: AiTerm[] = [
+  { order: CoreOrder.points, name: "points", rate: ratePoints },
+  { order: CoreOrder.features, name: "features", rate: rateUnfinishedFeatures },
+  { order: CoreOrder.open, name: "open", rate: rateOpenFeatures },
+  { order: CoreOrder.meeples, name: "meeples", rate: rateMeeples },
+  { order: CoreOrder.shape, name: "shape", rate: rateBoardShape },
+  { order: CoreOrder.connections, name: "connections", rate: rateConnections },
+];
+
+const easy: AiCapabilityLevel = { terms: easyTerms };
+
+// ---------------------------------------------------------------- medium
+
+/** 1 with two players (zero-sum). With more, the opponent(s) in the lead count most. */
+function countOpponentWeights(ctx: AiContext): number[] {
+  const ps = ctx.state.getPlayers();
+  const score = ps.getScore();
+  const weights: number[] = [];
+  let best = Number.NEGATIVE_INFINITY;
+  for (const player of ps.getPlayers()) {
+    if (player.getIndex() === ctx.me.getIndex()) continue;
+    best = Math.max(best, score.get(player.getIndex()));
+  }
+  const duel = ps.length() <= 2;
+  for (const player of ps.getPlayers()) {
+    const idx = player.getIndex();
+    if (duel) weights[idx] = 1.0;
+    else weights[idx] = score.get(idx) >= best ? 0.75 : 0.4;
+  }
+  return weights;
+}
+
+/**
+ * A monastery scores a point per tile whether completed or not, so what matters is how many of
+ * the missing neighbours can still be expected. Returned as the expected share of the missing
+ * tiles - completablePoints then yields "tiles so far + expected neighbours".
+ */
+function countMonasticProbability(ctx: AiContext, monastic: MonasticFeature): number {
+  const pos = monastic.getPosition();
+  let missing = 0;
+  let expected = 0.0;
+  for (const t of Position.ADJACENT_AND_DIAGONAL) {
+    const p = pos.add(t._2);
+    if (ctx.state.getPlacedTile(p) !== null) continue;
+    missing += 1;
+    const known = ctx.positionProbability.get(p);
+    // a place where a tile can be put right now: as likely as a matching tile is; a place no
+    // tile touches yet (a far corner) has to wait for its neighbours first
+    expected += known.isDefined() ? 0.85 * known.get() : 0.35;
+  }
+  if (missing === 0) return 1.0;
+  // only so many tiles are left, and they do not all land around this monastery
+  const tilesLeft = ctx.state.getTilePack()!.totalSize();
+  expected = Math.min(expected, tilesLeft / 3);
+  return expected / missing;
+}
+
+function mediumCompleteProbability(ctx: AiContext, completable: Completable): number {
+  let prob: number;
+  if (completable instanceof MonasticFeature && !AiTuning.off.has("monastery")) {
+    prob = countMonasticProbability(ctx, completable);
+    ctx.monastics.push(completable);
+  } else {
+    prob = ctx.edgesProbability(completable);
+  }
+  ctx.probabilities.set(completable as unknown as object, prob);
+  return prob;
+}
+
+function rateOpenFeaturesMedium(ctx: AiContext): number {
+  if (AiTuning.off.has("open")) return rateOpenFeatures(ctx);
+  // near the end an open feature is no risk any more: it simply scores as it is
+  const risk = AiTuning.tune.risk! * (0.3 + 0.7 * ctx.timeFactor(8));
+  const idx = (n: number) => Math.min(n, 8);
+  let r = 0.0;
+  for (const player of ctx.state.getPlayers().getPlayers()) {
+    const { roads, cities } = countOpen(ctx, player);
+    let cloisters = 0;
+    for (const monastic of ctx.monastics) {
+      if (!monastic.isOpen(ctx.state)) continue;
+      const owners = monastic.getOwners(ctx.state);
+      if (owners.size() !== 1) continue;
+      if (owners.head().getIndex() === player.getIndex()) cloisters += 1;
+    }
+    let pr = 0.0;
+    pr -= risk * OPEN_ROAD_PENALTY[idx(roads)]!;
+    pr -= risk * OPEN_CITY_PENALTY[idx(cities)]!;
+    pr -= risk * OPEN_CLOISTER_PENALTY[idx(cloisters)]!;
+    pr = ctx.fold("open", pr, player);
+    r += ctx.ptsforPlayer(player, pr);
+  }
+  return r;
+}
+
+function rateMeeplesMedium(ctx: AiContext): number {
+  if (AiTuning.off.has("meeples")) return rateMeeples(ctx);
+  // what the n-th follower left in the supply is worth; nothing once the game is ending
+  const supplyValue = [-6.0, -2.5, -0.8];
+  const time = ctx.timeFactor(8);
+  let r = 0.0;
+  for (const player of ctx.state.getPlayers().getPlayers()) {
+    let inSupply = 0;
+    let minis = 0;
+    for (const f of player.getFollowers(ctx.state).filter((x) => x.isInSupply(ctx.state))) {
+      // a Mini (power 0.5) is not a follower to count on
+      if ((f as object).constructor === MiniFollower) minis += 1;
+      else inSupply += 1;
+    }
+    let value = inSupply < supplyValue.length ? supplyValue[inSupply]! : 0.3 * (inSupply - supplyValue.length);
+    value += 0.08 * minis;
+    r += ctx.ptsforPlayer(player, AiTuning.tune.supply! * time * value);
+  }
+  return r;
+}
+
+const medium: AiCapabilityLevel = {
+  prepare(ctx: AiContext): void {
+    ctx.opponentWeights = countOpponentWeights(ctx);
+    ctx.closedShare = AiTuning.tune.closed!;
+    ctx.completeProbability = (c) => mediumCompleteProbability(ctx, c);
+  },
+  terms: [
+    { order: CoreOrder.points, name: "points", rate: ratePoints },
+    { order: CoreOrder.features, name: "features", rate: rateUnfinishedFeatures },
+    { order: CoreOrder.open, name: "open", rate: rateOpenFeaturesMedium },
+    { order: CoreOrder.meeples, name: "meeples", rate: rateMeeplesMedium },
+    { order: CoreOrder.shape, name: "shape", rate: rateBoardShape },
+    { order: CoreOrder.connections, name: "connections", rate: rateConnections },
+  ],
+};
+
+export const CoreAiCapability: AiCapability = {
+  id: "core",
+  always: true,
+  elements: ["small-follower"],
+  rules: ["tiny-city-scoring"],
+  levels: { easy, medium },
+};

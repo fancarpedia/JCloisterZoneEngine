@@ -67,7 +67,7 @@ export class TowerCapturePhase extends Phase {
 
   /** A tower piece reaches along its lines (straight: the row and column; black: the diagonals) as
    *  far as the tower is high. */
-  private static inReach(isStraight: boolean, towerPos: Position, height: number, pos: Position): boolean {
+  static inReach(isStraight: boolean, towerPos: Position, height: number, pos: Position): boolean {
     const aligned = isStraight
       ? pos.x === towerPos.x || pos.y === towerPos.y
       : Math.abs(pos.x - towerPos.x) === Math.abs(pos.y - towerPos.y);

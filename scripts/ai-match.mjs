@@ -11,66 +11,42 @@
 //
 // Options:
 //   --a / --b      AI levels (see ai/AiLevel.ts: easy, medium, combo)
+//   --a-off / --b-off  ratings switched off for that side only, comma separated (AiTuning.off,
+//                  e.g. `--b-off tower`: b makes tower moves without the tower rating)
+//   --a-tune / --b-tune  weights changed for that side only (AiTuning.tune), e.g.
+//                  `--a-tune towerThreatOwn=0.6,towerFloor=0.2`
 //   --games N      seeds to play (each seed = 2 games, seats swapped). Default 20
 //   --seed S       first seed. Default 1
-//   --config C     basic | nofarm | inns | tb (traders & builders) | all (supported mix). Default basic
+//   --config C     basic | nofarm | inns | tb (traders & builders) | tower | blacktower |
+//                  all (basic + inns + tb). Default basic
 //   --players P    number of players (seats alternate a, b, a, ...). Default 2
 //   --workers W    parallel worker threads. Default: CPU count
-import { readFileSync } from "node:fs";
+import { readFileSync, writeSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { DOMParser } from "@xmldom/xmldom";
+import { CONFIGS, seeded } from "./ai-configs.mjs";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const XMLS_DIR = join(REPO, "xmls");
-
-const CONFIGS = {
-  basic: {
-    xmls: ["basic.xml"],
-    sets: { "basic:1": 1 },
-    elements: { "small-follower": 7, farmers: true },
-  },
-  nofarm: {
-    xmls: ["basic.xml"],
-    sets: { "basic:1": 1 },
-    elements: { "small-follower": 7 },
-  },
-  inns: {
-    xmls: ["basic.xml", "inns_and_cathedrals.xml"],
-    sets: { "basic:1": 1, "inns-and-cathedrals:1": 1 },
-    elements: { "small-follower": 7, farmers: true, "big-follower": 1, cathedral: true, inn: true },
-  },
-  tb: {
-    xmls: ["basic.xml", "traders_and_builders.xml"],
-    sets: { "basic:1": 1, "traders-and-builders:1": 1 },
-    elements: { "small-follower": 7, farmers: true, builder: 1, pig: 1, traders: true, "pig-herd": true },
-  },
-  all: {
-    xmls: ["basic.xml", "inns_and_cathedrals.xml", "traders_and_builders.xml"],
-    sets: { "basic:1": 1, "inns-and-cathedrals:1": 1, "traders-and-builders:1": 1 },
-    elements: {
-      "small-follower": 7, farmers: true, "big-follower": 1, cathedral: true, inn: true,
-      builder: 1, pig: 1, traders: true, "pig-herd": true,
-    },
-  },
-};
 
 function arg(name, def) {
   const i = process.argv.indexOf(name);
   return i < 0 ? def : process.argv[i + 1];
 }
 
-/** Small seeded PRNG (mulberry32), returns floats in [0, 1). */
-function seeded(seed) {
-  let a = seed | 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+/** What a traced move was about: the figure, the token, the choice. */
+function detail(msg) {
+  const part = (x) => (x === null || x === undefined ? "" : ":" + String(x).replace(/\s+/g, ""));
+  let d = "";
+  if (typeof msg.getMeepleId === "function") d += part(String(msg.getMeepleId()).split(".").slice(1).join("."));
+  if (typeof msg.getToken === "function") d += part(msg.getToken()?.name?.() ?? msg.getToken());
+  if (typeof msg.getFigureId === "function") d += part(msg.getFigureId());
+  if (typeof msg.getValue === "function") d += part(msg.getValue());
+  if (typeof msg.getSource === "function") d += part(msg.getSource());
+  return d;
 }
 
 async function playGames(job) {
@@ -84,6 +60,7 @@ async function playGames(job) {
   const { GameStateBuilder } = await import(mod("game/state/GameStateBuilder.js"));
   const { GameOverPhase } = await import(mod("game/phase/GameOverPhase.js"));
   const { createAiPlayer } = await import(mod("ai/AiLevel.js"));
+  const { AiTuning } = await import(mod("ai/capability/AiTuning.js"));
   const { Player } = await import(mod("Player.js"));
   const cfg = CONFIGS[job.config];
   const definitions = cfg.xmls.map((x) => readFileSync(join(XMLS_DIR, x), "utf8"));
@@ -94,9 +71,9 @@ async function playGames(job) {
     const setupMsg = new MessageParser().parseSetup({
       sets: cfg.sets,
       elements: cfg.elements,
-      rules: {},
+      rules: cfg.rules ?? {},
       timer: null,
-      start: [{ tile: "BA/RCr", x: 0, y: 0, rotation: 0 }],
+      start: cfg.start ?? [{ tile: "BA/RCr", x: 0, y: 0, rotation: 0 }],
       players: job.players,
       initialRandom,
       gameAnnotations: null,
@@ -111,23 +88,40 @@ async function playGames(job) {
     // seat i plays level a when (i + swap) is even
     const levels = [];
     for (let i = 0; i < job.players; i++) levels.push((i + (swap ? 1 : 0)) % 2 === 0 ? job.a : job.b);
+    // the switches of a side are set while that side thinks (the search is synchronous)
+    const offs = levels.map((l, i) => ((i + (swap ? 1 : 0)) % 2 === 0 ? job.offA : job.offB));
+    const tunes = levels.map((l, i) => ((i + (swap ? 1 : 0)) % 2 === 0 ? job.tuneA : job.tuneB));
+    const tune0 = { ...AiTuning.tune };
     const ais = levels.map((l, i) => createAiPlayer(l, reducer, new Player(i)));
     const time = levels.map(() => 0);
     let moves = 0;
     while (!(state.getPhase() instanceof GameOverPhase)) {
       const idx = state.getActivePlayer().getIndex();
       const t0 = performance.now();
+      AiTuning.off.clear();
+      for (const o of offs[idx]) AiTuning.off.add(o);
+      Object.assign(AiTuning.tune, tune0, tunes[idx]);
       const msg = ais[idx].apply(state);
       time[idx] += performance.now() - t0;
+      if (process.env.AI_TRACE) {
+        writeSync(2, `seed ${seed}${swap ? " swapped" : ""} move ${moves} player ${idx} ${state.getPhase().constructor.name} ${msg.constructor.name}${detail(msg)} tiles ${state.getPlacedTiles().size()}\n`);
+      }
       reducer.getRandomGenerator().setRandom(seeded(seed * 7919 + state.getPlacedTiles().size())());
       state = reducer.apply(state, msg);
       if (++moves > 5000) throw new Error("game did not end, seed " + seed);
+      // for profiling: stop a game early (the result is then of no use)
+      if (process.env.AI_MAX_MOVES && moves >= Number(process.env.AI_MAX_MOVES)) break;
     }
     const score = state.getPlayers().getScore().toArray();
     results.push({ seed, swap, levels, score, time });
     parentPort?.postMessage({ progress: 1 });
   }
   return results;
+}
+
+function tuneText(tune) {
+  const keys = Object.keys(tune);
+  return keys.length ? " (" + keys.map((k) => k + "=" + tune[k]).join(",") + ")" : "";
 }
 
 if (!isMainThread) {
@@ -138,6 +132,19 @@ if (!isMainThread) {
   const games = Number(arg("--games", 20));
   const seed0 = Number(arg("--seed", 1));
   const config = arg("--config", "basic");
+  const offA = (arg("--a-off", "") || "").split(",").filter(Boolean);
+  const offB = (arg("--b-off", "") || "").split(",").filter(Boolean);
+  const tuneOf = (text) => {
+    const tune = {};
+    for (const kv of (text || "").split(",").filter(Boolean)) {
+      const [k, v] = kv.split("=");
+      if (!Number.isFinite(Number(v))) throw new Error("bad weight: " + kv);
+      tune[k] = Number(v);
+    }
+    return tune;
+  };
+  const tuneA = tuneOf(arg("--a-tune", ""));
+  const tuneB = tuneOf(arg("--b-tune", ""));
   const players = Number(arg("--players", 2));
   const workers = Number(arg("--workers", availableParallelism()));
   const dist = arg("--dist", join(REPO, "dist"));
@@ -166,7 +173,7 @@ if (!isMainThread) {
         (games) =>
           new Promise((res, rej) => {
             const w = new Worker(fileURLToPath(import.meta.url), {
-              workerData: { a, b, games, config, players, dist },
+              workerData: { a, b, games, config, players, dist, offA, offB, tuneA, tuneB },
             });
             w.on("message", (m) => {
               if (m.progress) {
@@ -199,7 +206,7 @@ if (!isMainThread) {
   const p = (winsA + 0.5 * draws) / n;
   const se = Math.sqrt((p * (1 - p)) / n);
   console.log(
-    `${a} vs ${b} | ${config}, ${players}p, ${n} games: ` +
+    `${a}${offA.length ? " -" + offA : ""}${tuneText(tuneA)} vs ${b}${offB.length ? " -" + offB : ""}${tuneText(tuneB)} | ${config}, ${players}p, ${n} games: ` +
       `${a} wins ${winsA}, ${b} wins ${winsB}, draws ${draws} | ` +
       `score rate ${(100 * p).toFixed(1)}% ± ${(196 * se).toFixed(1)} (95%) | ` +
       `avg margin ${(diff / n).toFixed(1)} | ` +

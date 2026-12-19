@@ -1,6 +1,6 @@
 {
   "name": "jcloisterzone-engine",
-  "version": "7.4.0-alpha.15",
+  "version": "7.4.0-alpha.16",
   "description": "TypeScript port of the JCloisterZone (Carcassonne) game engine",
   "type": "module",
   "license": "AGPL-3.0-or-later",
@@ -28,7 +28,7 @@
   "scripts": {
     "prebuild": "node scripts/gen-version.mjs",
     "build": "tsc -p tsconfig.build.json",
-    "build:bundle": "node scripts/gen-version.mjs && npm run build && esbuild dist/cli/jcz-engine.js --bundle --platform=node --target=node16 --format=cjs --outfile=bundle/jcz-engine.js",
+    "build:bundle": "node scripts/gen-version.mjs && npm run build && esbuild dist/cli/jcz-engine.js --bundle --platform=node --target=node16 --format=cjs --outfile=bundle/jcz-engine.js && node scripts/ai-manifest.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "engine": "node dist/cli/jcz-engine.js",
     "capture-golden": "node scripts/capture-golden.mjs",
@@ -37,6 +37,7 @@
     "test:watch": "vitest",
     "bench": "npm run build && node scripts/bench.mjs",
     "ai-match": "npm run build && node scripts/ai-match.mjs",
+    "ai-record": "npm run build && node scripts/ai-record.mjs",
     "port:manifest": "node scripts/port-manifest.mjs"
   },
   "engines": {

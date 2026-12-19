@@ -19,6 +19,11 @@ export class RandomGenerator {
     this.random = random;
   }
 
+  /** Where the sequence stands: it changes with every number drawn. */
+  getState(): number {
+    return this.random;
+  }
+
   getNextInt(bound: number): number {
     const next = Math.trunc(this.random * bound);
     this.buf.setFloat64(0, this.random);

@@ -1,4 +1,6 @@
 import type { GameStatePhaseReducer } from "../../game/GameStatePhaseReducer.js";
+import { AbbeyEndGamePhase } from "../../game/phase/AbbeyEndGamePhase.js";
+import { PassMessage } from "../../io/message/PassMessage.js";
 import { GameOverPhase } from "../../game/phase/GameOverPhase.js";
 import { PortalCapability } from "../../game/capability/PortalCapability.js";
 import type { GameState } from "../../game/state/GameState.js";
@@ -10,9 +12,10 @@ import type { ReplayableMessage } from "../../io/message/ReplayableMessage.js";
 import { Player } from "../../Player.js";
 import { AiPlayer } from "../AiPlayer.js";
 import type { GameStateRanking } from "../GameStateRanking.js";
-import { LegacyRanking } from "./LegacyRanking.js";
-import { MediumRanking } from "./MediumRanking.js";
+import { CapabilityRanking } from "../capability/CapabilityRanking.js";
 
+/** No turn part is this long (see RankingAiPlayer). */
+const MAX_CHAIN = 64;
 /** How many of the best chains get the look-ahead. */
 const LOOKAHEAD_CHAINS = 6;
 /** How many different next tiles the opponent is tried with. */
@@ -28,12 +31,14 @@ interface Candidate {
   score: number;
 }
 
-/** The "Combo AI": the Medium AI's judgement (MediumRanking) plus a look at the opponent's answer.
+/** The "Combo AI": the judgement of the AiCapabilities at their `combo` level (where a capability
+ *  defines none: its medium, then its easy level) plus a look at the opponent's answer.
  *
- *  Every move chain of the current turn part is ranked with {@link MediumRanking}. The best
+ *  Every move chain of the current turn part is ranked with that ranking. The best
  *  {@link LOOKAHEAD_CHAINS} are then checked one turn deeper: the turn is committed with
  *  {@link TILE_SAMPLES} different next tiles, the next player answers the way the Easy AI would
- *  (greedy by LegacyRanking from its own side), and the chain is scored by the average ranking
+ *  (greedy by the easy ranking from its own side; a capability's combo level may
+ *  say which answers are not worth searching, `lookahead.keepOpponentOption`), and the chain is scored by the average ranking
  *  after that answer. This catches moves that hand the opponent a cheap steal, join or
  *  completion, which the one-turn search of Easy and Medium cannot see.
  *
@@ -48,10 +53,10 @@ export class ComboAiPlayer extends AiPlayer {
   private messages: ReplayableMessage[] = [];
 
   constructor(phaseReducer: GameStatePhaseReducer, me: Player) {
-    super();
+    super("combo");
     this.phaseReducer = phaseReducer;
     this.me = me;
-    this.ranking = new MediumRanking(me);
+    this.ranking = new CapabilityRanking(me, "combo");
   }
 
   override apply(state: GameState): ReplayableMessage {
@@ -65,13 +70,16 @@ export class ComboAiPlayer extends AiPlayer {
 
   /** All chains of the current turn part of `me`, ranked at their end by `ranking` (same cut
    *  as RankingAiPlayer). With `beam`, tile placements are ranked first (before any meeple)
-   *  and only the best `beam` of them are searched further. */
+   *  and only the best `beam` of them are searched further. With `opponent` the chains are an
+   *  opponent's answer: moves the capabilities call not worth searching are left out. */
   private candidates(
     state: GameState,
     me: Player = this.me,
     ranking: GameStateRanking = this.ranking,
     beam = 0,
+    opponent = false,
   ): Candidate[] {
+    const assembly = this.getAssembly(state);
     const result: Candidate[] = [];
     let queue: Array<[GameState, ReplayableMessage[]]> = [[state, []]];
     if (beam > 0) {
@@ -90,9 +98,18 @@ export class ComboAiPlayer extends AiPlayer {
     while (queue.length > 0) {
       const [itemState, chain] = queue.shift()!;
       for (const msg of this.getPossibleActions(itemState)) {
+        if (opponent && !assembly.keepOpponentOption(itemState, msg)) continue;
+        // the abbey round after the last tile: a pass is no way out (see RankingAiPlayer)
+        if (msg instanceof PassMessage && itemState.getPhase() instanceof AbbeyEndGamePhase) continue;
         const newChain = chain.concat(msg);
+        const dice = this.phaseReducer.getRandomGenerator().getState();
         const newState = this.phaseReducer.apply(itemState, msg as unknown as Message);
+        // a move that rolled the dice: what follows cannot be planned (see RankingAiPlayer)
+        const rolled =
+          !(msg instanceof PlaceTileMessage) && this.phaseReducer.getRandomGenerator().getState() !== dice;
         let end =
+          rolled ||
+          newChain.length >= MAX_CHAIN ||
           msg instanceof CommitMessage ||
           msg instanceof PlaceTokenConfirmMessage ||
           newState.getActivePlayer() === null ||
@@ -159,10 +176,10 @@ export class ComboAiPlayer extends AiPlayer {
       if (active === null || tp === null || tp.getIndex() !== turn.getIndex()) break;
       let ranking = this.opponentRankings.get(active.getIndex());
       if (!ranking) {
-        ranking = new LegacyRanking(new Player(active.getIndex()));
+        ranking = new CapabilityRanking(new Player(active.getIndex()), "easy");
         this.opponentRankings.set(active.getIndex(), ranking);
       }
-      const options = this.candidates(s, active, ranking, OPPONENT_BEAM);
+      const options = this.candidates(s, active, ranking, OPPONENT_BEAM, true);
       if (options.length === 0) break;
       let best = options[0]!;
       for (const o of options) if (o.score > best.score) best = o;

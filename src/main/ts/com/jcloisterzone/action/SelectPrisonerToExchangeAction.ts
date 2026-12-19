@@ -1,5 +1,7 @@
 import type { Set } from "../../../io/vavr/Set.js";
 import type { Follower } from "../figure/Follower.js";
+import { ExchangeFollowerChoiceMessage } from "../io/message/ExchangeFollowerChoiceMessage.js";
+import type { ReplayableMessage } from "../io/message/ReplayableMessage.js";
 import { AbstractPlayerAction } from "./AbstractPlayerAction.js";
 
 /** Rare Tower case: when an opponent has captured followers of more than one type, the
@@ -12,6 +14,11 @@ export class SelectPrisonerToExchangeAction extends AbstractPlayerAction<Followe
     options: Set<Follower>,
   ) {
     super(options);
+  }
+
+  // Overridden on purpose: the AI plays any action by mapping its options through select().
+  override select(follower: Follower): ReplayableMessage {
+    return new ExchangeFollowerChoiceMessage(follower.getId()) as unknown as ReplayableMessage;
   }
 
   getJustCapturedFollower(): Follower {

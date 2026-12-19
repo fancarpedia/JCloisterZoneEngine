@@ -14,6 +14,7 @@ import { isInstanceOfNonUndoableMessage } from "../io/message/NonUndoableMessage
 import { PlaceTileMessage } from "../io/message/PlaceTileMessage.js";
 import { PlacePreDrawnMessage } from "../io/message/PlacePreDrawnMessage.js";
 import { createAiPlayer, parseAiLevel } from "../ai/AiLevel.js";
+import { AiCapabilities } from "../ai/capability/index.js";
 import { Player } from "../Player.js";
 import { createSetupFromMessage } from "./EngineSetup.js";
 import { Game } from "./Game.js";
@@ -32,7 +33,8 @@ import { rotateStartConfiguration, type RotatedStart } from "./StartRotation.js"
  *
  * Handles `%`-directives, GAME_SETUP, replayable game messages, UNDO, and AI requests
  * (`AiMessage` → the AI of the requested `level`, LegacyAiPlayer ("easy", the default),
- * MediumAiPlayer ("medium") or ComboAiPlayer ("combo"), computes the move and replies with an AI_MESSAGE).
+ * MediumAiPlayer ("medium") or ComboAiPlayer ("combo"), computes the move and replies with an AI_MESSAGE;
+ * what it knows of the game comes from the AiCapabilities of the game's elements, ai/capability/).
  */
 export class Engine {
   private readonly parser = new MessageParser();
@@ -148,6 +150,11 @@ export class Engine {
       case "%compat":
         // version-compat flag — no behavioural difference ported yet
         return null;
+      case "%ai-capabilities":
+        // NON-MUTATING query, needs no game: what the AI plays (the manifest of the registered
+        // AiCapabilities: the elements and rules they claim, the levels each defines). With a
+        // value `<level>` and a game set up: also how this game's AI is assembled at that level.
+        return this.serializeAiCapabilities(value);
       case "%placements":
         // NON-MUTATING query: legal placements for a tile id in the CURRENT state. Used by the
         // pre-draw UI to pick position+rotation for a secret hand tile (the tile is in the public
@@ -158,6 +165,18 @@ export class Engine {
         // unknown directive: Java logs to stderr; host may surface this
         return null;
     }
+  }
+
+  private serializeAiCapabilities(level: string | null): string {
+    const reply: Record<string, unknown> = { type: "AI_CAPABILITIES", ...AiCapabilities.manifest() };
+    if (level !== null && level !== "" && this.state !== null) {
+      const assembly = AiCapabilities.assemble(this.state, parseAiLevel(level));
+      reply.game = {
+        level: assembly.level,
+        capabilities: assembly.parts.map((p) => ({ id: p.capability.id, level: p.level })),
+      };
+    }
+    return JSON.stringify(reply);
   }
 
   /** Legal placements for `tileId` in the current state, without mutating it (the tile is peeked
