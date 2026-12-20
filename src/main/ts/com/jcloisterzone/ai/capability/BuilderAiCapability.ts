@@ -10,6 +10,9 @@ import { AiTuning } from "./AiTuning.js";
  * level 1 - no rating of its own: the builder is placed only by accident.
  * level 2 - standing on an open own feature is worth something: it promises double turns while
  *           the feature grows.
+ * Tried and dropped (round 12): level 2 for Easy too (50.2 % of 400 against level 1), and a
+ *           level 3 "early and safe" (the builder worth more early, on a feature held alone with
+ *           good odds): Medium 49.5 % of 400 against level 2.
  * Easy plays level 1, Medium and Hard play level 2.
  */
 

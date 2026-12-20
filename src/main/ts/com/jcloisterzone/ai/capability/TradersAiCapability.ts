@@ -9,6 +9,9 @@ import { AiTuning } from "./AiTuning.js";
  * level 1 - no rating of its own (the tokens are collected by accident).
  * level 2 - early a lead is worth a part of the 10 points (it can still be caught up), at the
  *           end the whole 10 - or nothing.
+ * Tried and dropped (round 12): a level 3 that also counted the goods still lying in open
+ *           cities, by their odds, mostly for the owners (0.7). Easy 50.0 %, Medium 50.2 % of 400
+ *           games in Traders & Builders against the levels without it.
  * Easy plays level 1, Medium and Hard play level 2.
  */
 
