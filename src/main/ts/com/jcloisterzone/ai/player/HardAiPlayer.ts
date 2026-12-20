@@ -12,6 +12,8 @@ AiTuning.define({
   hardSpread: 1, // the next tiles tried are spread evenly over the pack (1) or random (0)
   hardExact: 0, // over 0: the best this many chains are tried again with every kind of tile left
   hardKinds: 30, // ... at most this many kinds (a bigger pack is sampled evenly)
+  hardWorstOf: 1, // over 1: the opponent's answer is the worst for Hard among its best this many
+  hardEndKinds: 0, // over 0: with at most this many kinds of tile left, every kind is tried
   hardOwnTiles: 5, // after the opponent's answer, the own next turn with this many tiles (0: not looked at)
 });
 
@@ -35,6 +37,10 @@ AiTuning.define({
  *  - the own next turn with one tile only: 45.0% of 40 games against Medium;
  *  - a second pass of the best 3 chains against every kind of tile left (`hardExact`, still
  *    here, off): 55.0% of 40 games at 1.3x the time;
+ *  - round 13, against the Medium with 5 spread tiles (80 games, seeds 300-339; this Hard
+ *    59.4%, +6.0): 8 chains with 7 own tiles 56.9% at 2x the time; the opponent searching 8
+ *    tile placements (`hardBeam=8`) 60.6% at 1.4x; the opponent's answer worst for Hard among
+ *    its best 3 (`hardWorstOf=3`, still here, off) 58.1%;
  *  - other weights of the core and the farmers (field penalty, risk; without look-ahead,
  *    200 games each): 49.5% to 52.0%.
  *
@@ -62,5 +68,7 @@ function hardLookahead(): LookaheadConfig {
     exactChains: t.hardExact!,
     exactKinds: t.hardKinds!,
     ownTiles: t.hardOwnTiles!,
+    opponentWorstOf: t.hardWorstOf!,
+    endKinds: t.hardEndKinds!,
   };
 }

@@ -45,6 +45,12 @@ export interface LookaheadConfig {
    *  this many different tiles, each played by its best move of the plain ranking, and the chain
    *  is scored by the average of those - what the position lets the player do next. */
   ownTiles?: number;
+  /** Over 1: the opponent's answer is the one worst for this player among the opponent's best
+   *  this many answers (a cautious model of an opponent that searches deeper than its ranking). */
+  opponentWorstOf?: number;
+  /** Over 0: near the end, when the pack holds at most this many kinds of tile, the next tile
+   *  is tried with every kind left (each weighted by its count) instead of `tileSamples`. */
+  endKinds?: number;
 }
 
 /** A next tile to try: the random that draws it and its weight in the average. */
@@ -227,6 +233,13 @@ export abstract class LookaheadAiPlayer extends AiPlayer {
     for (let s = 0; s < cfg.tileSamples; s++) {
       sampled.push({ random: cfg.spreadSamples ? (s + 0.5) / cfg.tileSamples : sampleRandom(state, s), weight: 1 });
     }
+    if ((cfg.endKinds ?? 0) > 0 && state.getTilePack() !== null) {
+      const kinds = state.getTilePack()!.getDrawKinds();
+      if (kinds.length > 0 && kinds.length <= cfg.endKinds!) {
+        sampled.length = 0;
+        for (const k of kinds) sampled.push({ random: k.random, weight: k.count });
+      }
+    }
     let first: Array<{ c: Candidate; score: number }>;
     if (share === null || sampled.length === 0) {
       first = top.map((c) => ({ c, score: this.lookAt(c, draws(c) ? sampled : null, cfg) }));
@@ -372,6 +385,17 @@ export abstract class LookaheadAiPlayer extends AiPlayer {
       if (options.length === 0) break;
       let best = options[0]!;
       for (const o of options) if (o.score > best.score) best = o;
+      const worstOf = this.lookahead().opponentWorstOf ?? 1;
+      if (worstOf > 1 && options.length > 1) {
+        let worst = Number.POSITIVE_INFINITY;
+        for (const o of options.slice().sort((a, b) => b.score - a.score).slice(0, worstOf)) {
+          const mine = this.ranking.apply(o.after);
+          if (mine < worst) {
+            worst = mine;
+            best = o;
+          }
+        }
+      }
       if (last !== undefined) {
         last.before = best.before;
         last.msg = best.chain[best.chain.length - 1]!;

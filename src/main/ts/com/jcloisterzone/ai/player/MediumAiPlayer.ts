@@ -9,6 +9,7 @@ AiTuning.define({
   mediumSamples: 5,
   mediumSpread: 1,
   mediumOwnTiles: 0,
+  mediumEndKinds: 0, // over 0: with at most this many kinds of tile left, every kind is tried
 });
 
 /** The search widths of the Medium AI. */
@@ -46,6 +47,7 @@ export class MediumAiPlayer extends LookaheadAiPlayer {
       tileSamples: t.mediumSamples!,
       spreadSamples: t.mediumSpread! >= 1,
       ownTiles: t.mediumOwnTiles!,
+      endKinds: t.mediumEndKinds!,
     };
   }
 }
