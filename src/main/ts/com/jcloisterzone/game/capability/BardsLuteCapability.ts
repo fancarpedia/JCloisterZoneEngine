@@ -2,7 +2,7 @@ import { HashSet, type Set as VSet } from "../../../../io/vavr/Set.js";
 import { JavaEnum } from "../../../../lang/JavaEnum.js";
 import type { PlacementOption } from "../../board/PlacementOption.js";
 import type { FeaturePointer } from "../../board/pointer/FeaturePointer.js";
-import type { Position } from "../../board/Position.js";
+import { Position } from "../../board/Position.js";
 import type { Tile } from "../../board/Tile.js";
 import { TileModifier } from "../../board/TileModifier.js";
 import { ExprItem } from "../../event/ExprItem.js";
@@ -74,8 +74,31 @@ export class BardsLuteCapability extends Capability<BardsLuteModel> {
   override isTilePlacementAllowed(state: GameState, tile: Tile, placement: PlacementOption): boolean {
     if (!tile.hasModifier(BardsLuteCapability.BARDS_LUTE)) return true;
     const pos = placement.getPosition();
+    if (BardsLuteCapability.surelyFree(state, tile, pos)) return true;
     const placed = new PlaceTile(tile, pos, placement.getRotation()).apply(state);
     return BardsLuteCapability.noteOptions(placed, pos).length > 0;
+  }
+
+  /** Cheap and safe filter before the full PlaceTile: a monastery or garden of the placed tile
+   *  is always free, and an edge feature can only be occupied through the features of the four
+   *  tiles around it. With nobody on those (and no city with multi-edges), at least one note
+   *  option stays, as in the full check. */
+  private static surelyFree(state: GameState, tile: Tile, pos: Position): boolean {
+    let any = false;
+    for (const f of tile.getInitialFeatures().values()) {
+      if (f instanceof Monastery || f instanceof Garden) return true;
+      if (f instanceof City && !f.getMultiEdges().isEmpty()) return false;
+      if (f instanceof City || f instanceof Road || f instanceof Field) any = true;
+    }
+    if (!any) return false;
+    for (const offset of Position.ADJACENT.values()) {
+      const adjPos = pos.add(offset);
+      if (state.getPlacedTile(adjPos) === null) continue;
+      for (const t of state.getTileFeatures2(adjPos)) {
+        if ((t._2 as unknown as Structure).isOccupied?.(state)) return false;
+      }
+    }
+    return true;
   }
 
   /** The notes on the board (empty without the capability). */
