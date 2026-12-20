@@ -86,6 +86,7 @@ export abstract class TileFeature implements Structure {
   private placeSet: Set<FeaturePointer> | null = null;
   /** The tiles of `places` as keys of the meeple index, built on first use. */
   private tileKeys: number[] | null = null;
+  private tileKeySet: globalThis.Set<number> | null = null;
 
   getMeeples2(state: GameState): Stream<Tuple2<Meeple, FeaturePointer>> {
     if (this.placeSet === null) this.placeSet = HashSet.ofAll(this.places);
@@ -105,7 +106,12 @@ export abstract class TileFeature implements Structure {
         if (onTile) for (const e of onTile) if (fps.contains(e[1]._2)) found.push(e);
       }
     } else {
-      for (const onTile of byTile.values()) for (const e of onTile) if (fps.contains(e[1]._2)) found.push(e);
+      if (this.tileKeySet === null) this.tileKeySet = new globalThis.Set(this.tileKeys);
+      const tiles = this.tileKeySet;
+      for (const [key, onTile] of byTile) {
+        if (!tiles.has(key)) continue;
+        for (const e of onTile) if (fps.contains(e[1]._2)) found.push(e);
+      }
     }
     if (found.length === 0) return Stream.empty();
     if (found.length === 1) return Stream.of(found[0]![1]);

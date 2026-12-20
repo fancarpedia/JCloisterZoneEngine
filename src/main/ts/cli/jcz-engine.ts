@@ -17,6 +17,12 @@
 //   jcz-engine                    → stdin/stdout pipe (default; what `spawn` uses)
 //   jcz-engine -p <port>          → TCP socket server (matches SocketEngine)
 //
+// The look-ahead of the Medium and the Hard AI is shared with helper threads (ai-pool.ts), in
+// pipe mode: one fewer than the machine has cores, at most 6.
+//   --ai-threads N   that many helper threads (0: none); also the environment's JCZ_AI_THREADS
+//   JCZ_AI_VERIFY=1  (testing) the main thread works every try out too and logs a helper's
+//                    try that differs
+//
 // Debugging the protocol:
 //   --log <file>   append every command-in (`>>`) and response-out (`<<`) to a file
 //   -v|--verbose   also echo them to stderr (`#`-prefixed, so the client ignores them)
@@ -24,11 +30,14 @@
 import { createInterface } from "node:readline";
 import { readFileSync, createWriteStream } from "node:fs";
 import { createServer, type Socket } from "node:net";
+import { cpus } from "node:os";
+import { resolve } from "node:path";
 import { DOMParser } from "@xmldom/xmldom";
 import { setDomParserFactory, type XmlDOMParser } from "../com/jcloisterzone/XmlUtils.js";
 import { Engine } from "../com/jcloisterzone/engine/Engine.js";
 import { AiCapabilities } from "../com/jcloisterzone/ai/capability/index.js";
 import { ENGINE_VERSION } from "../version.js";
+import { AiPool, isAiHelperThread, runAiHelper } from "./ai-pool.js";
 
 const VERSION = "jcloisterzone-engine-ts " + ENGINE_VERSION;
 
@@ -47,6 +56,14 @@ setDomParserFactory(() => new DOMParser() as unknown as XmlDOMParser);
 
 const newEngine = (): Engine => new Engine((p: string) => readFileSync(p, "utf8"));
 
+if (isAiHelperThread()) {
+  // a helper thread of the AI's look-ahead: the same script, started by AiPool
+  runAiHelper(newEngine);
+} else {
+  main();
+}
+
+function main(): void {
 // --- protocol logging ---------------------------------------------------------
 const argVal = (flag: string): string | null => {
   const i = process.argv.indexOf(flag);
@@ -66,9 +83,26 @@ function logLine(dir: string, line: string): void {
   }
 }
 
-/** Drive one Engine from a line-reader, writing responses via `write`. */
-function driveLines(write: (s: string) => void, onError: (s: string) => void): (line: string) => void {
+// --- helper threads for the AI's look-ahead -------------------------------------
+// this script itself is what a helper thread runs (as the bundle: one file)
+const self = resolve(process.argv[1] ?? "");
+const askedThreads = argVal("--ai-threads") ?? process.env.JCZ_AI_THREADS ?? null;
+const aiThreads =
+  askedThreads !== null && /^\d+$/.test(askedThreads)
+    ? parseInt(askedThreads, 10)
+    : Math.max(0, Math.min(cpus().length - 1, 6));
+
+/** Drive one Engine from a line-reader, writing responses via `write`. With `helpers` the
+ *  engine gets helper threads for the AI's look-ahead. */
+function driveLines(
+  write: (s: string) => void,
+  onError: (s: string) => void,
+  helpers = false,
+): (line: string) => void {
   const engine = newEngine();
+  if (helpers && aiThreads > 0) {
+    engine.setHelpers(new AiPool(self, aiThreads, (text) => onError("#" + text), process.env.JCZ_AI_VERIFY === "1"));
+  }
   return (line: string) => {
     logLine(">>", line);
     try {
@@ -130,7 +164,9 @@ if (portArgIdx >= 0 && process.argv[portArgIdx + 1]) {
   const handle = driveLines(
     (s) => process.stdout.write(s, "utf8"),
     (s) => process.stderr.write(s + "\n"),
+    true,
   );
   rl.on("line", (line: string) => handle(line.replace(/\r$/, "")));
   rl.on("close", () => process.exit(0));
+}
 }

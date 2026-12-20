@@ -104,4 +104,6 @@ export const DonkeyAiCapability: AiCapability = {
     },
   },
   players: { easy: 1, medium: 2, hard: 2 },
+  // donkeyOptions keeps the tiles it picked for the board from one position to the next
+  searchInOrder: true,
 };

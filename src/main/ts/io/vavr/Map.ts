@@ -83,6 +83,11 @@ export abstract class Map<K, V> implements Iterable<Tuple2<K, V>>, Valued {
     const i = this.indexOfKey(key);
     return i < 0 ? Option.none<V>() : Option.some(this.entries[i]._2);
   }
+  /** The value of the key or null, without an Option (for the hot lookups of the board). */
+  getOrNull(key: K): V | null {
+    const i = this.indexOfKey(key);
+    return i < 0 ? null : this.entries[i]._2;
+  }
   getOrElse(key: K, def: V | (() => V)): V {
     const i = this.indexOfKey(key);
     if (i >= 0) return this.entries[i]._2;

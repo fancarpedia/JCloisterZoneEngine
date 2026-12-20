@@ -354,7 +354,7 @@ export class GameState {
     });
   }
   getPlacedTile(pos: Position): PlacedTile | null {
-    return this.placedTiles.get(pos).getOrNull();
+    return this.placedTiles.getOrNull(pos);
   }
   getLastPlaced(): PlacedTile | null {
     return this.placedTiles.toArray().length === 0
@@ -445,8 +445,8 @@ export class GameState {
   }
   getFeature(fp: FeaturePointer): Feature | null {
     if (fp.getLocation() === Location.AS_ABBOT) fp = fp.setLocation(Location.I);
-    const tileMap = this.featureMap.get(fp.getPosition()).getOrNull();
-    return tileMap === null ? null : tileMap.get(fp).getOrNull();
+    const tileMap = this.featureMap.getOrNull(fp.getPosition());
+    return tileMap === null ? null : tileMap.getOrNull(fp);
   }
   getStructure(fp: FeaturePointer): Structure | null {
     const f = this.getFeature(fp);

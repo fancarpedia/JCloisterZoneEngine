@@ -15,6 +15,7 @@ import type { GameStateRanking } from "../GameStateRanking.js";
 import type { AiLevel } from "../capability/AiCapabilities.js";
 import { AiTuning } from "../capability/AiTuning.js";
 import { CapabilityRanking } from "../capability/CapabilityRanking.js";
+import { ParallelSearchHost, type SearchPlan, type TaskResult } from "./ParallelSearch.js";
 
 /** No turn part is this long (see RankingAiPlayer). */
 const MAX_CHAIN = 64;
@@ -174,6 +175,45 @@ export abstract class LookaheadAiPlayer extends AiPlayer {
   }
 
   private search(state: GameState): ReplayableMessage[] {
+    const host = ParallelSearchHost.current;
+    // (not with a capability whose rating depends on the order of the search)
+    if (host === null || this.getAssembly(state).searchInOrder) return this.searchWith(state, null);
+    // helper threads: they set the same search up while this thread does
+    host.begin({
+      level: this.level,
+      player: this.me.getIndex(),
+      random: this.phaseReducer.getRandomGenerator().getState(),
+      tune: { ...AiTuning.tune },
+      off: [...AiTuning.off],
+    });
+    try {
+      return this.searchWith(state, (plan) => host.run(plan));
+    } finally {
+      host.end();
+    }
+  }
+
+  /** For a helper thread: the tries of the search this player would run from `state` (null:
+   *  the search needs none). The helper's reducer random must stand where the searching
+   *  thread's stood (SearchRequest.random). */
+  planSearch(state: GameState): SearchPlan | null {
+    let plan: SearchPlan | null = null;
+    this.searchWith(state, (p) => {
+      plan = p;
+      return null;
+    });
+    return plan;
+  }
+
+  /** The search. With `share`, the tries that start by drawing a tile are handed to it as a
+   *  plan; it returns their results (worked out by any thread), or null to stop here (a helper
+   *  only wants the plan). Without, everything runs here, one try after the other. Both ways
+   *  the same numbers are added in the same order, and the reducer's random ends where it
+   *  ends on one thread. */
+  private searchWith(
+    state: GameState,
+    share: ((plan: SearchPlan) => TaskResult[] | null) | null,
+  ): ReplayableMessage[] {
     const all = this.candidates(state);
     let best = all[0]!;
     for (const c of all) if (c.score > best.score) best = c;
@@ -187,7 +227,51 @@ export abstract class LookaheadAiPlayer extends AiPlayer {
     for (let s = 0; s < cfg.tileSamples; s++) {
       sampled.push({ random: cfg.spreadSamples ? (s + 0.5) / cfg.tileSamples : sampleRandom(state, s), weight: 1 });
     }
-    const first = top.map((c) => ({ c, score: this.lookAt(c, draws(c) ? sampled : null, cfg) }));
+    let first: Array<{ c: Candidate; score: number }>;
+    if (share === null || sampled.length === 0) {
+      first = top.map((c) => ({ c, score: this.lookAt(c, draws(c) ? sampled : null, cfg) }));
+    } else {
+      // the tries that draw a tile: chain by chain, tile by tile
+      const tries: Array<{ c: Candidate; draw: Draw }> = [];
+      for (const c of top) if (draws(c)) for (const draw of sampled) tries.push({ c, draw });
+      const random = this.phaseReducer.getRandomGenerator();
+      const start = random.getState();
+      const results = share({
+        signature: [top.length, ...top.map((c) => c.score), ...top.map((c) => c.chain.length)],
+        count: tries.length,
+        run: (task) => {
+          const t = tries[task]!;
+          const last = t.c.chain[t.c.chain.length - 1]!;
+          random.setRandom(t.draw.random);
+          const after = this.phaseReducer.apply(t.c.before, last as unknown as Message);
+          const value = this.afterAnswer(after, cfg);
+          return { value, random: random.getState() };
+        },
+      });
+      if (results === null) return best.chain;
+      // this thread worked tries out too: back to where the random stood before them
+      random.setRandom(start);
+      // put together as lookAt does it, in its order; a chain that draws no tile is worked
+      // out here, with the random where the chain before it left it
+      let task = 0;
+      first = top.map((c) => {
+        let avg: number;
+        if (!draws(c)) {
+          avg = this.afterAnswer(c.after, cfg);
+        } else {
+          let sum = 0;
+          let weights = 0;
+          for (const draw of sampled) {
+            const result = results[task++]!;
+            sum += draw.weight * result.value;
+            weights += draw.weight;
+            random.setRandom(result.random);
+          }
+          avg = sum / weights;
+        }
+        return { c, score: (1 - cfg.ownShare) * avg + cfg.ownShare * c.score };
+      });
+    }
     first.sort((a, b) => b.score - a.score);
     if (cfg.exactChains > 0 && first.length > 1 && draws(first[0]!.c)) {
       // second pass: the best chains against every kind of tile left

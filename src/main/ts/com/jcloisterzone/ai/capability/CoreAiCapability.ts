@@ -189,9 +189,12 @@ function getCombinedPowers(r1: CompletableRanking, r2: CompletableRanking): VMap
   return combinedPowers;
 }
 
-function rateConnection(ctx: AiContext, e1: Edge, e2: Edge, prob: number): number {
-  let r1 = ctx.edges.get(e1);
-  let r2 = ctx.edges.get(e2);
+function rateConnection(
+  ctx: AiContext,
+  r1: CompletableRanking | null,
+  r2: CompletableRanking | null,
+  prob: number,
+): number {
   if (
     r1 === null ||
     r2 === null ||
@@ -232,8 +235,12 @@ function rateConnections(ctx: AiContext): number {
   for (const pp of ctx.positionProbability) {
     if (pp._2 < 0.55) continue;
     const pos = pp._1;
-    for (const loc of Location.SIDES) {
-      r += rateConnection(ctx, new Edge(pos, loc), new Edge(pos, loc.rotateCW(Rotation.R90)), pp._2);
+    // each side with the next one clockwise; a side's feature is looked up once
+    const sides = Location.SIDES.toArray();
+    const rated: Array<CompletableRanking | null> = [];
+    for (const loc of sides) rated.push(ctx.edges.get(new Edge(pos, loc)));
+    for (let i = 0; i < sides.length; i++) {
+      r += rateConnection(ctx, rated[i]!, rated[sides.indexOf(sides[i]!.rotateCW(Rotation.R90))]!, pp._2);
     }
   }
   return r;

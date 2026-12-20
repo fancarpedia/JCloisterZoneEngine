@@ -14,6 +14,14 @@ import { isInstanceOfNonUndoableMessage } from "../io/message/NonUndoableMessage
 import { PlaceTileMessage } from "../io/message/PlaceTileMessage.js";
 import { PlacePreDrawnMessage } from "../io/message/PlacePreDrawnMessage.js";
 import { createAiPlayer, parseAiLevel } from "../ai/AiLevel.js";
+import { AiTuning } from "../ai/capability/AiTuning.js";
+import { LookaheadAiPlayer } from "../ai/player/LookaheadAiPlayer.js";
+import {
+  ParallelSearchHost,
+  type ParallelSearch,
+  type SearchPlan,
+  type SearchRequest,
+} from "../ai/player/ParallelSearch.js";
 import { AiCapabilities } from "../ai/capability/index.js";
 import { Player } from "../Player.js";
 import { createSetupFromMessage } from "./EngineSetup.js";
@@ -36,6 +44,13 @@ import { rotateStartConfiguration, type RotatedStart } from "./StartRotation.js"
  * MediumAiPlayer ("medium") or HardAiPlayer ("hard"), computes the move and replies with an AI_MESSAGE;
  * what it knows of the game comes from the AiCapabilities of the game's elements, ai/capability/).
  */
+/** Helper threads of a host, for the look-ahead of the Medium and the Hard AI (ParallelSearch).
+ *  Each helper runs an Engine of its own as a copy of this one (`setReplica`): the host passes
+ *  it every line this engine hands to `feed`, in order. */
+export interface EngineHelpers extends ParallelSearch {
+  feed(line: string): void;
+}
+
 export class Engine {
   private readonly parser = new MessageParser();
   private readonly serializer = new StateGsonBuilder();
@@ -51,6 +66,10 @@ export class Engine {
   private readonly rejected: Array<{ type: string; tileId?: string; message: string }> = [];
 
   private bulk = false;
+  /** The host's helper threads (null: none), and whether this engine is itself the copy of
+   *  the game inside one. */
+  private helpers: EngineHelpers | null = null;
+  private replica = false;
   /** Why GAME_SETUP failed (e.g. a forced draw order naming a tile the pack has not got), or
    *  null. Then there is no game: the host gets an ERROR reply instead of silence — at once, or
    *  on `%bulk off` when the setup came in bulk mode — and the game's moves are ignored. Without
@@ -70,11 +89,55 @@ export class Engine {
    *  Default is identity (the arg already IS the XML). Node hosts pass `readFileSync`. */
   constructor(private readonly loadFile: (arg: string) => string = (s) => s) {}
 
+  /** The host has helper threads for the AI's look-ahead. From now on every line that changes
+   *  the game is handed to them too, so set it before the first input. */
+  setHelpers(helpers: EngineHelpers | null): void {
+    this.helpers = helpers;
+  }
+
+  /** This engine is the copy of a game inside a helper thread: it follows the lines of the
+   *  main engine, never answers them and never searches a move on an AI request. */
+  setReplica(): void {
+    this.replica = true;
+    this.bulk = true;
+  }
+
+  /** In a helper thread: the tries of the search the main engine's AI is running from this
+   *  state (null: no look-ahead player, or the search needs no tries). */
+  planAiSearch(request: SearchRequest): SearchPlan | null {
+    if (this.state === null || this.reducer === null) return null;
+    const player = createAiPlayer(parseAiLevel(request.level), this.reducer, new Player(request.player));
+    if (!(player instanceof LookaheadAiPlayer)) return null;
+    AiTuning.off.clear();
+    for (const name of request.off) AiTuning.off.add(name);
+    Object.assign(AiTuning.tune, request.tune);
+    this.reducer.getRandomGenerator().setRandom(request.random);
+    return player.planSearch(this.state);
+  }
+
   /** Process a single input line. Returns the JSON to emit, or null. */
   processInput(line: string): string | null {
     if (line.length === 0) return null;
     if (this.over) return null; // game is over — Java's run loop has already stopped reading
-    if (line.charAt(0) === "%") return this.parseDirective(line);
+    if (line.charAt(0) === "%") {
+      // the helpers need the tile definitions; the other directives ask or set what is ours
+      if (this.helpers !== null && (line.startsWith("%load") || line.startsWith("%compat"))) {
+        this.helpers.feed(line);
+      }
+      return this.parseDirective(line);
+    }
+    if (this.helpers === null) return this.processGameLine(line);
+    // the helpers get the line as it is, and then where our random stands after it: an AI
+    // request moves the random here and not in a helper, which does not search
+    this.helpers.feed(line);
+    try {
+      return this.processGameLine(line);
+    } finally {
+      if (this.reducer !== null) this.helpers.feed("%random " + this.reducer.getRandomGenerator().getState());
+    }
+  }
+
+  private processGameLine(line: string): string | null {
     if (this.game === null) return this.handleGameSetupOrReport(line);
     try {
       return this.handleMessage(line);
@@ -147,6 +210,12 @@ export class Engine {
       case "%state":
         if (this.setupError !== null) return this.setupErrorReply();
         return this.game !== null ? this.serialize() : null;
+      case "%random":
+        // from the main engine to its copy in a helper thread: where the random stands
+        if (this.replica && this.reducer !== null && value !== null) {
+          this.reducer.getRandomGenerator().setRandom(Number(value));
+        }
+        return null;
       case "%compat":
         // version-compat flag — no behavioural difference ported yet
         return null;
@@ -307,7 +376,9 @@ export class Engine {
     if (msg instanceof AiMessage) {
       let aiResponse: string | null = null;
       const reqIdx = msg.getPlayer();
-      if (oldActivePlayer !== null && reqIdx !== null && reqIdx === oldActivePlayer.getIndex()) {
+      if (this.replica) {
+        // a copy in a helper thread: the move is searched in the main engine
+      } else if (oldActivePlayer !== null && reqIdx !== null && reqIdx === oldActivePlayer.getIndex()) {
         // `level` of the request picks the AI: "medium" or "hard", else (absent / unknown) the easy one
         try {
           const chosen = this.computeAiMove(parseAiLevel(msg.getLevel()), reqIdx);
@@ -465,7 +536,18 @@ export class Engine {
    */
   private computeAiMove(level: ReturnType<typeof parseAiLevel>, playerIdx: number): ReplayableMessage {
     const tries: Array<[string, () => ReplayableMessage]> = [
-      [level, () => createAiPlayer(level, this.reducer!, new Player(playerIdx)).apply(this.state!)],
+      [
+        level,
+        () => {
+          // the host's helper threads share the look-ahead of this try (and of no other)
+          ParallelSearchHost.current = this.helpers;
+          try {
+            return createAiPlayer(level, this.reducer!, new Player(playerIdx)).apply(this.state!);
+          } finally {
+            ParallelSearchHost.current = null;
+          }
+        },
+      ],
     ];
     if (level !== "easy") {
       tries.push(["easy", () => createAiPlayer("easy", this.reducer!, new Player(playerIdx)).apply(this.state!)]);

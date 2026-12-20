@@ -90,6 +90,10 @@ export interface AiCapability {
   levels: { 1: AiCapabilityLevel; [level: number]: AiCapabilityLevel };
   /** The level each AI player plays this capability at: a number of `levels`. */
   players: Record<AiLevel, number>;
+  /** true: what it rates or offers depends on what the search looked at before (it keeps
+   *  something between positions), so the look-ahead of a game with it is not shared with
+   *  helper threads - there the tries would come in another order (ParallelSearch). */
+  searchInOrder?: boolean;
 }
 
 /** A capability at the level it is really played at. */
@@ -149,6 +153,8 @@ export class AiAssembly {
   readonly parts: readonly AiResolved[];
   /** All terms of all parts, in the order they are summed. */
   readonly terms: readonly AiTerm[];
+  /** A part asks for the look-ahead to run in order, on one thread (AiCapability.searchInOrder). */
+  readonly searchInOrder: boolean;
   private readonly prepares: Array<(ctx: AiContext) => void> = [];
   private readonly extensions = new Map<string, AiExtension[]>();
   private readonly optionSources: Array<(state: GameState, player: Player) => ReplayableMessage[]> = [];
@@ -157,6 +163,7 @@ export class AiAssembly {
   constructor(level: AiLevel, parts: AiResolved[]) {
     this.level = level;
     this.parts = parts;
+    this.searchInOrder = parts.some((p) => p.capability.searchInOrder === true);
     const terms: AiTerm[] = [];
     for (const part of parts) {
       const def = part.def;
