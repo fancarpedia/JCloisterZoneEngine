@@ -997,10 +997,15 @@ export class StateGsonBuilder {
         });
       } else if (ev instanceof CastleCreated) {
         const edge = ev.getCastle().getEdge();
-        turnEvents.push({
+        const entry: Record<string, unknown> = {
           type: "castle-created",
           positions: [this.pos(edge.getP1()), this.pos(edge.getP2())],
-        });
+        };
+        // TS-only: who established it (their castle token flies from their supply onto it in the
+        // client). Stripped in parity.
+        const builder = ev.getMetadata().getTriggeringPlayerIndex();
+        if (builder !== null) entry.player = builder;
+        turnEvents.push(entry);
       } else if (ev instanceof TokenRemovedEvent) {
         const data: Record<string, unknown> = {
           type: "token-removed",

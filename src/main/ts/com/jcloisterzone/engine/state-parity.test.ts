@@ -228,6 +228,8 @@ function stripScoredMeeples(v: unknown): void {
     delete o.hostMeeple;
     // TS-only: who moved a neutral figure
     if (o.type === "neutral-moved") delete o.player;
+    // TS-only: who established a castle
+    if (o.type === "castle-created") delete o.player;
     // TS-only: the gold pieces taken off each tile
     if (o.type === "token-received") delete o.golds;
     // TS-only: the meeples a deployed one joined (crop circle)
