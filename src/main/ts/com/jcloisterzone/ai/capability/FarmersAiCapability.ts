@@ -3,8 +3,9 @@ import { Field } from "../../feature/Field.js";
 import { Barn } from "../../figure/Barn.js";
 import type { GameState } from "../../game/state/GameState.js";
 import type { Player } from "../../Player.js";
-import { ScoreField } from "../../reducers/ScoreField.js";
-import { ScoreFieldBarn } from "../../reducers/ScoreFieldBarn.js";
+import { HashMap, type Map as VMap } from "../../../../io/vavr/Map.js";
+import { HashSet, type Set } from "../../../../io/vavr/Set.js";
+import type { PointsExpression } from "../../event/PointsExpression.js";
 import type { AiCapability, AiCapabilityLevel } from "./AiCapabilities.js";
 import type { AiContext, FieldScore } from "./AiContext.js";
 import { AiTuning } from "./AiTuning.js";
@@ -20,6 +21,12 @@ import { AiTuning } from "./AiTuning.js";
  *           the share of the board's free rim the field touches) farmed too early and lost
  *           against Easy: 42.9 % and, at a quarter of the weight, 57.5 % of 120 games, against
  *           64.6 % without it.
+ * Tried and dropped (round 9): field joins - at every free place likely to get its tile, two
+ *           fields meeting at a corner counted as joined, with the change of majority (who
+ *           gains or loses the other field's completed cities) at half of it, times the odds.
+ *           Active in about 1 of 6 rated positions, about 4 points there. Easy level 1 + joins
+ *           against level 1: 50.5 % of 400 games; Medium level 2 + joins against level 2:
+ *           51.0 % of 400, at the full weight 50.9 % of 400 - no gain.
  *
  * Both parts are added inside sums of the core (the fields inside its features sum, the penalty
  * inside each player's open features), in the place the legacy ranking had them.
@@ -33,10 +40,46 @@ AiTuning.define({
   fieldGrowth: 1.5, // points per unfinished city next to an own field, times its odds
 });
 
+/** Who would score a field now and with what: the owners and points the engine's final
+ *  scoring of the field (ScoreField, ScoreFieldBarn) gives, without its score events. */
+class RatedField implements FieldScore {
+  constructor(
+    private readonly owners: Set<Player>,
+    private readonly playerPoints: VMap<Player, PointsExpression>,
+    /** true: the field is held by a barn. */
+    readonly barn: boolean,
+  ) {}
+  getOwners(): Set<Player> {
+    return this.owners;
+  }
+  getFeaturePointsForPlayer(player: Player): PointsExpression | null {
+    return this.playerPoints.get(player).getOrNull();
+  }
+}
+
+/** A field nobody stands on. */
+const EMPTY_FIELD = new RatedField(HashSet.empty<Player>(), HashMap.empty<Player, PointsExpression>(), false);
+
+function rateField(state: GameState, field: Field): RatedField {
+  const meeples = field.getMeeples2(state);
+  if (meeples.isEmpty()) return EMPTY_FIELD;
+  let points: VMap<Player, PointsExpression> = HashMap.empty<Player, PointsExpression>();
+  if (meeples.exists((t) => t._1 instanceof Barn)) {
+    // as ScoreFieldBarn: every player with a barn scores the barn's points once
+    const expr = field.getBarnPoints(state);
+    for (const t of meeples) {
+      if (t._1 instanceof Barn) points = points.put((t._1 as Barn).getPlayer(), expr);
+    }
+    return new RatedField(points.keySet(), points, true);
+  }
+  // as ScoreField: the owners by the engine, each with its own points
+  const owners = field.getOwners(state);
+  for (const player of owners) points = points.put(player, field.getPoints(state, null, player));
+  return new RatedField(owners, points, false);
+}
+
 function scoreField(ctx: AiContext, field: Field): FieldScore {
-  const hasBarn = field.getSpecialMeeples(ctx.state).find((m) => m instanceof Barn).isDefined();
-  const sr: FieldScore = hasBarn ? new ScoreFieldBarn(field, true) : new ScoreField(field, true);
-  (sr as unknown as { apply(s: GameState): GameState }).apply(ctx.state);
+  const sr = rateField(ctx.state, field);
   ctx.occupiedFields.push(sr);
   ctx.fields.set(field, sr);
   return sr;
@@ -46,7 +89,7 @@ function countFields(ctx: AiContext, player: Player): number {
   let fields = 0;
   for (const sfr of ctx.occupiedFields) {
     // a field held by a barn is not a farmer lying in a field: nothing is tied up in it
-    if (sfr instanceof ScoreFieldBarn && !AiTuning.off.has("barn")) continue;
+    if ((sfr as RatedField).barn && !AiTuning.off.has("barn")) continue;
     if (sfr.getOwners().contains(player)) fields += 1;
   }
   return fields;

@@ -43,8 +43,12 @@ export class PlacedTile {
     return new PlacedTile(this.tile, this.position, rotation);
   }
 
+  /** The rotated pattern, found on first use (a placed tile is immutable). */
+  private edgePattern: EdgePattern | null = null;
+
   getEdgePattern(): EdgePattern {
-    return this.tile.getEdgePattern().rotate(this.rotation);
+    if (this.edgePattern === null) this.edgePattern = this.tile.getEdgePattern().rotate(this.rotation);
+    return this.edgePattern;
   }
 
   getInitialFeaturePartOf(loc: Location): Tuple2<FeaturePointer, Feature> | null {

@@ -1,4 +1,5 @@
 import { HashMap, type Map as VMap } from "../../../../io/vavr/Map.js";
+import { Tuple2 } from "../../../../io/vavr/Tuple.js";
 import type { Set } from "../../../../io/vavr/Set.js";
 import type { Edge } from "../../board/Edge.js";
 import type { EdgePattern } from "../../board/EdgePattern.js";
@@ -11,6 +12,32 @@ import type { GameState } from "../../game/state/GameState.js";
 import type { Player } from "../../Player.js";
 import type { CompletableRanking } from "../player/CompletableRanking.js";
 import type { AiAssembly } from "./AiCapabilities.js";
+
+/** The tiles of a pack that fit a border, by the border's edge mask; by the key of the pack's
+ *  patterns (PatternCounts.key). Emptied when it grows large. */
+const MATCHING_TILES = new Map<string, Map<number, number>>();
+/** The last position probabilities counted for a board; kept by its (immutable) placed tiles. */
+const POSITION_PROBABILITY = new WeakMap<
+  object,
+  { pack: string; players: number; result: VMap<Position, number> }
+>();
+
+/** The open edges of the rated completables. An edge is found by its two positions. */
+export class EdgeRankings {
+  private readonly byEdge = new Map<number, CompletableRanking>();
+
+  private static key(edge: Edge): number {
+    const p1 = edge.getP1();
+    const p2 = edge.getP2();
+    return ((p1.x + 512) * 1024 + (p1.y + 512)) * 1048576 + ((p2.x + 512) * 1024 + (p2.y + 512));
+  }
+  put(edge: Edge, cr: CompletableRanking): void {
+    this.byEdge.set(EdgeRankings.key(edge), cr);
+  }
+  get(edge: Edge): CompletableRanking | null {
+    return this.byEdge.get(EdgeRankings.key(edge)) ?? null;
+  }
+}
 
 /** A scored field reducer (ScoreField or ScoreFieldBarn). */
 export interface FieldScore {
@@ -37,7 +64,7 @@ export class AiContext {
   positionProbability: VMap<Position, number>;
 
   /** The open edges of the rated completables (filled by the features term). */
-  edges: VMap<Edge, CompletableRanking> = HashMap.empty<Edge, CompletableRanking>();
+  edges = new EdgeRankings();
   /** The rated roads and cities (filled by the features term). */
   occupiedCompletables: CompletableRanking[] = [];
   /** The rated fields (filled by the farmers). */
@@ -116,21 +143,40 @@ export class AiContext {
   }
 
   private countPositionProbability(): VMap<Position, number> {
-    const packPatterns = this.state.getTilePack()!.getPatterns();
-    let result: VMap<Position, number> = HashMap.empty<Position, number>();
+    const pack = this.state.getTilePack()!.getPatternCounts();
+    const placedTiles = this.state.getPlacedTiles();
+    // the same board with the same tiles left: counted before (by another player's ranking,
+    // or for another move that leaves the board as it is)
+    const known = POSITION_PROBABILITY.get(placedTiles);
+    if (known !== undefined && known.pack === pack.key && known.players === this.numberOfPlayers) {
+      return known.result;
+    }
+    // how many tiles of the pack fit a border, by the border's mask (few borders differ)
+    let matching = MATCHING_TILES.get(pack.key);
+    if (matching === undefined) {
+      if (MATCHING_TILES.size >= 256) MATCHING_TILES.clear();
+      matching = new Map();
+      MATCHING_TILES.set(pack.key, matching);
+    }
+    const entries: Tuple2<Position, number>[] = [];
     for (const avail of this.state.getAvailablePlacements()) {
-      let matchingTiles = 0;
-      for (const pattern of packPatterns) {
-        if (avail._2.isMatchingAnyRotation(pattern._1 as EdgePattern)) {
-          matchingTiles += pattern._2;
+      let matchingTiles = matching.get(avail._2.mask);
+      if (matchingTiles === undefined) {
+        matchingTiles = 0;
+        for (let i = 0; i < pack.patterns.length; i++) {
+          if (avail._2.isMatchingAnyRotation(pack.patterns[i]!)) matchingTiles += pack.counts[i]!;
         }
+        matching.set(avail._2.mask, matchingTiles);
       }
       let prob = 0.0;
       if (matchingTiles > 0) {
         prob = 1.0 - Math.pow(1.0 - 1.0 / this.numberOfPlayers, matchingTiles);
       }
-      result = result.put(avail._1, prob);
+      entries.push(new Tuple2(avail._1, prob));
     }
+    // the free positions are all different: the map is built in one go
+    const result: VMap<Position, number> = new HashMap<Position, number>(entries);
+    POSITION_PROBABILITY.set(placedTiles, { pack: pack.key, players: this.numberOfPlayers, result });
     return result;
   }
 }

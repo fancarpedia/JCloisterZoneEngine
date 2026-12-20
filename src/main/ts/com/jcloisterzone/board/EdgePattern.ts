@@ -96,7 +96,15 @@ export class EdgePattern implements Valued {
   }
 
   /** Rotation-independent canonical form (min mask over rotations). */
+  /** The canonical pattern, found on first use (a pattern is immutable). */
+  private canonical: EdgePattern | null = null;
+
   canonize(): EdgePattern {
+    if (this.canonical === null) this.canonical = this.findCanonical();
+    return this.canonical;
+  }
+
+  private findCanonical(): EdgePattern {
     let min: EdgePattern = this;
     for (const rot of Rotation.values()) {
       const ep = this.rotate(rot);

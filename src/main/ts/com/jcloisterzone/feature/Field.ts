@@ -208,9 +208,11 @@ export class Field extends ScoreableTileFeature implements MultiTileFeature, Mod
     let besiegedCount = 0;
 
     // can't use getFeature because pointer can reference a city now converted to a castle
-    const features = this.adjoiningCities.map((fp) =>
-      state.getFeaturePartOf(fp.getPosition(), fp.getLocation()!),
-    );
+    // (each feature once: a feature is one object for all its places)
+    const features = new globalThis.Set<Feature | null>();
+    for (const fp of this.adjoiningCities) {
+      features.add(state.getFeaturePartOf(fp.getPosition(), fp.getLocation()!));
+    }
     for (const feature of features) {
       if (feature instanceof Castle) {
         castleCount++;

@@ -8,6 +8,18 @@ import type { Tile } from "./Tile.js";
 import { TileGroup } from "./TileGroup.js";
 
 /** A stack of tiles to draw from; only active groups are drawable. */
+/** The edge patterns of a pack with their counts, kept by the (immutable) groups of the pack:
+ *  the AI asks for them with every position it rates. */
+const PATTERNS_OF = new WeakMap<object, VMap<EdgePattern, number>>();
+
+/** The canonical edge patterns of a pack and how many tiles have each. */
+export interface PatternCounts {
+  readonly patterns: readonly EdgePattern[];
+  readonly counts: readonly number[];
+  readonly key: string;
+}
+const PATTERN_COUNTS_OF = new WeakMap<object, PatternCounts>();
+
 export class TilePack {
   private readonly groups: LinkedHashMap<string, TileGroup>;
   private readonly hiddenUnderHills: number;
@@ -48,6 +60,15 @@ export class TilePack {
   }
 
   getPatterns(): VMap<EdgePattern, number> {
+    let patterns = PATTERNS_OF.get(this.groups);
+    if (patterns === undefined) {
+      patterns = this.countPatterns();
+      PATTERNS_OF.set(this.groups, patterns);
+    }
+    return patterns;
+  }
+
+  private countPatterns(): VMap<EdgePattern, number> {
     return Stream.ofAll(this.groups.values())
       .flatMap((g) => g.getTiles())
       .map((t) => t.getEdgePattern())
@@ -55,6 +76,32 @@ export class TilePack {
       .foldLeft(HashMap.empty<EdgePattern, number>() as VMap<EdgePattern, number>, (m, e) =>
         m.put(e, m.getOrElse(e, 0) + 1),
       );
+  }
+
+  /** The same count as getPatterns() in plain arrays, the patterns in the order of their
+   *  masks, with a key that is equal for two packs with the same patterns and counts. Kept by
+   *  the (immutable) groups of the pack. */
+  getPatternCounts(): PatternCounts {
+    let counts = PATTERN_COUNTS_OF.get(this.groups);
+    if (counts === undefined) {
+      const byMask = new Map<number, [EdgePattern, number]>();
+      for (const group of this.groups.values()) {
+        for (const tile of group.getTiles()) {
+          const pattern = tile.getEdgePattern().canonize();
+          const entry = byMask.get(pattern.mask);
+          if (entry === undefined) byMask.set(pattern.mask, [pattern, 1]);
+          else entry[1] += 1;
+        }
+      }
+      const sorted = [...byMask.values()].sort((a, b) => a[0].mask - b[0].mask);
+      counts = {
+        patterns: sorted.map((e) => e[0]),
+        counts: sorted.map((e) => e[1]),
+        key: sorted.map((e) => e[0].mask + ":" + e[1]).join(","),
+      };
+      PATTERN_COUNTS_OF.set(this.groups, counts);
+    }
+    return counts;
   }
 
   totalSize(): number {

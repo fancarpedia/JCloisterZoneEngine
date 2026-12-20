@@ -107,6 +107,8 @@ export abstract class TileFeature implements Structure {
     } else {
       for (const onTile of byTile.values()) for (const e of onTile) if (fps.contains(e[1]._2)) found.push(e);
     }
+    if (found.length === 0) return Stream.empty();
+    if (found.length === 1) return Stream.of(found[0]![1]);
     // in the order of the deployed meeples, as before
     found.sort((a, b) => a[0] - b[0]);
     return Stream.ofAll(found.map((e) => e[1]));

@@ -20,9 +20,12 @@ import { TileFeature } from "./TileFeature.js";
  */
 export abstract class ScoreableTileFeature extends TileFeature implements Scoreable {
   getPowers(state: GameState): HashMap<Player, Tuple2<number, number>> {
+    const followers = this.getFollowers2(state);
+    // nobody on the feature (most features of a board, asked for by every rating of the AI)
+    if (followers.isEmpty()) return HashMap.empty<Player, Tuple2<number, number>>();
     const useHillTiebreaker = state.hasCapability(HillCapability);
     const useOnHillCount = state.getStringRule(Rule.HILL_TIEBREAKER) === "number-of-followers";
-    const result = this.getFollowers2(state).foldLeft(
+    const result = followers.foldLeft(
       HashMap.empty<Player, Tuple2<number, number>>() as VMap<Player, Tuple2<number, number>>,
       (acc, follower2) => {
         const follower = follower2._1;

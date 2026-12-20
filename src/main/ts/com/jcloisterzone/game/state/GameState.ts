@@ -54,6 +54,13 @@ type FeatureMap = VMap<Position, VMap<FeaturePointer, Feature>>;
 /** Results that depend on one immutable part of the state only, kept by that part: the many
  *  states of an AI search that share a board share them too. */
 const FEATURES_OF = new WeakMap<object, Stream<Feature>>();
+/** The four sides of a tile: where the neighbour lies, its side facing us, our bits in the mask. */
+const EDGE_SIDES = [Location.N, Location.E, Location.S, Location.W].map((loc, i) => ({
+  offset: Position.ADJACENT.get(loc).get(),
+  rev: loc.rev(),
+  shift: 4 * i,
+}));
+const FEATURES_BY_CLASS = new WeakMap<object, Map<unknown, Stream<Feature>>>();
 const AVAILABLE_PLACEMENTS_OF = new WeakMap<object, Stream<Tuple2<Position, EdgePattern>>>();
 
 export class GameState {
@@ -398,13 +405,25 @@ export class GameState {
   getFeatures(cls?: ClassToken<Feature>): Stream<Feature> {
     let all = FEATURES_OF.get(this.featureMap);
     if (all === undefined) {
-      all = Stream.ofAll(this.featureMap.values())
-        .flatMap((m) => m.values())
-        .distinct() as Stream<Feature>;
+      // each feature once, in the order of its first tile (a feature is one object for all its
+      // places, so a JS Set tells them apart)
+      const seen = new globalThis.Set<Feature>();
+      for (const tile of this.featureMap) for (const place of tile._2) seen.add(place._2);
+      all = Stream.ofAll(seen);
       FEATURES_OF.set(this.featureMap, all);
     }
     if (cls === undefined) return all;
-    return all.filter((f) => f instanceof cls).distinct() as Stream<Feature>;
+    let byClass = FEATURES_BY_CLASS.get(this.featureMap);
+    if (byClass === undefined) {
+      byClass = new Map();
+      FEATURES_BY_CLASS.set(this.featureMap, byClass);
+    }
+    let ofClass = byClass.get(cls);
+    if (ofClass === undefined) {
+      ofClass = all.filter((f) => f instanceof cls) as Stream<Feature>;
+      byClass.set(cls, ofClass);
+    }
+    return ofClass;
   }
   getTileFeatures2(pos: Position): Stream<Tuple2<FeaturePointer, Feature>>;
   getTileFeatures2<T extends Feature>(pos: Position, cls: ClassToken<T>): Stream<Tuple2<FeaturePointer, T>>;
@@ -509,15 +528,19 @@ export class GameState {
     if (this.placedTiles.isEmpty()) {
       return Stream.of(new Tuple2(Position.ZERO, EdgePattern.fromString("????")));
     }
-    let used: Set<Position> = HashSet.empty<Position>();
+    // every neighbour of a placed tile is looked at once (told apart by a number of its own)
+    const seen = new globalThis.Set<number>();
+    const offsets = Position.ADJACENT.values().toArray();
     const out: Tuple2<Position, EdgePattern>[] = [];
     for (const item of this.placedTiles) {
       const pos = item._1;
-      for (const offset of Position.ADJACENT.values()) {
+      for (const offset of offsets) {
         const adj = pos.add(offset);
-        if (!used.contains(adj) && !this.placedTiles.containsKey(adj)) {
+        const key = (adj.x + 32768) * 65536 + (adj.y + 32768);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (!this.placedTiles.containsKey(adj)) {
           out.push(new Tuple2(adj, this.getEdgePattern(adj)));
-          used = used.add(adj);
         }
       }
     }
@@ -533,16 +556,14 @@ export class GameState {
     if (placed !== null) {
       return placed.getEdgePattern();
     }
-    return new EdgePattern(
-      Position.ADJACENT.map((loc, offset) => {
-        const adj = pos.add(offset);
-        const adjTile = this.getPlacedTile(adj);
-        if (adjTile === null) {
-          return new Tuple2(loc, EdgeType.ANY);
-        }
-        return new Tuple2(loc, adjTile.getEdgePattern().at(loc.rev()));
-      }),
-    );
+    // the mask of the four sides (N, E, S, W: 4 bits each), each from the tile lying there
+    let mask = 0;
+    for (const side of EDGE_SIDES) {
+      const adjTile = this.getPlacedTile(pos.add(side.offset));
+      const type = adjTile === null ? EdgeType.ANY : adjTile.getEdgePattern().at(side.rev);
+      mask += type.getMask() << side.shift;
+    }
+    return new EdgePattern(mask);
   }
   getTilePlacements(tile: Tile): Stream<PlacementOption> {
     const playerHasBridge =
@@ -550,23 +571,31 @@ export class GameState {
     const basePattern = tile.getEdgePattern();
     const baseBridgePatterns = playerHasBridge ? this.getBridgePatterns(basePattern) : null;
 
-    return this.getAvailablePlacements().flatMap((avail) => {
-      return Stream.of(...Rotation.values())
-        .map((rot): PlacementOption | null => {
-          const pos = avail._1;
-          const border = avail._2;
-          const tilePattern = basePattern.rotate(rot);
-          if (border.isMatchingExact(tilePattern)) {
-            return new PlacementOption(pos, rot, null);
-          }
-          if (playerHasBridge && baseBridgePatterns !== null) {
-            for (const t of baseBridgePatterns) {
-              const tileWithBridgePattern = t._1.rotate(rot);
-              if (border.isMatchingExact(tileWithBridgePattern)) {
-                const bridgeLocation = t._2.rotateCW(rot);
-                return new PlacementOption(pos, rot, new FeaturePointer(pos, Road, bridgeLocation));
-              }
+    // plain loops (this runs for every tile drawn, also in the AI's search); the placements
+    // come in the order of the free positions, each with its rotations in order
+    const rotations = Rotation.values();
+    const tilePatterns = rotations.map((rot) => basePattern.rotate(rot));
+    const capabilities = this.capabilities.toSeq().toArray();
+    const result: PlacementOption[] = [];
+    for (const avail of this.getAvailablePlacements()) {
+      const pos = avail._1;
+      const border = avail._2;
+      for (let i = 0; i < rotations.length; i++) {
+        const rot = rotations[i]!;
+        const tilePattern = tilePatterns[i]!;
+        let tp: PlacementOption | null = null;
+        if (border.isMatchingExact(tilePattern)) {
+          tp = new PlacementOption(pos, rot, null);
+        } else if (playerHasBridge && baseBridgePatterns !== null) {
+          for (const t of baseBridgePatterns) {
+            const tileWithBridgePattern = t._1.rotate(rot);
+            if (border.isMatchingExact(tileWithBridgePattern)) {
+              const bridgeLocation = t._2.rotateCW(rot);
+              tp = new PlacementOption(pos, rot, new FeaturePointer(pos, Road, bridgeLocation));
+              break;
             }
+          }
+          if (tp === null) {
             for (const side of Location.SIDES) {
               const adjPos = pos.add(side);
               if (!this.placedTiles.containsKey(adjPos)) continue;
@@ -579,20 +608,24 @@ export class GameState {
               if (!this.isBridgePlacementAllowed(bridgePtr)) continue;
               const borderWithBridgePattern = border.replace(side, EdgeType.ROAD);
               if (borderWithBridgePattern.isMatchingExact(tilePattern)) {
-                return new PlacementOption(pos, rot, bridgePtr);
+                tp = new PlacementOption(pos, rot, bridgePtr);
+                break;
               }
             }
           }
-          return null;
-        })
-        .filter((tp) => tp !== null)
-        .filter((tp) => {
-          for (const cap of this.capabilities.toSeq()) {
-            if (!cap.isTilePlacementAllowed(this, tile, tp as PlacementOption)) return false;
+        }
+        if (tp === null) continue;
+        let allowed = true;
+        for (const cap of capabilities) {
+          if (!cap.isTilePlacementAllowed(this, tile, tp)) {
+            allowed = false;
+            break;
           }
-          return true;
-        }) as Stream<PlacementOption>;
-    }) as Stream<PlacementOption>;
+        }
+        if (allowed) result.push(tp);
+      }
+    }
+    return Stream.ofAll(result);
   }
   isBridgePlacementAllowed(bridgePtr: FeaturePointer): boolean {
     const pos = bridgePtr.getPosition();

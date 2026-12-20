@@ -49,6 +49,10 @@ import { AiTuning } from "./AiTuning.js";
  *           or road open counted at 0.3), and invading also straight across a hole, two roads
  *           joined only by a tile with two road edges: 51.7 % and 50.0 % of 120 against
  *           level 2, 65.4 % of 120 against Easy (level 2: 64.6 %) - no gain.
+ *           Trapping (round 10): a rival's follower on a hopeless feature worth 6 early,
+ *           falling with the turns left (timeFactor 30), 2 under 0.2 odds (before 3 and 0.75 at
+ *           any time). Easy 50.4 %, Medium 50.0 % of 400 games against the levels without it,
+ *           Medium at 9 / 3 points 49.0 %, Medium without farmers 50.2 % - no gain.
  *
  * The order of the terms is the order the legacy ranking summed them in. Keep it: another
  * order rounds differently and can flip a tie between two moves.
@@ -92,7 +96,7 @@ function rateUnfinishedFeatures(ctx: AiContext): number {
     if (completable instanceof CompletableFeature) {
       const cf = completable as CompletableFeature<never>;
       for (const edge of cf.getOpenEdges()) {
-        ctx.edges = ctx.edges.put(edge, cr);
+        ctx.edges.put(edge, cr);
       }
       ctx.occupiedCompletables.push(cr);
     }
@@ -109,9 +113,12 @@ function rateUnfinishedFeatures(ctx: AiContext): number {
         else fr += penalty._2;
       }
     }
-    const points = ctx.completablePoints(cr);
-    for (const player of cr.getOwners()) {
-      fr += ctx.ptsforPlayer(player, points);
+    const owners = cr.getOwners();
+    if (!owners.isEmpty()) {
+      const points = ctx.completablePoints(cr);
+      for (const player of owners) {
+        fr += ctx.ptsforPlayer(player, points);
+      }
     }
     r += fr;
   }
@@ -183,8 +190,8 @@ function getCombinedPowers(r1: CompletableRanking, r2: CompletableRanking): VMap
 }
 
 function rateConnection(ctx: AiContext, e1: Edge, e2: Edge, prob: number): number {
-  let r1 = ctx.edges.get(e1).getOrNull();
-  let r2 = ctx.edges.get(e2).getOrNull();
+  let r1 = ctx.edges.get(e1);
+  let r2 = ctx.edges.get(e2);
   if (
     r1 === null ||
     r2 === null ||
