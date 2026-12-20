@@ -10,6 +10,7 @@ import type { MoveNeutralFigureMessage } from "../../io/message/MoveNeutralFigur
 import { MoveNeutralFigureMessage as MoveNeutralFigureMessageClass } from "../../io/message/MoveNeutralFigureMessage.js";
 import type { RandomGenerator } from "../../random/RandomGenerator.js";
 import { MoveNeutralFigure } from "../../reducers/MoveNeutralFigure.js";
+import { ReturnNeutralFigure } from "../../reducers/ReturnNeutralFigure.js";
 import { UndeployMeeple } from "../../reducers/UndeployMeeple.js";
 import type { Capability } from "../Capability.js";
 import { CountCapability } from "../capability/CountCapability.js";
@@ -149,6 +150,17 @@ export class DragonMovePhase extends Phase {
           .withCause(PlacementCause.figureMoved(fig.getId(), pos as unknown as BoardPointer))
           .apply(state);
       }
+    }
+
+    // The Black Fairy (fan expansion) does not stop the dragon: the dragon eats her too, and she
+    // goes back to the supply. (A meeple removed otherwise — Princess, tower — leaves her on its
+    // feature: UndeployMeeple.)
+    const blackFairyPtr = state.getNeutralFigures().getBlackFairyDeployment();
+    if (blackFairyPtr !== null && pos.equals(blackFairyPtr.getPosition())) {
+      state = new ReturnNeutralFigure(
+        state.getNeutralFigures().getBlackFairy()! as unknown as NeutralFigure<BoardPointer>,
+        state.getActivePlayer(),
+      ).apply(state);
     }
 
     return this.enter(state);

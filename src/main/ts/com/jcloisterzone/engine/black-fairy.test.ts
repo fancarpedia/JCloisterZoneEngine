@@ -247,8 +247,9 @@ describe("Black Fairy", () => {
     expect(move.getOptions().contains(new Position(1, 0))).toBe(true);
   });
 
-  // DISAGREES: UndeployMeeple keeps a lonely pointer (meepleId null) instead of removing it.
-  it.fails("F18 the dragon eats the black fairy", () => {
+  // the dragon eats her with the meeple next to her: she goes back to the supply (not left lonely
+  // on the feature, as after a Princess / tower removal: F19)
+  it("F18 the dragon eats the black fairy", () => {
     const jcz = load("black-fairy-does-not-stop-dragon");
     const eat: Entry = { type: "MOVE_NEUTRAL_FIGURE", payload: { figureId: "dragon.1", to: [1, 0] }, player: BETTY };
     const state = replay(jcz, jcz.replay.length, [eat]);
