@@ -192,6 +192,9 @@ export class StateGsonBuilder {
         ...(state.hasFlag(Flag.RANSOM_PAID) ? { ransomPaid: true } : {}),
         // the client's "rotate the placed tile" control is hidden while this is set
         ...(state.hasFlag(Flag.TILE_ROTATION_DISALLOWED) ? { tileRotationDisallowed: true } : {}),
+        // Mini Meeple: the turn player's Mini earned (or bought back) in this turn part cannot be played
+        // yet, and they had none in supply before — the client marks it as not usable (ActionPhase)
+        ...(state.hasFlag(Flag.MINI_MEEPLE_AWARDED) && !state.hasFlag(Flag.MINI_IN_SUPPLY) ? { miniBlocked: true } : {}),
       },
       undo: { allowed: game.isUndoAllowed(), depth: game.getUndoDepth() },
       // Present only while the tile already on the board may still be turned. The client needs no
