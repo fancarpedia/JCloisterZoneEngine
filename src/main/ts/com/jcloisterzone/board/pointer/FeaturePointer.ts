@@ -108,12 +108,18 @@ export class FeaturePointer implements BoardPointer, Valued {
     return `{${this.position},${this.feature ? simpleName(this.feature) : "null"},${this.location}}`;
   }
 
+  /** The hash, computed on first use (a pointer is immutable and is hashed very often). */
+  private hash: number | undefined = undefined;
+
   hashCode(): number {
-    return combineHash(
-      hashCode(this.position),
-      this.feature ? hashCode(this.feature) : 0,
-      this.location ? hashCode(this.location) : 0,
-    );
+    if (this.hash === undefined) {
+      this.hash = combineHash(
+        hashCode(this.position),
+        this.feature ? hashCode(this.feature) : 0,
+        this.location ? hashCode(this.location) : 0,
+      );
+    }
+    return this.hash;
   }
 
   equals(obj: unknown): boolean {

@@ -19,6 +19,34 @@ import type { Structure } from "./Structure.js";
  * provides the Java {@code Structure} interface default methods. Concrete
  * non-scoreable structures (Quarter, edge features via subclasses) extend this.
  */
+/** A deployed meeple with its place in the order of the deployed meeples. */
+type IndexedMeeple = [number, Tuple2<Meeple, FeaturePointer>];
+/** The deployed meeples by the tile they stand on, kept by the (immutable) map of deployed
+ *  meeples: built once for all features and all states sharing that map. */
+const MEEPLES_BY_TILE = new WeakMap<object, Map<number, IndexedMeeple[]>>();
+
+function tileKey(pos: Position): number {
+  return (pos.x + 32768) * 65536 + (pos.y + 32768);
+}
+
+function meeplesByTile(state: GameState): Map<number, IndexedMeeple[]> {
+  const deployed = state.getDeployedMeeples();
+  let index = MEEPLES_BY_TILE.get(deployed);
+  if (index === undefined) {
+    index = new Map();
+    let i = 0;
+    for (const t of deployed) {
+      const key = tileKey(t._2.getPosition());
+      const entry: IndexedMeeple = [i++, t];
+      const onTile = index.get(key);
+      if (onTile) onTile.push(entry);
+      else index.set(key, [entry]);
+    }
+    MEEPLES_BY_TILE.set(deployed, index);
+  }
+  return index;
+}
+
 export abstract class TileFeature implements Structure {
   protected readonly places: List<FeaturePointer>;
 
@@ -56,13 +84,32 @@ export abstract class TileFeature implements Structure {
   /** `places` as a hash set, built on first use (features are immutable; called very often
    *  by scoring and by the AI's look-ahead). */
   private placeSet: Set<FeaturePointer> | null = null;
+  /** The tiles of `places` as keys of the meeple index, built on first use. */
+  private tileKeys: number[] | null = null;
 
   getMeeples2(state: GameState): Stream<Tuple2<Meeple, FeaturePointer>> {
     if (this.placeSet === null) this.placeSet = HashSet.ofAll(this.places);
     const fps = this.placeSet;
-    return Stream.ofAll(state.getDeployedMeeples()).filter((t) => fps.contains(t._2)) as Stream<
-      Tuple2<Meeple, FeaturePointer>
-    >;
+    const byTile = meeplesByTile(state);
+    if (byTile.size === 0) return Stream.empty();
+    if (this.tileKeys === null) {
+      const keys = new globalThis.Set<number>();
+      for (const fp of this.places) keys.add(tileKey(fp.getPosition()));
+      this.tileKeys = [...keys];
+    }
+    // only the meeples on this feature's tiles are compared (the shorter side is walked)
+    const found: IndexedMeeple[] = [];
+    if (this.tileKeys.length <= byTile.size) {
+      for (const key of this.tileKeys) {
+        const onTile = byTile.get(key);
+        if (onTile) for (const e of onTile) if (fps.contains(e[1]._2)) found.push(e);
+      }
+    } else {
+      for (const onTile of byTile.values()) for (const e of onTile) if (fps.contains(e[1]._2)) found.push(e);
+    }
+    // in the order of the deployed meeples, as before
+    found.sort((a, b) => a[0] - b[0]);
+    return Stream.ofAll(found.map((e) => e[1]));
   }
 
   getMeeples(state: GameState): Stream<Meeple> {

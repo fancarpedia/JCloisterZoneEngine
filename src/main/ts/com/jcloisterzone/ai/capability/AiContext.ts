@@ -32,8 +32,9 @@ export class AiContext {
   readonly numberOfPlayers: number;
   readonly remainingTurns: number;
   readonly lastPlaced: PlacedTile;
-  /** How likely a tile comes that fits each free position. */
-  readonly positionProbability: VMap<Position, number>;
+  /** How likely a tile comes that fits each free position. A capability's `prepare` may raise
+   *  it (the abbey fits every hole). */
+  positionProbability: VMap<Position, number>;
 
   /** The open edges of the rated completables (filled by the features term). */
   edges: VMap<Edge, CompletableRanking> = HashMap.empty<Edge, CompletableRanking>();
@@ -53,6 +54,11 @@ export class AiContext {
 
   /** What one point of the player at this index is worth to me. null: a full point each. */
   opponentWeights: number[] | null = null;
+  /** true: the owners of a road, city or monastery are asked from the engine's scoring (which
+   *  breaks a tie by a hill) and not counted from the followers' powers alone. */
+  ownersByScoring = false;
+  /** Odds of completion over this count as certain. */
+  certainOdds = 0.85;
   /** Share of the not yet certain points of a feature that is counted. */
   closedShare = 0.8;
   /** How likely the feature is completed. A level of the core may replace it. */
@@ -84,7 +90,7 @@ export class AiContext {
   /** What a rated completable is worth to its owners now. */
   completablePoints(cr: CompletableRanking): number {
     let prob = cr.getProbability();
-    if (prob > 0.85) prob = 1.0;
+    if (prob > this.certainOdds) prob = 1.0;
     const uncertain = cr.getCompletePoints() - cr.getIncompletePoints();
     // not the full uncertain points: to advantage closed features
     return cr.getIncompletePoints() + prob * this.closedShare * uncertain;

@@ -93,7 +93,9 @@ describe("the AI is offered for every piece of the small and the fan expansions"
     for (const level of ["easy", "medium", "hard"] as const) {
       const s = AiCapabilities.support({ ...BASE, gold: true, obelisk: 1, phantom: 1, mage: 1 }, {}, level);
       expect(s.ok).toBe(true);
-      expect(s.capabilities.find((c) => c.id === "gold")!.level).toBe(1);
+      expect(s.capabilities.find((c) => c.id === "obelisk")!.level).toBe(1);
+      // gold: Medium and Hard also count the gold still on the board
+      expect(s.capabilities.find((c) => c.id === "gold")!.level).toBe(level === "easy" ? 1 : 2);
       // the mage has a second level for the look-ahead players
       expect(s.capabilities.find((c) => c.id === "mage-witch")!.level).toBe(level === "easy" ? 1 : 2);
     }
@@ -116,8 +118,8 @@ describe("the second levels of the expansions", () => {
       expect(m[id]!.players, id).toEqual({ easy: 1, medium: 2, hard: 2 });
     }
     // a piece with nothing more to know has one level
-    expect(m.gold!.levels).toEqual([1]);
-    expect(m.gold!.players).toEqual({ easy: 1, medium: 1, hard: 1 });
+    expect(m.ferry!.levels).toEqual([1]);
+    expect(m.ferry!.players).toEqual({ easy: 1, medium: 1, hard: 1 });
   });
 
   // the judgement of medium, without its look-ahead (fast): what the second levels know

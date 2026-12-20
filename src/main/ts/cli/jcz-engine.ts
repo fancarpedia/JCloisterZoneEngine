@@ -80,6 +80,13 @@ function driveLines(write: (s: string) => void, onError: (s: string) => void): (
     } catch (e) {
       // `#`-prefixed → client treats as ignorable diagnostic
       onError("#error " + (e instanceof Error && e.stack ? e.stack : String(e)));
+      // ...and the client still gets its one reply line: it waits for one to every message it
+      // sends (not in bulk mode), and without it the game stood still for ever
+      const reply = engine.failureReply(e);
+      if (reply !== null) {
+        logLine("<<", reply);
+        write(reply + "\n");
+      }
     }
   };
 }

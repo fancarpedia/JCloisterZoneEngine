@@ -2,6 +2,7 @@ import type { GameState } from "../../game/state/GameState.js";
 import type { ReplayableMessage } from "../../io/message/ReplayableMessage.js";
 import type { Player } from "../../Player.js";
 import type { AiContext } from "./AiContext.js";
+import { AiTuning } from "./AiTuning.js";
 
 /**
  * AiCapabilities: what the AI knows, one capability per game element.
@@ -250,7 +251,10 @@ export const AiCapabilities = {
 
   /** The capability at the level the AI player `player` plays it at. */
   resolve(capability: AiCapability, player: AiLevel): AiResolved {
-    const level = capability.players[player];
+    // EXPERIMENT ONLY (scripts/ai-match.mjs `--a-tune level:core=2`): another level than the
+    // capability's own for this player, to measure a new level against the one below it
+    const tried = AiTuning.tune["level:" + capability.id];
+    const level = tried !== undefined && tried > 0 ? tried : capability.players[player];
     const def = capability.levels[level];
     if (def === undefined) {
       throw new Error(`AiCapability ${capability.id}: no level for the ${player} player (${String(level)})`);

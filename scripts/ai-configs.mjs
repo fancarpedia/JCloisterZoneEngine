@@ -82,6 +82,19 @@ export const CONFIGS = {
     elements: { "small-follower": 7, farmers: true, dragon: 1, fairy: 1, princess: true, portal: true },
   },
   // the pieces after the big expansions: one setup per piece or small expansion
+  // The Cult: shrines and the monastery challenge
+  cult: {
+    xmls: ["basic.xml", "cult.xml"],
+    sets: { "basic:1": 1, "cult/6": 1 },
+    elements: { "small-follower": 7, farmers: true, shrine: true },
+  },
+  // gardens, the abbot and vineyards, with the vineyards counted for gardens too
+  abbotvine: {
+    xmls: ["basic.xml", "hills_and_sheep.xml"],
+    sets: { "basic:2": 1, "hills-and-sheep:1": 1 },
+    elements: { "small-follower": 7, farmers: true, garden: true, abbot: 1, vineyard: true },
+    rules: { "vineyards-for-garden": true },
+  },
   garden: {
     xmls: ["basic.xml"],
     sets: { "basic:2": 1 },
@@ -151,6 +164,12 @@ export const CONFIGS = {
     xmls: ["basic.xml", "fishermen.xml"],
     sets: { "basic:1": 1, "fishermen": 1 },
     elements: { "small-follower": 7, farmers: true, fishermen: true },
+  },
+  // Darmstadt: three sets of its three tiles, so that the churches come often enough to measure
+  church: {
+    xmls: ["basic.xml", "darmstadt.xml"],
+    sets: { "basic:1": 1, "darmstadt": 3 },
+    elements: { "small-follower": 7, farmers: true, church: true },
   },
   watchtower: {
     xmls: ["basic.xml", "watchtowers.xml"],

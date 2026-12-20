@@ -16,6 +16,10 @@ import { AiTuning } from "./AiTuning.js";
  *           towards the "too many open features" penalty, so level 1 never farms late.
  * level 2 - a field is also worth the cities that are likely to be completed next to it, and
  *           lying a farmer down costs less the closer the end is.
+ * Tried and dropped: a third level that also counted the cities still to come at a field (by
+ *           the share of the board's free rim the field touches) farmed too early and lost
+ *           against Easy: 42.9 % and, at a quarter of the weight, 57.5 % of 120 games, against
+ *           64.6 % without it.
  *
  * Both parts are added inside sums of the core (the fields inside its features sum, the penalty
  * inside each player's open features), in the place the legacy ranking had them.

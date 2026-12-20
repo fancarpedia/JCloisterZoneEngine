@@ -40,6 +40,10 @@ export interface LookaheadConfig {
   /** The second pass tries at most this many kinds of tile; a pack with more kinds is sampled
    *  evenly with this many tiles instead. */
   exactKinds: number;
+  /** Over 0: a third step. After the opponent's answer the player's own next turn is tried with
+   *  this many different tiles, each played by its best move of the plain ranking, and the chain
+   *  is scored by the average of those - what the position lets the player do next. */
+  ownTiles?: number;
 }
 
 /** A next tile to try: the random that draws it and its weight in the average. */
@@ -206,7 +210,7 @@ export abstract class LookaheadAiPlayer extends AiPlayer {
   private lookAt(c: Candidate, draws: Draw[] | null, cfg: LookaheadConfig): number {
     let avg: number;
     if (draws === null || draws.length === 0) {
-      avg = this.ranking.apply(this.opponentAnswer(c.after));
+      avg = this.afterAnswer(c.after, cfg);
     } else {
       const last = c.chain[c.chain.length - 1]!;
       let sum = 0;
@@ -216,12 +220,43 @@ export abstract class LookaheadAiPlayer extends AiPlayer {
         // re-seeds it with the next random-carrying message
         this.phaseReducer.getRandomGenerator().setRandom(draw.random);
         const after = this.phaseReducer.apply(c.before, last as unknown as Message);
-        sum += draw.weight * this.ranking.apply(this.opponentAnswer(after));
+        sum += draw.weight * this.afterAnswer(after, cfg);
         weights += draw.weight;
       }
       avg = sum / weights;
     }
     return (1 - cfg.ownShare) * avg + cfg.ownShare * c.score;
+  }
+
+  /** The ranking after the opponent's answer to `state` - or, with `ownTiles`, the average of
+   *  the player's best next turn over that many tiles it may draw after the answer. */
+  private afterAnswer(state: GameState, cfg: LookaheadConfig): number {
+    const own = cfg.ownTiles ?? 0;
+    if (own <= 0) return this.ranking.apply(this.opponentAnswer(state));
+    const last: { before: GameState; msg: ReplayableMessage } = { before: state, msg: null as never };
+    const answered = this.opponentAnswer(state, last);
+    const mine = (s: GameState) =>
+      !(s.getPhase() instanceof GameOverPhase) &&
+      s.getActivePlayer() !== null &&
+      s.getActivePlayer()!.getIndex() === this.me.getIndex();
+    // the answer did not end with a draw for me (the game ended, a builder's second part, ...)
+    if (last.msg === null || !(last.msg instanceof CommitMessage) || !mine(answered)) {
+      return this.ranking.apply(answered);
+    }
+    let sum = 0;
+    for (let i = 0; i < own; i++) {
+      this.phaseReducer.getRandomGenerator().setRandom((i + 0.5) / own);
+      const drawn = this.phaseReducer.apply(last.before, last.msg as unknown as Message);
+      if (!mine(drawn)) {
+        sum += this.ranking.apply(drawn);
+        continue;
+      }
+      const options = this.candidates(drawn, this.me, this.ranking, cfg.opponentBeam);
+      let best = Number.NEGATIVE_INFINITY;
+      for (const o of options) if (o.score > best) best = o.score;
+      sum += options.length === 0 ? this.ranking.apply(drawn) : best;
+    }
+    return sum / own;
   }
 
   /** Every kind of tile the pack of `state` can bring next, weighted by its count (a pack with
@@ -235,7 +270,7 @@ export abstract class LookaheadAiPlayer extends AiPlayer {
   }
 
   /** Plays the next opponent's turn greedily by the ranking of `opponentLevel`; stops when it ends. */
-  private opponentAnswer(state: GameState): GameState {
+  private opponentAnswer(state: GameState, last?: { before: GameState; msg: ReplayableMessage }): GameState {
     const turn = state.getTurnPlayer();
     if (turn === null || turn.getIndex() === this.me.getIndex()) return state;
     let s = state;
@@ -253,6 +288,10 @@ export abstract class LookaheadAiPlayer extends AiPlayer {
       if (options.length === 0) break;
       let best = options[0]!;
       for (const o of options) if (o.score > best.score) best = o;
+      if (last !== undefined) {
+        last.before = best.before;
+        last.msg = best.chain[best.chain.length - 1]!;
+      }
       s = best.after;
     }
     return s;

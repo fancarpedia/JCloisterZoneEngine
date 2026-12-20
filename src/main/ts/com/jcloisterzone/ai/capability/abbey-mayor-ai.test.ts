@@ -18,10 +18,12 @@ describe("the AI is offered for Abbey & Mayor", () => {
       for (const move of ["C1", "C2"]) {
         const s = AiCapabilities.support({ ...BASE, abbey: 1, barn: 1, mayor: 1, wagon: 1 }, { "wagon-move": move }, level);
         expect(s.ok, `${level}, wagon move ${move}`).toBe(true);
-        // one level each: every player plays level 1 of these four
-        for (const id of ["abbey", "barn", "mayor", "wagon"]) {
+        // one level each: every player plays level 1 of these three
+        for (const id of ["barn", "mayor", "wagon"]) {
           expect(s.capabilities.find((c) => c.id === id)!.level).toBe(1);
         }
+        // the abbey: Medium and Hard know that it fits every hole (level 2)
+        expect(s.capabilities.find((c) => c.id === "abbey")!.level).toBe(level === "easy" ? 1 : 2);
       }
     }
   });

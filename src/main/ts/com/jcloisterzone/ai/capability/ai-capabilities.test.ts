@@ -82,12 +82,13 @@ describe("the level of a capability", () => {
       expect(m[id]!.levels, id).toEqual([1, 2]);
       expect(m[id]!.players, id).toEqual({ easy: 1, medium: 2, hard: 2 });
     }
-    expect(m["big-follower"]!.levels).toEqual([1]);
-    expect(m["big-follower"]!.players).toEqual({ easy: 1, medium: 1, hard: 1 });
+    expect(m.inn!.levels).toEqual([1]);
+    expect(m.inn!.players).toEqual({ easy: 1, medium: 1, hard: 1 });
     const two = Object.keys(m).filter((id) => m[id]!.levels.length > 1).sort();
     expect(two).toEqual([
-      "black-fairy", "builder", "core", "donkey", "dragon", "fairy", "farmers", "little-buildings", "mage-witch",
-      "shepherd", "tower", "traders",
+      "abbey", "big-follower", "black-fairy", "builder", "church", "core", "donkey", "dragon", "fairy", "farmers",
+      "gold", "hill", "king", "little-buildings", "mage-witch", "monastery", "robber", "shepherd", "shrine", "tower", "traders",
+      "vineyard", "watchtower",
     ]);
   });
 });
@@ -122,7 +123,7 @@ describe("the support query", () => {
     expect(s.capabilities).toEqual([
       { id: "core", level: 2 },
       { id: "farmers", level: 2 },
-      { id: "big-follower", level: 1 },
+      { id: "big-follower", level: 2 },
       { id: "builder", level: 2 },
     ]);
   });

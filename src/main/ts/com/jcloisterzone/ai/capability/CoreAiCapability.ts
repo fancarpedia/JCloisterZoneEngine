@@ -34,6 +34,21 @@ import { AiTuning } from "./AiTuning.js";
  *           - three and more players: an opponent's point is not worth a full point of mine -
  *            the leader among the opponents counts most (level 1 plays every game as a duel
  *            against everybody).
+ * Tried and dropped: a third level that counted a road or city with the tiles that must still
+ *           close its open edges (a one-tile city with one open edge as the 4 points of two
+ *           tiles) started too many features and lost against Easy: 43.3 % of 120 games,
+ *           against 64.6 % without it. Other weights of the share of uncertain points (0.6,
+ *           1.0 for 0.8) changed nothing (50.0 %, 51.7 % of 120 against level 2). Soberer
+ *           odds of completion (only every second or fourth fitting tile counted for a
+ *           place) did not help either: 65.8 % and 60.8 % of 120 against Easy.
+ *           Weights fitted to the final result of 550 recorded games (open features by kind,
+ *           fields, the supply, each early and late) predicted what still happens in a game no
+ *           better than level 2 (17 % of it either way - the rest is the tiles) and played
+ *           worse: 47.5 % of 120 against Easy.
+ *           Odds counted by the tiles that close (a tile that fits a hole but leaves the city
+ *           or road open counted at 0.3), and invading also straight across a hole, two roads
+ *           joined only by a tile with two road edges: 51.7 % and 50.0 % of 120 against
+ *           level 2, 65.4 % of 120 against Easy (level 2: 64.6 %) - no gain.
  *
  * The order of the terms is the order the legacy ranking summed them in. Keep it: another
  * order rounds differently and can flip a tie between two moves.
@@ -71,6 +86,7 @@ function rateUnfinishedFeatures(ctx: AiContext): number {
     if (!isInstanceOfCompletable(feature)) continue;
     const completable = feature as unknown as Completable;
     const cr = new CompletableRanking(ctx.state, completable);
+    if (ctx.ownersByScoring) cr.setOwners(completable.getOwners(ctx.state));
     ctx.completables.set(completable as unknown as object, cr);
     let fr = 0.0;
     if (completable instanceof CompletableFeature) {

@@ -51,6 +51,11 @@ type FeatureMap = VMap<Position, VMap<FeaturePointer, Feature>>;
  * Actions/Board/Rules/Capabilities/Players/Events/Flags/Placements.
  * Every setter returns a new instance (referential no-op short-circuit).
  */
+/** Results that depend on one immutable part of the state only, kept by that part: the many
+ *  states of an AI search that share a board share them too. */
+const FEATURES_OF = new WeakMap<object, Stream<Feature>>();
+const AVAILABLE_PLACEMENTS_OF = new WeakMap<object, Stream<Tuple2<Position, EdgePattern>>>();
+
 export class GameState {
   constructor(
     private readonly rules: VMap<Rule, unknown>,
@@ -391,9 +396,13 @@ export class GameState {
   getFeatures(): Stream<Feature>;
   getFeatures<T extends Feature>(cls: ClassToken<T>): Stream<T>;
   getFeatures(cls?: ClassToken<Feature>): Stream<Feature> {
-    const all = Stream.ofAll(this.featureMap.values())
-      .flatMap((m) => m.values())
-      .distinct() as Stream<Feature>;
+    let all = FEATURES_OF.get(this.featureMap);
+    if (all === undefined) {
+      all = Stream.ofAll(this.featureMap.values())
+        .flatMap((m) => m.values())
+        .distinct() as Stream<Feature>;
+      FEATURES_OF.set(this.featureMap, all);
+    }
     if (cls === undefined) return all;
     return all.filter((f) => f instanceof cls).distinct() as Stream<Feature>;
   }
@@ -489,6 +498,14 @@ export class GameState {
 
   // === PlacementsMixin ===
   getAvailablePlacements(): Stream<Tuple2<Position, EdgePattern>> {
+    let result = AVAILABLE_PLACEMENTS_OF.get(this.placedTiles);
+    if (result === undefined) {
+      result = this.findAvailablePlacements();
+      AVAILABLE_PLACEMENTS_OF.set(this.placedTiles, result);
+    }
+    return result;
+  }
+  private findAvailablePlacements(): Stream<Tuple2<Position, EdgePattern>> {
     if (this.placedTiles.isEmpty()) {
       return Stream.of(new Tuple2(Position.ZERO, EdgePattern.fromString("????")));
     }

@@ -4,27 +4,35 @@ import { AiTuning } from "../capability/AiTuning.js";
 import { LookaheadAiPlayer, type LookaheadConfig } from "./LookaheadAiPlayer.js";
 
 AiTuning.define({
-  hardChains: 10, // how many of the best chains get the look-ahead
+  hardChains: 6, // how many of the best chains get the look-ahead
   hardSamples: 5, // how many next tiles the opponent is tried with
-  hardBeam: 4, // how many of the opponent's tile placements get their meeple options searched
+  hardBeam: 3, // how many of the opponent's tile placements get their meeple options searched
   hardOpponent: 1, // the opponent answers by the ranking of the Medium AI (1) or the Easy AI (0)
   hardOwn: 0, // share of the plain one-turn ranking mixed into the look-ahead score
   hardSpread: 1, // the next tiles tried are spread evenly over the pack (1) or random (0)
   hardExact: 0, // over 0: the best this many chains are tried again with every kind of tile left
   hardKinds: 30, // ... at most this many kinds (a bigger pack is sampled evenly)
+  hardOwnTiles: 5, // after the opponent's answer, the own next turn with this many tiles (0: not looked at)
 });
 
 /** The "Hard AI": the judgement of the AiCapabilities at the level each gives the hard player,
- *  and the look at the opponent's answer of the Medium AI ({@link LookaheadAiPlayer}), wider and
- *  against a better opponent: 10 chains instead of 6, 5 next tiles instead of 3 and spread
- *  evenly over the pack instead of random, and the opponent answers by the ranking of the
- *  Medium AI instead of the Easy AI's. (Before Easy / Medium / Hard: the "Advanced AI".)
+ *  and a look-ahead one step deeper than the Medium AI's ({@link LookaheadAiPlayer}): the best
+ *  6 chains of the turn are tried with 5 next tiles spread evenly over the pack, the opponent
+ *  answers by the ranking of the Medium AI, and then Hard's own next turn is tried with 5 tiles,
+ *  each played by its best move. A chain is worth what Hard can do after the answer, not only
+ *  where the answer leaves it. (Before Easy / Medium / Hard: the "Advanced AI".)
  *
- *  Measured with scripts/ai-match.mjs against Medium (basic game with farmers, 2 players, seats
- *  swapped): 56.3% of 40 games (+2.4 points a game), 57.5% of 20 games with random next tiles.
- *  About 3x the thinking time of Medium (~3 s a move in the base game).
+ *  Measured with scripts/ai-match.mjs (basic game with farmers, 2 players, seats swapped, 40
+ *  games each): 67.5% against Medium (+8.5 points a game). About 9x the thinking time of
+ *  Medium (some 6 s a move on the test machine).
+ *  With 3 tiles in both steps: 58.8% against Medium (+4.8), 70.0% against Easy (+9.4), 62.5%
+ *  in Abbey & Mayor, 60.0% in Traders & Builders, at 0.7x the time.
+ *  Before it Hard looked wider and not deeper (10 chains, 5 tiles, no own turn): 56.3% of 40
+ *  against Medium, 66.7% of 60 against Easy (the same as Medium against Easy), at 1.2x the
+ *  time of this one; 52.5% of 40 against Medium in Traders & Builders, 60.0% of 40 in Abbey &
+ *  Mayor.
  *  Tried and not kept:
- *  - the own next turn after the opponent's answer (a third ply): 45.0% of 40 games;
+ *  - the own next turn with one tile only: 45.0% of 40 games against Medium;
  *  - a second pass of the best 3 chains against every kind of tile left (`hardExact`, still
  *    here, off): 55.0% of 40 games at 1.3x the time;
  *  - other weights of the core and the farmers (field penalty, risk; without look-ahead,
@@ -53,5 +61,6 @@ function hardLookahead(): LookaheadConfig {
     spreadSamples: t.hardSpread! >= 1,
     exactChains: t.hardExact!,
     exactKinds: t.hardKinds!,
+    ownTiles: t.hardOwnTiles!,
   };
 }

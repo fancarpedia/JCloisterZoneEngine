@@ -309,12 +309,23 @@ export class Engine {
       const reqIdx = msg.getPlayer();
       if (oldActivePlayer !== null && reqIdx !== null && reqIdx === oldActivePlayer.getIndex()) {
         // `level` of the request picks the AI: "medium" or "hard", else (absent / unknown) the easy one
-        const aiPlayer = createAiPlayer(parseAiLevel(msg.getLevel()), this.reducer!, new Player(reqIdx));
-        const chosen = aiPlayer.apply(this.state!);
-        const wire = this.parser.toWire(chosen);
-        aiResponse = JSON.stringify({
-          type: "AI_MESSAGE",
-          payload: { type: wire.type, payload: wire.payload, player: oldActivePlayer.getIndex() },
+        try {
+          const chosen = this.computeAiMove(parseAiLevel(msg.getLevel()), reqIdx);
+          const wire = this.parser.toWire(chosen);
+          aiResponse = JSON.stringify({
+            type: "AI_MESSAGE",
+            payload: { type: wire.type, payload: wire.payload, player: oldActivePlayer.getIndex() },
+          });
+        } catch (e) {
+          const text = e instanceof Error ? e.message : String(e);
+          aiResponse = Engine.errorReply("ai-failed", "The AI could not find a move: " + text, { error: text });
+        }
+      } else {
+        // Always answer: the client waits for exactly one reply line to an AI request, so no
+        // reply left the AI seat waiting for ever.
+        aiResponse = Engine.errorReply("ai-not-on-turn", "The AI was asked for a move of a player who is not on turn", {
+          player: reqIdx,
+          active: oldActivePlayer?.getIndex() ?? null,
         });
       }
       // undo/replay bookkeeping (state unchanged for an AI request)
@@ -442,6 +453,57 @@ export class Engine {
     // append `rejected` to the top-level state object
     const end = json.lastIndexOf("}");
     return json.slice(0, end) + ',"rejected":' + JSON.stringify(this.rejected) + json.slice(end);
+  }
+
+  /**
+   * The AI's move for the active player. The client waits for one reply line to an AI request:
+   * a throw here used to leave it without one, and the game stood still for ever. So an AI that
+   * fails falls back to a weaker one (the level asked, then the easy one, then the first legal
+   * move), each failure logged as a `#`-diagnostic. The search shares the reducer's random
+   * generator, which the next random-carrying message sets again, so a failed try leaves nothing
+   * behind; the state itself is immutable.
+   */
+  private computeAiMove(level: ReturnType<typeof parseAiLevel>, playerIdx: number): ReplayableMessage {
+    const tries: Array<[string, () => ReplayableMessage]> = [
+      [level, () => createAiPlayer(level, this.reducer!, new Player(playerIdx)).apply(this.state!)],
+    ];
+    if (level !== "easy") {
+      tries.push(["easy", () => createAiPlayer("easy", this.reducer!, new Player(playerIdx)).apply(this.state!)]);
+    }
+    tries.push([
+      "first legal move",
+      () => {
+        const moves = createAiPlayer("easy", this.reducer!, new Player(playerIdx)).getPossibleActions(this.state!);
+        if (moves.isEmpty()) throw new Error("no legal move");
+        return moves.head();
+      },
+    ]);
+    let lastError: unknown = null;
+    for (const [name, attempt] of tries) {
+      try {
+        return attempt();
+      } catch (e) {
+        lastError = e;
+        console.error(
+          `#error AI (${name}) failed in ${this.state!.getPhase()?.constructor.name}: ` +
+            (e instanceof Error && e.stack ? e.stack : String(e)),
+        );
+      }
+    }
+    throw lastError;
+  }
+
+  /** Bulk mode (`%bulk on`): game messages get no reply line. */
+  isBulk(): boolean {
+    return this.bulk;
+  }
+
+  /** The ERROR reply line for a message the engine threw on (see the CLI host), or null in bulk
+   *  mode, where no message gets a reply. */
+  failureReply(e: unknown): string | null {
+    if (this.bulk) return null;
+    const text = e instanceof Error ? e.message : String(e);
+    return Engine.errorReply("engine-failed", "The engine could not apply the move: " + text, { error: text });
   }
 
   /** Current game (for hosts that want direct access / testing). */

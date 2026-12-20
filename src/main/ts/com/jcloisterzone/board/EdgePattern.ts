@@ -76,13 +76,9 @@ export class EdgePattern implements Valued {
 
   rotate(rot: Rotation): EdgePattern {
     if (rot === Rotation.R0) return this;
-    const edges = this.getEdges();
-    const d = rot.ordinal();
-    const rotated: EdgeType[] = new Array(4);
-    for (let i = 0; i < 4; i++) {
-      rotated[(i + d) % 4] = edges[i];
-    }
-    return new EdgePattern(rotated[0], rotated[1], rotated[2], rotated[3]);
+    // the edge at side i moves to side i + d: the 16-bit mask (4 bits a side) rotates left
+    const shift = 4 * rot.ordinal();
+    return new EdgePattern(((this.mask << shift) | (this.mask >>> (16 - shift))) & 0xffff);
   }
 
   replace(loc: Location, type: EdgeType): EdgePattern {

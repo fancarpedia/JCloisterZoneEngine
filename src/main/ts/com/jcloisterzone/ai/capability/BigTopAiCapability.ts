@@ -17,6 +17,11 @@ import { AiTuning } from "./AiTuning.js";
  *           still unused (it may have gone home before the big top leaves). So the AI likes a
  *           follower near the big top, and a circus tile placed next to its own followers.
  * Easy, Medium and Hard play level 1.
+ *
+ * Tried and dropped: a level 2 with the odds counted for each follower (a farmer stays, a
+ * follower of an open feature goes home if it is completed before the next circus tile, by the
+ * circus tiles left in the pack). 48.1 % of 80 games against level 1, 50.6 % at 0.7 of the
+ * worth - no gain.
  */
 
 AiTuning.define({

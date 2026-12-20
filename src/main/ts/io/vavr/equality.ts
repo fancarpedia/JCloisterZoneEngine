@@ -52,7 +52,11 @@ export function hashBoolean(b: boolean): number {
 /** Structural hash of an arbitrary value used as a collection key or element. */
 export function hashCode(x: unknown): number {
   if (x === null || x === undefined) return 0;
-  if (isValued(x)) return x.hashCode() | 0;
+  // every engine key type has its own hashCode(): ask for it directly (this is the hottest
+  // function of the AI's search; isValued() checked four things for each hash)
+  if (typeof x === "object" && typeof (x as Valued).hashCode === "function") {
+    return (x as Valued).hashCode() | 0;
+  }
   switch (typeof x) {
     case "number":
       return hashNumber(x);

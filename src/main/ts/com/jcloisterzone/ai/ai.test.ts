@@ -6,9 +6,11 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DOMParser } from "@xmldom/xmldom";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { setDomParserFactory, type XmlDOMParser } from "../XmlUtils.js";
 import { Engine } from "../engine/Engine.js";
+import { EasyAiPlayer } from "./player/EasyAiPlayer.js";
+import { MediumAiPlayer } from "./player/MediumAiPlayer.js";
 
 setDomParserFactory(() => new DOMParser() as unknown as XmlDOMParser);
 
@@ -95,13 +97,13 @@ describe("engine-side AI (EasyAiPlayer)", () => {
     expect(parsed.payload.type).toBe("PLACE_TILE");
   });
 
-  it("does not answer an AI request for a non-active player", () => {
+  /** An engine with the basic test game set up (player 0 on turn, TilePhase). */
+  function basicEngine(): Engine {
     const jcz = JSON.parse(
       readFileSync(join(REPO, "engine-tests/basic/city-and-road-scoring.jcz"), "utf8"),
     ) as { setup: Record<string, unknown>; players: unknown[]; initialRandom: number; gameAnnotations: unknown };
-    const xml = resolve(join(REPO, "xmls/basic.xml"));
     const engine = new Engine((p) => readFileSync(p, "utf8"));
-    engine.processInput("%load " + xml);
+    engine.processInput("%load " + resolve(join(REPO, "xmls/basic.xml")));
     engine.processInput(
       JSON.stringify({
         type: "GAME_SETUP",
@@ -113,8 +115,62 @@ describe("engine-side AI (EasyAiPlayer)", () => {
         },
       }),
     );
-    // player 1 is not active → no response
-    const resp = engine.processInput(JSON.stringify({ type: "AI", payload: { player: 1, seq: 0 } }));
-    expect(resp).toBeNull();
+    return engine;
+  }
+
+  it("answers an AI request for a non-active player with an ERROR, not silence", () => {
+    // the client waits for one reply line to every request: no reply left the AI seat waiting
+    const resp = basicEngine().processInput(JSON.stringify({ type: "AI", payload: { player: 1, seq: 0 } }));
+    expect(resp).not.toBeNull();
+    const parsed = JSON.parse(resp!) as { type: string; payload: { code: string } };
+    expect(parsed.type).toBe("ERROR");
+    expect(parsed.payload.code).toBe("ai-not-on-turn");
+  });
+
+  it("falls back to a weaker AI when the asked one throws, so the AI still moves", () => {
+    const engine = basicEngine();
+    const spy = vi.spyOn(MediumAiPlayer.prototype, "apply").mockImplementation(() => {
+      throw new Error("medium failed");
+    });
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const resp = engine.processInput(JSON.stringify({ type: "AI", payload: {}, player: 0, seq: 0, level: "medium" }));
+      const parsed = JSON.parse(resp!) as { type: string; payload: { type: string } };
+      expect(parsed.type).toBe("AI_MESSAGE");
+      expect(parsed.payload.type).toBe("PLACE_TILE");
+      expect(spy).toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+      quiet.mockRestore();
+    }
+  });
+
+  it("answers with an ERROR when no AI finds a move", () => {
+    const engine = basicEngine();
+    const spies = [
+      vi.spyOn(EasyAiPlayer.prototype, "apply").mockImplementation(() => {
+        throw new Error("easy failed");
+      }),
+      vi.spyOn(EasyAiPlayer.prototype, "getPossibleActions").mockImplementation(() => {
+        throw new Error("no moves");
+      }),
+      vi.spyOn(console, "error").mockImplementation(() => {}),
+    ];
+    try {
+      const resp = engine.processInput(JSON.stringify({ type: "AI", payload: {}, player: 0, seq: 0 }));
+      const parsed = JSON.parse(resp!) as { type: string; payload: { code: string } };
+      expect(parsed.type).toBe("ERROR");
+      expect(parsed.payload.code).toBe("ai-failed");
+    } finally {
+      for (const s of spies) s.mockRestore();
+    }
+  });
+
+  it("gives the CLI host an ERROR line for a message it throws on (none in bulk mode)", () => {
+    const engine = basicEngine();
+    const reply = engine.failureReply(new Error("boom"));
+    expect(JSON.parse(reply!).type).toBe("ERROR");
+    engine.processInput("%bulk on");
+    expect(engine.failureReply(new Error("boom"))).toBeNull();
   });
 });

@@ -24,6 +24,10 @@ import { AiTuning } from "./AiTuning.js";
  *           only) is worth most of a follower there, so the AI finishes a small feature of
  *           somebody else to get in.
  * Easy, Medium and Hard play level 1.
+ *
+ * Tried and dropped: a level 2 that counted, for the followers of a quarter, the best open
+ * feature they could take the majority of (by the odds that it is completed). 48.8 % of 80
+ * games against level 1 at a share of 0.6 and again at 1.0 - no gain.
  */
 
 AiTuning.define({
