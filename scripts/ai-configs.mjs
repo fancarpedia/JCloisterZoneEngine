@@ -20,6 +20,13 @@ export const CONFIGS = {
     sets: { "basic:1": 1, "inns-and-cathedrals:1": 1 },
     elements: { "small-follower": 7, farmers: true, "big-follower": 1, cathedral: true, inn: true },
   },
+  // Inns & Cathedrals with the C3.1 rule: an unfinished inn road or cathedral city scores as a plain one
+  innsc31: {
+    xmls: ["basic.xml", "inns_and_cathedrals.xml"],
+    sets: { "basic:1": 1, "inns-and-cathedrals:1": 1 },
+    elements: { "small-follower": 7, farmers: true, "big-follower": 1, cathedral: true, inn: true },
+    rules: { "inn-and-cathedral-final-scoring": "ignore" },
+  },
   tb: {
     xmls: ["basic.xml", "traders_and_builders.xml"],
     sets: { "basic:1": 1, "traders-and-builders:1": 1 },
