@@ -53,9 +53,12 @@ export class AcrobatsCapability extends Capability<void> {
       }
       if (meeple !== null) {
         const pos = fp.getPosition();
+        // on the placed tile or one next to it (or anywhere through a Magic Portal) — but not on a
+        // tile where no meeple may go (e.g. the dragon's tile)
         const canPlace =
-          hasMagicPortal ||
-          (Math.abs(currentTilePos.x - pos.x) <= 1 && Math.abs(currentTilePos.y - pos.y) <= 1);
+          (hasMagicPortal ||
+            (Math.abs(currentTilePos.x - pos.x) <= 1 && Math.abs(currentTilePos.y - pos.y) <= 1)) &&
+          Capability.isMeepleDeploymentAllowedAt(state, pos);
         if (canPlace) {
           actions = actions.appendAction(
             new MeepleAction(meeple, HashSet.of(fp)) as unknown as PlayerAction<unknown>,

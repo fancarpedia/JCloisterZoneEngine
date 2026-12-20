@@ -36,7 +36,7 @@ import { DeployMeepleMessage } from "../../io/message/DeployMeepleMessage.js";
 import { PayRansomMessage } from "../../io/message/PayRansomMessage.js";
 import { PayRansom } from "../../reducers/PayRansom.js";
 import { DeployMeeple } from "../../reducers/DeployMeeple.js";
-import type { Capability } from "../Capability.js";
+import { Capability } from "../Capability.js";
 import { BarnCapability } from "../capability/BarnCapability.js";
 import { ObeliskCapability } from "../capability/ObeliskCapability.js";
 import { FlierRollEvent } from "../../event/FlierRollEvent.js";
@@ -56,10 +56,7 @@ const OBELISK_CLS = ObeliskCapability as unknown as ClassToken<Capability<Featur
 /** Base for action phases: compute meeple-deployment actions + handle DEPLOY_MEEPLE. */
 export abstract class AbstractActionPhase extends Phase {
   private isMeepleDeploymentAllowedByCapabilities(state: GameState, pos: Position): boolean {
-    for (const cap of state.getCapabilities().toSeq()) {
-      if (!cap.isMeepleDeploymentAllowed(state, pos)) return false;
-    }
-    return true;
+    return Capability.isMeepleDeploymentAllowedAt(state, pos);
   }
 
   private getAvailableStructures(

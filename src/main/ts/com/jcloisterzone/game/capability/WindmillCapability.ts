@@ -27,6 +27,8 @@ export class WindmillCapability extends Capability<void> {
     const windmill = state.getActivePlayer()!.getMeeplesFromSupply(state, Vector.of(Windmill as never)).getOrNull();
     if (windmill === null) return state;
     const pos = state.getLastPlaced()!.getPosition();
+    // not where no meeple may go: e.g. the volcano tile the dragon has just come to
+    if (!Capability.isMeepleDeploymentAllowedAt(state, pos)) return state;
     const fps: FeaturePointer[] = [];
     for (const t of state.getTileFeatures2(pos, Field)) fps.push(t._1);
     if (fps.length === 0) return state;

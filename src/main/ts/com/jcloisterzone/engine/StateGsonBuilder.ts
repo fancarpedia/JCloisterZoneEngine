@@ -5,6 +5,7 @@ import type { Tuple2 } from "../../../io/vavr/Tuple.js";
 import type { Capability } from "../game/Capability.js";
 import type { Token } from "../game/Token.js";
 import { GoldminesCapability } from "../game/capability/GoldminesCapability.js";
+import { commonSupply } from "./CommonSupply.js";
 import { GamblersLuckCapability } from "../game/capability/GamblersLuckCapability.js";
 import { BazaarCapability } from "../game/capability/BazaarCapability.js";
 import type { BazaarCapabilityModel } from "../game/capability/BazaarCapabilityModel.js";
@@ -167,6 +168,8 @@ export class StateGsonBuilder {
       deployedMeeples: this.deployedMeeples(state),
       neutralFigures: this.neutralFigures(state),
       tokens: this.tokens(state),
+      // TS-only: the pieces lying in the common supply (the client's strip under the tile pack)
+      commonSupply: commonSupply(state),
       sheep: this.sheep(state),
       features: this.features(state),
       phase:

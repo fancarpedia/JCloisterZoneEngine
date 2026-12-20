@@ -133,6 +133,15 @@ export abstract class Capability<T> {
     return true;
   }
 
+  /** May a meeple be deployed on the tile at `pos`, by every capability of the game (e.g. not on
+   *  the dragon's tile, nor the Count's city)? */
+  static isMeepleDeploymentAllowedAt(state: GameState, pos: Position): boolean {
+    for (const cap of state.getCapabilities().toSeq()) {
+      if (!cap.isMeepleDeploymentAllowed(state, pos)) return false;
+    }
+    return true;
+  }
+
   onMeteoriteImpact(state: GameState, pt: PlacedTile, positions: Set<Position>): GameState {
     return state;
   }

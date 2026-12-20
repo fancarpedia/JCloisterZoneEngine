@@ -463,6 +463,8 @@ describe("GameState JSON parity (TS vs Java golden)", () => {
         // hash-iteration order (irreproducible). Both engines agree on the feature; drop the
         // representative pointer (same policy as other vavr hash artifacts).
         for (const st of [ja, tb]) {
+          // TS-only: the common supply (CommonSupply.ts) — the goldens never had it
+          delete (st as { commonSupply?: unknown }).commonSupply;
           for (const pl of (st as { players?: Array<{ tokens?: Record<string, { fp?: unknown }>; finalPoints?: unknown }> }).players ?? []) {
             if (pl.tokens?.KING) delete pl.tokens.KING.fp;
             if (pl.tokens?.ROBBER) delete pl.tokens.ROBBER.fp;

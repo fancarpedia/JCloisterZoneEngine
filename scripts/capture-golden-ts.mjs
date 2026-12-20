@@ -68,9 +68,19 @@ function runTs(jcz, xmlPaths) {
     if (r !== null && r.startsWith('{"type":"ERROR"') && JSON.parse(r).payload?.code === "game-setup") {
       throw new Error(JSON.parse(r).payload.message);
     }
-    if (r !== null && r.startsWith("{")) out.push(r);
+    if (r !== null && r.startsWith("{")) out.push(withoutClientOnly(r));
   }
   return out;
+}
+
+// The state's app-only fields that state-parity.test.ts ignores: left out of the goldens too, so a
+// recapture does not show every golden as changed (the common supply, CommonSupply.ts).
+const CLIENT_ONLY = ["commonSupply"];
+function withoutClientOnly(json) {
+  if (!CLIENT_ONLY.some((k) => json.includes(`"${k}"`))) return json;
+  const state = JSON.parse(json);
+  for (const k of CLIENT_ONLY) delete state[k];
+  return JSON.stringify(state);
 }
 
 /** Capture one .jcz at an absolute path. */

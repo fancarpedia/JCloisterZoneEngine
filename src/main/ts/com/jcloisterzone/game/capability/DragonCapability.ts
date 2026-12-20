@@ -74,9 +74,11 @@ export class DragonCapability extends Capability<Vector<Position>> {
     return state;
   }
 
+  /** No figure on a volcano tile in the turn it is placed. Later it may get figures (a Magic
+   *  Portal, the Flying Machine, …), the dragon standing on it or not. */
   override isMeepleDeploymentAllowed(state: GameState, pos: Position): boolean {
-    const dragonPos = state.getNeutralFigures().getDragonDeployment();
-    return dragonPos === null || !pos.equals(dragonPos);
+    const last = state.getLastPlaced();
+    return last === null || !last.getPosition().equals(pos) || !last.getTile().hasModifier(DragonCapability.VOLCANO);
   }
 }
 
