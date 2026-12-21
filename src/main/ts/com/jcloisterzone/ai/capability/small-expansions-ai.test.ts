@@ -113,10 +113,13 @@ describe("the second levels of the expansions", () => {
   it("are defined where medium and hard know more than easy", () => {
     const m = Object.fromEntries(AiCapabilities.manifest().capabilities.map((c) => [c.id, c]));
     // a finer rating, or (the last five) the rating of level 1 and what the look-ahead leaves out
-    for (const id of ["tower", "shepherd", "dragon", "fairy", "donkey", "mage-witch", "black-fairy", "little-buildings"]) {
+    for (const id of ["tower", "shepherd", "dragon", "fairy", "donkey", "mage-witch", "little-buildings"]) {
       expect(m[id]!.levels, id).toEqual([1, 2]);
       expect(m[id]!.players, id).toEqual({ easy: 1, medium: 2, hard: 2 });
     }
+    // level 2 measured worse (round 17): all play level 1
+    expect(m["black-fairy"]!.levels).toEqual([1, 2]);
+    expect(m["black-fairy"]!.players).toEqual({ easy: 1, medium: 1, hard: 1 });
     // a piece with nothing more to know has one level
     expect(m.ferry!.levels).toEqual([1]);
     expect(m.ferry!.players).toEqual({ easy: 1, medium: 1, hard: 1 });
