@@ -34,6 +34,8 @@ import { AiTuning } from "./AiTuning.js";
  *           - three and more players: an opponent's point is not worth a full point of mine -
  *            the leader among the opponents counts most (level 1 plays every game as a duel
  *            against everybody).
+ * Round 15 (3 players, Medium against Medium, 400 games each): other opponent weights than
+ *           0.75 for the leader / 0.4 for the others - 1/1 48.6 %, 1/0.5 49.1 %, 0.6/0.3 49.6 %.
  * Tried and dropped: a third level that counted a road or city with the tiles that must still
  *           close its open edges (a one-tile city with one open edge as the 4 points of two
  *           tiles) started too many features and lost against Easy: 43.3 % of 120 games,
@@ -69,6 +71,8 @@ AiTuning.define({
   closed: 0.8, // share of the not yet certain points that is counted (level 1: 0.8)
   leaderWeight: 0.75, // 3+ players (level 2): worth of a point of the leading opponent
   otherWeight: 0.4, // 3+ players (level 2): worth of a point of any other opponent
+  roomBonus: 0, // EXPERIMENT: odds of an open end raised by this share per free side beyond 2
+  joinOdds: 0.55, // a join of two features is rated where a fitting tile has at least these odds
 });
 
 // ---------------------------------------------------------------- level 1
@@ -235,7 +239,7 @@ function rateConnection(
 function rateConnections(ctx: AiContext): number {
   let r = 0.0;
   for (const pp of ctx.positionProbability) {
-    if (pp._2 < 0.55) continue;
+    if (pp._2 < AiTuning.tune.joinOdds!) continue;
     const pos = pp._1;
     // each side with the next one clockwise; a side's feature is looked up once
     const sides = Location.SIDES.toArray();

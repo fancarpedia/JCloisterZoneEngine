@@ -3,7 +3,7 @@ import { Tuple2 } from "../../../../io/vavr/Tuple.js";
 import type { Set } from "../../../../io/vavr/Set.js";
 import type { Edge } from "../../board/Edge.js";
 import type { EdgePattern } from "../../board/EdgePattern.js";
-import type { Position } from "../../board/Position.js";
+import { Position } from "../../board/Position.js";
 import type { PointsExpression } from "../../event/PointsExpression.js";
 import type { Completable } from "../../feature/Completable.js";
 import { CompletableFeature } from "../../feature/CompletableFeature.js";
@@ -12,6 +12,7 @@ import type { GameState } from "../../game/state/GameState.js";
 import type { Player } from "../../Player.js";
 import type { CompletableRanking } from "../player/CompletableRanking.js";
 import type { AiAssembly } from "./AiCapabilities.js";
+import { AiTuning } from "./AiTuning.js";
 
 /** The tiles of a pack that fit a border, by the border's edge mask; by the key of the pack's
  *  patterns (PatternCounts.key). Emptied when it grows large. */
@@ -132,7 +133,17 @@ export class AiContext {
         .getOpenEdges()
         .toArray()
         .map((edge) => (this.positionProbability.containsKey(edge.getP1()) ? edge.getP1() : edge.getP2()));
-      prob = adjacent.reduce((res, p) => res * this.positionProbability.get(p).getOrElse(0), 1.0);
+      const room = AiTuning.tune.roomBonus ?? 0;
+      prob = adjacent.reduce((res, p) => {
+        let odds = this.positionProbability.get(p).getOrElse(0);
+        // EXPERIMENT (room to finish): an open end with free space around it is a bit safer
+        if (room > 0 && odds > 0) {
+          let free = 0;
+          for (const t of Position.ADJACENT.values()) if (this.state.getPlacedTile(p.add(t)) === null) free += 1;
+          if (free >= 3) odds = Math.min(1, odds * (1 + room * (free - 2)));
+        }
+        return res * odds;
+      }, 1.0);
     }
     return prob;
   }
