@@ -36,6 +36,8 @@ import { AiTuning } from "./AiTuning.js";
  *            against everybody).
  * Round 15 (3 players, Medium against Medium, 400 games each): other opponent weights than
  *           0.75 for the leader / 0.4 for the others - 1/1 48.6 %, 1/0.5 49.1 %, 0.6/0.3 49.6 %.
+ * Round 16 (400 games each, Easy / Medium): joins rated from odds 0.3 (`joinOdds`) 49.1 % /
+ *           50.2 %; open ends with free space counted safer (`roomBonus=0.15`) 49.8 % / 50.0 %.
  * Tried and dropped: a third level that counted a road or city with the tiles that must still
  *           close its open edges (a one-tile city with one open edge as the 4 points of two
  *           tiles) started too many features and lost against Easy: 43.3 % of 120 games,
