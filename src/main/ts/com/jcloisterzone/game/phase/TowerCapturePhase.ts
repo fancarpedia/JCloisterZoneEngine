@@ -98,6 +98,8 @@ export class TowerCapturePhase extends Phase {
       .map((t) => t._1)
       .getOrNull() as Follower | null;
     if (meeple === null) throw new Error("Pointer doesn't match any meeple");
+    // only a follower in the tower's reach, as offered
+    this.offeredAction(state, CaptureFollowerAction, (a) => this.hasOption(a, ptr));
     // the tower that captures: the one whose piece was just placed (the event that led here)
     const towerPlaced = state
       .getEvents()

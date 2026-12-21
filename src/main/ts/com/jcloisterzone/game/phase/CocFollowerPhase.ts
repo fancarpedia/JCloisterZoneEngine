@@ -115,6 +115,12 @@ export class CocFollowerPhase extends Phase {
     if (!fp.getLocation()!.isCityOfCarcassonneQuarter()) {
       throw new Error("Only deploy to the City of Carcassonne is allowed");
     }
+    // only a meeple type and a quarter that were offered
+    this.offeredAction(
+      state,
+      MeepleAction,
+      (a) => m !== null && a.getMeepleType() === (m as object).constructor && this.hasOption(a, fp),
+    );
     state = new DeployMeeple(m as Meeple, fp).withCause(this.scoredSources(state)).apply(state);
     state = this.clearActions(state);
     return this.next(state, this.cocCountPhase);

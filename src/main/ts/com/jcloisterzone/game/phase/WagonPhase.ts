@@ -166,6 +166,8 @@ export class WagonPhase extends Phase {
     const player = state.getActivePlayer()!;
     const m = player.getMeepleFromSupply(state, msg.getMeepleId()!);
     if (!(m instanceof Wagon)) throw new Error("Invalid follower");
+    // only where the wagon may drive to, as offered
+    this.offeredAction(state, MeepleAction, (a) => this.hasOption(a, fp));
 
     // TS-only, for the history: the wagon was returned when its feature scored, so this is a move
     // from where it stood, caused by that scoring

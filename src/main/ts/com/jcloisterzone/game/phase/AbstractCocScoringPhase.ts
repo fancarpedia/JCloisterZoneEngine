@@ -101,6 +101,16 @@ export abstract class AbstractCocScoringPhase extends Phase {
     const fp = msg.getPointer()!;
     const player = state.getActivePlayer()!;
     const follower = player.getFollowers(state).find((f) => f.getId() === msg.getMeepleId()).get();
+    // only a follower that stands in the City of Carcassonne, to a feature offered for its type
+    const from = state.getDeployedMeeples().get(follower).getOrNull();
+    if (from === null || !from.getLocation()!.isCityOfCarcassonneQuarter()) {
+      throw new Error("The follower is not in the City of Carcassonne");
+    }
+    this.offeredAction(
+      state,
+      MeepleAction,
+      (a) => a.getMeepleType() === (follower as object).constructor && this.hasOption(a, fp),
+    );
     state = new DeployMeeple(follower, fp).apply(state);
     return this.nextPlayer(state, player, true);
   }

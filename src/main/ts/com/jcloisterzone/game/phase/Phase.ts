@@ -146,6 +146,36 @@ export abstract class Phase {
     return res;
   }
 
+  /** The offered action of class `cls` (that also passes `pred`). A move that was never offered is
+   *  refused: a handler that acts on a pointer, a figure or a value sent by a client asks here
+   *  first, so a changed client cannot play what the game did not offer. */
+  protected offeredAction<A extends object>(
+    state: GameState,
+    cls: abstract new (...args: any[]) => A,
+    pred?: (action: A) => boolean,
+  ): A {
+    const actions = state.getPlayerActions();
+    if (actions !== null) {
+      for (const a of actions.getActions()) {
+        if (a instanceof cls && (pred === undefined || pred(a as A))) return a as A;
+      }
+    }
+    throw new Error(`Move is not offered (${(cls as { simpleName?: string }).simpleName ?? cls.name})`);
+  }
+
+  /** Whether `option` is among the action's options (the same object, or equal by `equals`). */
+  protected hasOption(action: { getOptions(): Iterable<unknown> | null }, option: unknown): boolean {
+    const options = action.getOptions();
+    if (options === null || option === null || option === undefined) return false;
+    for (const o of options) {
+      if (o === option) return true;
+      if (o !== null && typeof (o as { equals?: unknown }).equals === "function") {
+        if ((o as { equals(x: unknown): boolean }).equals(option)) return true;
+      }
+    }
+    return false;
+  }
+
   handlePass(state: GameState, msg: PassMessage): StepResult {
     if (!state.getPlayerActions()!.isPassAllowed()) {
       throw new Error("Pass is not allowed");

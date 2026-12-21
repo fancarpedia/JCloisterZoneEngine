@@ -42,6 +42,13 @@ import { ScoreAcrobatsAction } from "../../action/ScoreAcrobatsAction.js";
 import { ReturnMeepleMessage } from "../../io/message/ReturnMeepleMessage.js";
 import { ReturnMeepleAction } from "../../action/ReturnMeepleAction.js";
 import { MeepleAction } from "../../action/MeepleAction.js";
+import { LittleBuildingAction } from "../../action/LittleBuildingAction.js";
+import { TowerPieceAction } from "../../action/TowerPieceAction.js";
+import { BridgeAction } from "../../action/BridgeAction.js";
+import { TunnelAction } from "../../action/TunnelAction.js";
+import { FairyNextToAction } from "../../action/FairyNextToAction.js";
+import { FairyOnTileAction } from "../../action/FairyOnTileAction.js";
+import { DonkeyAction } from "../../action/DonkeyAction.js";
 import { PassMessage } from "../../io/message/PassMessage.js";
 import { ReturnMeepleSource } from "../ReturnMeepleSource.js";
 import { Acrobats } from "../../feature/Acrobats.js";
@@ -176,6 +183,18 @@ export class ActionPhase extends AbstractActionPhase {
   handlePlaceToken(state: GameState, msg: PlaceTokenMessage): StepResult {
     const player = state.getActivePlayer()!;
     const token = msg.getToken()!;
+    // the token and where it goes must be what was offered (each branch asks offeredAction)
+    if (token instanceof LittleBuildingsCapability.LittleBuilding) {
+      this.offeredAction(state, LittleBuildingAction, (a) => this.hasOption(a, token) && a.getPosition().equals(msg.getPointer()));
+    } else if (token instanceof TowerCapability.TowerToken) {
+      const ptr = msg.getPointer() as FeaturePointer;
+      this.offeredAction(state, TowerPieceAction, (a) => a.getToken() === token && this.hasOption(a, ptr.getPosition()));
+      if (!(state.getFeature(ptr) instanceof Tower)) throw new Error("Not a tower: " + ptr.toString());
+    } else if (token instanceof BridgeCapability.BridgeToken) {
+      this.offeredAction(state, BridgeAction, (a) => this.hasOption(a, msg.getPointer()));
+    } else if (token instanceof TunnelCapability.Tunnel) {
+      this.offeredAction(state, TunnelAction, (a) => a.getToken() === token && this.hasOption(a, msg.getPointer()));
+    }
     state = state.mapPlayers((ps) => ps.addTokenCount(player.getIndex(), token as Token, -1));
 
     if (token instanceof LittleBuildingsCapability.LittleBuilding) {
@@ -259,6 +278,16 @@ export class ActionPhase extends AbstractActionPhase {
   handleMoveNeutralFigure(state: GameState, msg: MoveNeutralFigureMessage): StepResult {
     const ptr = msg.getTo();
     const fig = state.getNeutralFigures().getById(msg.getFigureId()!);
+    // the figure and its target must be what was offered
+    const offered = (a: { getFigureId(): string; getOptions(): Iterable<unknown> }): boolean =>
+      a.getFigureId() === msg.getFigureId() && this.hasOption(a, ptr);
+    const isOffered = (cls: abstract new (...args: any[]) => { getFigureId(): string; getOptions(): Iterable<unknown> }): boolean =>
+      state.getPlayerActions()!.getActions().find((a) => a instanceof cls && offered(a as never)).isDefined();
+    if (fig instanceof Fairy || fig instanceof BlackFairy) {
+      if (!isOffered(FairyNextToAction) && !isOffered(FairyOnTileAction)) throw new Error("Move is not offered (fairy)");
+    } else if (fig instanceof Donkey) {
+      if (!isOffered(DonkeyAction)) throw new Error("Move is not offered (donkey)");
+    }
     if (fig instanceof Fairy || fig instanceof BlackFairy) {
       state = new MoveNeutralFigure(
         fig as unknown as NeutralFigure<BoardPointer>,
@@ -323,9 +352,12 @@ export class ActionPhase extends AbstractActionPhase {
         if (!state.getLastPlaced()!.getTile().hasModifier(FestivalCapability.FESTIVAL)) {
           throw new Error("Festival return is not allowed");
         }
+        // only a meeple the festival offered (the player's own)
+        this.offeredAction(state, ReturnMeepleAction, (a) => a.getReturnMeepleSource() === source && this.hasOption(a, ptr));
         break;
       }
       case ReturnMeepleSource.ABBOT_RETURN: {
+        this.offeredAction(state, ReturnMeepleAction, (a) => a.getReturnMeepleSource() === source && this.hasOption(a, ptr));
         if (!meeple.getPlayer().equals(actionsPlayer) || !(meeple instanceof Abbot)) {
           throw new Error("Not abbot owner");
         }
@@ -338,6 +370,8 @@ export class ActionPhase extends AbstractActionPhase {
         if (!meeple.getPlayer().equals(actionsPlayer)) {
           throw new Error("Not owner");
         }
+        // only when a trap offered it, and only a meeple it offered
+        this.offeredAction(state, ReturnMeepleAction, (a) => a.getReturnMeepleSource() === source && this.hasOption(a, ptr));
         break;
       }
       default:

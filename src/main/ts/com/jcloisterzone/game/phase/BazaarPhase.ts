@@ -87,6 +87,20 @@ export class BazaarPhase extends Phase {
     const player = state.getActivePlayer()!;
     const action = state.getPlayerActions()!.getActions().head();
     const isTileSelection = action instanceof BazaarSelectTileAction;
+    if (!isTileSelection && !(action instanceof BazaarBidAction)) {
+      throw new Error("Bid is not offered");
+    }
+    if (isTileSelection) {
+      // a tile of the supply that nobody owns yet
+      const supply = this.capModel(state).getSupply()!;
+      if (!Number.isInteger(supplyIndex) || supplyIndex < 0 || supplyIndex >= supply.size()) {
+        throw new Error("Illegal bazaar tile");
+      }
+      if (supply.get(supplyIndex).getOwner() !== null) throw new Error("Bazaar tile is already taken");
+    }
+    if (!noAuction && (!Number.isInteger(price) || price < 0)) {
+      throw new Error("Illegal bid");
+    }
 
     state = state.mapCapabilityModel<BazaarCapabilityModel>(BAZAAR_CLS as never, (model) => {
       let item = model.getAuctionedItem();
@@ -105,7 +119,8 @@ export class BazaarPhase extends Phase {
       }
       item = item!.setCurrentPrice(price);
       item = item.setCurrentBidder(player);
-      model = model.updateSupplyItem(supplyIndex, item);
+      // a bid goes to the tile on auction, whatever index the message carries
+      model = model.updateSupplyItem(isTileSelection ? supplyIndex : model.getAuctionedItemIndex()!, item);
       return model;
     });
 
@@ -213,6 +228,8 @@ export class BazaarPhase extends Phase {
   }
 
   handleBazaarBuyOrSell(state: GameState, msg: BazaarBuyOrSellMessage): StepResult {
+    this.offeredAction(state, BazaarSelectBuyOrSellAction);
+    if (msg.getValue() !== "BUY" && msg.getValue() !== "SELL") throw new Error("Illegal bazaar choice");
     return this.buyOrSell(state, msg.getValue());
   }
 

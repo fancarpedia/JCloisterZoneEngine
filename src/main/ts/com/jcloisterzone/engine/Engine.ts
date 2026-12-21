@@ -14,6 +14,7 @@ import { isInstanceOfNonUndoableMessage } from "../io/message/NonUndoableMessage
 import { PlaceTileMessage } from "../io/message/PlaceTileMessage.js";
 import { PlacePreDrawnMessage } from "../io/message/PlacePreDrawnMessage.js";
 import { createAiPlayer, parseAiLevel } from "../ai/AiLevel.js";
+import type { AiPlayer } from "../ai/AiPlayer.js";
 import { AiTuning } from "../ai/capability/AiTuning.js";
 import { LookaheadAiPlayer } from "../ai/player/LookaheadAiPlayer.js";
 import {
@@ -70,6 +71,11 @@ export class Engine {
    *  the game inside one. */
   private helpers: EngineHelpers | null = null;
   private replica = false;
+  /** The AI player that answered the last AI request, kept with the rest of the turn it planned
+   *  (Medium and Hard search the whole turn - tile, meeple, end of turn - at its first step).
+   *  `awaiting`: that answer, as it must come back as the next game message. Any other message
+   *  drops the player, so the next request searches again from the position as it is. */
+  private aiSeat: { key: string; player: AiPlayer; awaiting: string | null } | null = null;
   /** Why GAME_SETUP failed (e.g. a forced draw order naming a tile the pack has not got), or
    *  null. Then there is no game: the host gets an ERROR reply instead of silence — at once, or
    *  on `%bulk off` when the setup came in bulk mode — and the game's moves are ignored. Without
@@ -328,6 +334,14 @@ export class Engine {
 
   private handleMessage(line: string): string | null {
     const entry = JSON.parse(line) as { type: string; payload: Record<string, unknown> };
+    // the AI's planned turn holds only while its own moves come back, one after the other
+    if (entry.type !== "AI" && this.aiSeat !== null) {
+      if (this.aiSeat.awaiting !== null && Engine.moveKey(entry.type, entry.payload) === this.aiSeat.awaiting) {
+        this.aiSeat.awaiting = null;
+      } else {
+        this.aiSeat = null;
+      }
+    }
 
     // UNDO reverts to the last markUndo snapshot (port of Engine.java UndoMessage path)
     if (entry.type === "UNDO") {
@@ -360,6 +374,7 @@ export class Engine {
     if (!(msg instanceof PlaceTokenConfirmMessage) && !(msg instanceof AiMessage)) {
       const confirmed = this.reducer!.applyImpliedConfirm(this.state!);
       if (confirmed !== this.state) {
+        this.aiSeat = null;
         this.state = confirmed;
         this.game!.clearUndo();
         this.game!.recordMove(true, null);
@@ -534,6 +549,24 @@ export class Engine {
    * generator, which the next random-carrying message sets again, so a failed try leaves nothing
    * behind; the state itself is immutable.
    */
+  /** A move as it comes back from the client: type and payload, without what the client adds
+   *  (the random, the game id). */
+  private static moveKey(type: string, payload: Record<string, unknown> | undefined): string {
+    const sorted = (v: unknown): unknown => {
+      if (Array.isArray(v)) return v.map(sorted);
+      if (v !== null && typeof v === "object") {
+        const o: Record<string, unknown> = {};
+        for (const k of Object.keys(v as object).sort()) {
+          if (k === "random" || k === "gameId") continue;
+          o[k] = sorted((v as Record<string, unknown>)[k]);
+        }
+        return o;
+      }
+      return v;
+    };
+    return type + ":" + JSON.stringify(sorted(payload ?? {}));
+  }
+
   private computeAiMove(level: ReturnType<typeof parseAiLevel>, playerIdx: number): ReplayableMessage {
     const tries: Array<[string, () => ReplayableMessage]> = [
       [
@@ -542,7 +575,18 @@ export class Engine {
           // the host's helper threads share the look-ahead of this try (and of no other)
           ParallelSearchHost.current = this.helpers;
           try {
-            return createAiPlayer(level, this.reducer!, new Player(playerIdx)).apply(this.state!);
+            // the rest of the turn this seat planned, if nothing else happened since its last move
+            const key = `${playerIdx}:${level}`;
+            const seat = this.aiSeat;
+            const player =
+              seat !== null && seat.key === key && seat.awaiting === null
+                ? seat.player
+                : createAiPlayer(level, this.reducer!, new Player(playerIdx));
+            this.aiSeat = null;
+            const move = player.apply(this.state!);
+            const wire = this.parser.toWire(move);
+            this.aiSeat = { key, player, awaiting: Engine.moveKey(wire.type, wire.payload) };
+            return move;
           } finally {
             ParallelSearchHost.current = null;
           }

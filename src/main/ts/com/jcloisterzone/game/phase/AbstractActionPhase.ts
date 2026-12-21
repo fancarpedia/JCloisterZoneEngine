@@ -215,10 +215,6 @@ export abstract class AbstractActionPhase extends Phase {
 
   handleDeployMeeple(state: GameState, msg: DeployMeepleMessage): StepResult {
     const fp = msg.getPointer()!;
-    if (fp.getFeature() === FlyingMachine) {
-      return this.handleDeployFlier(state, msg);
-    }
-
     const meeple = state.getActivePlayer()!.getMeepleFromSupply(state, msg.getMeepleId()!)!;
     const action = state
       .getPlayerActions()!
@@ -227,6 +223,10 @@ export abstract class AbstractActionPhase extends Phase {
       .get() as MeepleAction;
     if (action.getOptions().find((p) => fp.equals(p)).isEmpty()) {
       throw new Error("Invalid placement of meeple " + fp.toString());
+    }
+    // (the flying machine too must be on offer: not a machine of an older tile, not a second flight)
+    if (fp.getFeature() === FlyingMachine) {
+      return this.handleDeployFlier(state, msg);
     }
     const placedTile = state.getLastPlaced()!;
     // deployed onto another tile through the just-placed tile's Magic Portal: recorded on the

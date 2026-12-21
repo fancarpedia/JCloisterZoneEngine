@@ -94,6 +94,8 @@ export class CocCountPhase extends Phase {
     const fig = state.getNeutralFigures().getById(msg.getFigureId()!);
     if (fig instanceof Count) {
       const fp = msg.getTo() as FeaturePointer;
+      // only another quarter of the City of Carcassonne, as offered
+      this.offeredAction(state, NeutralFigureAction, (a) => this.hasOption(a, fp));
       state = new MoveNeutralFigure(
         fig as unknown as NeutralFigure<BoardPointer>,
         fp,

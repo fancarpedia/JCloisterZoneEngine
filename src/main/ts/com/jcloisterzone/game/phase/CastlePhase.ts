@@ -79,6 +79,8 @@ export class CastlePhase extends Phase {
     if (msg.getToken() !== CastleCapability.CastleToken.CASTLE) {
       throw new Error("Illegal castle token");
     }
+    // only a city the game offered (small, complete, the player's own follower in it)
+    this.offeredAction(state, CastleAction, (a) => this.hasOption(a, msg.getPointer()));
     state = state.addFlag(Flag.POST_WOOD_ACTION_STARTED);
     const player = state.getActivePlayer()!;
     const cityPtr = msg.getPointer() as FeaturePointer;

@@ -565,7 +565,12 @@ export class GameState {
     }
     return new EdgePattern(mask);
   }
-  getTilePlacements(tile: Tile): Stream<PlacementOption> {
+  /** `refused`: when given, gets the placements that fit by their edges but a rule forbids, with
+   *  the reason (Capability.getTilePlacementRefusalReason; refusals without one are left out). */
+  getTilePlacements(
+    tile: Tile,
+    refused?: Array<{ placement: PlacementOption; reason: string }>,
+  ): Stream<PlacementOption> {
     const playerHasBridge =
       this.players.getPlayerTokenCount(this.getTurnPlayer()!.getIndex(), BridgeCapability.BridgeToken.BRIDGE) > 0;
     const basePattern = tile.getEdgePattern();
@@ -619,6 +624,10 @@ export class GameState {
         for (const cap of capabilities) {
           if (!cap.isTilePlacementAllowed(this, tile, tp)) {
             allowed = false;
+            if (refused) {
+              const reason = cap.getTilePlacementRefusalReason(this, tile, tp);
+              if (reason !== null) refused.push({ placement: tp, reason });
+            }
             break;
           }
         }
@@ -627,6 +636,35 @@ export class GameState {
     }
     return Stream.ofAll(result);
   }
+  /** The spots where `tile` fits by its edges but a rule forbids every way of placing it (the
+   *  client's red crosses): why, for each rotation the tile fits in (getTilePlacements'
+   *  `refused`), and all the reasons together. */
+  getForbiddenTilePlacements(tile: Tile): Array<{
+    position: Position;
+    reasons: string[];
+    rotations: Array<{ rotation: Rotation; reason: string }>;
+  }> {
+    const refused: Array<{ placement: PlacementOption; reason: string }> = [];
+    const allowed = new globalThis.Set<string>();
+    for (const tp of this.getTilePlacements(tile, refused)) {
+      allowed.add(`${tp.getPosition().x},${tp.getPosition().y}`);
+    }
+    const spots = new Map<
+      string,
+      { position: Position; reasons: string[]; rotations: Array<{ rotation: Rotation; reason: string }> }
+    >();
+    for (const { placement, reason } of refused) {
+      const pos = placement.getPosition();
+      const key = `${pos.x},${pos.y}`;
+      if (allowed.has(key)) continue;
+      let spot = spots.get(key);
+      if (!spot) spots.set(key, (spot = { position: pos, reasons: [], rotations: [] }));
+      if (!spot.reasons.includes(reason)) spot.reasons.push(reason);
+      spot.rotations.push({ rotation: placement.getRotation(), reason });
+    }
+    return [...spots.values()];
+  }
+
   isBridgePlacementAllowed(bridgePtr: FeaturePointer): boolean {
     const pos = bridgePtr.getPosition();
     const loc = bridgePtr.getLocation()!;

@@ -86,6 +86,12 @@ export class MageAndWitchPhase extends Phase {
     const ptr = msg.getTo() as FeaturePointer | null;
     const fig = state.getNeutralFigures().getById(msg.getFigureId()!);
     if (fig instanceof Mage || fig instanceof Witch) {
+      // only what was offered: a part of an open road or city, or - when there is none - leaving the board
+      if (ptr === null) {
+        this.offeredAction(state, RemoveMageOrWitchAction, (a) => this.hasOption(a, fig));
+      } else {
+        this.offeredAction(state, NeutralFigureAction, (a) => a.getFigure() === fig && this.hasOption(a, ptr));
+      }
       // the player chooses where, but the game made them move it: the magician tile, or the two
       // figures meeting on one feature (read before the move changes that)
       const cause = this.triggerCause(state);

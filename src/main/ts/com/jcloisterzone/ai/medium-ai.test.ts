@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DOMParser } from "@xmldom/xmldom";
-import { afterAll, beforeAll, describe, it, expect } from "vitest";
+import { afterAll, beforeAll, describe, it, expect, vi } from "vitest";
 import { setDomParserFactory, type XmlDOMParser } from "../XmlUtils.js";
 import { Engine } from "../engine/Engine.js";
 import { createSetupFromMessage } from "../engine/EngineSetup.js";
@@ -184,6 +184,48 @@ describe("the look-ahead players", () => {
       expect(msg).toBeDefined();
       // an illegal move makes the reducer throw
       state = reducer.apply(state, msg as unknown as Message);
+    }
+  });
+});
+
+describe("the engine keeps the turn the Medium AI planned", () => {
+  type Reply = { type: string; payload: { type: string; payload: Record<string, unknown>; player: number } };
+  const ask = (engine: Engine) =>
+    JSON.parse(engine.processInput(JSON.stringify({ type: "AI", payload: {}, player: 0, level: "medium" }))!) as Reply;
+  const play = (engine: Engine, r: Reply) =>
+    engine.processInput(JSON.stringify({ type: r.payload.type, payload: { ...r.payload.payload, random: 0.25 } }));
+
+  it("searches once a turn: the steps after the tile come from the plan", () => {
+    const engine = startEngine();
+    const search = vi.spyOn(LookaheadAiPlayer.prototype as unknown as { search: () => unknown }, "search");
+    try {
+      let r = ask(engine);
+      expect(r.payload.type).toBe("PLACE_TILE");
+      let steps = 0;
+      while (r.payload.type !== "COMMIT" && steps < 10) {
+        play(engine, r);
+        r = ask(engine);
+        steps += 1;
+      }
+      expect(r.payload.type).toBe("COMMIT");
+      expect(search).toHaveBeenCalledTimes(1);
+    } finally {
+      search.mockRestore();
+    }
+  });
+
+  it("searches again when something else happened since its last move", () => {
+    const engine = startEngine();
+    const search = vi.spyOn(LookaheadAiPlayer.prototype as unknown as { search: () => unknown }, "search");
+    try {
+      const r = ask(engine);
+      play(engine, r);
+      engine.processInput(JSON.stringify({ type: "UNDO", payload: {} }));
+      const again = ask(engine);
+      expect(again.payload.type).toBe("PLACE_TILE");
+      expect(search).toHaveBeenCalledTimes(2);
+    } finally {
+      search.mockRestore();
     }
   });
 });

@@ -68,6 +68,10 @@ export class CornCirclePhase extends Phase {
   }
 
   handleCornCircleRemoveOrDeploy(state: GameState, msg: CornCircleRemoveOrDeployMessage): StepResult {
+    this.offeredAction(state, CornCircleSelectDeployOrRemoveAction);
+    if (msg.getValue() !== "DEPLOY" && msg.getValue() !== "REMOVE") {
+      throw new Error("Illegal Crop Circle option");
+    }
     state = state.setCapabilityModel<Opt>(CC_CLS, msg.getValue());
     return this.createAction(state, state.getTurnPlayer()!.getNextPlayer(state));
   }
@@ -131,6 +135,12 @@ export class CornCirclePhase extends Phase {
     const player = state.getActivePlayer()!;
     const m = player.getMeepleFromSupply(state, msg.getMeepleId()!)!;
     const fp = msg.getPointer()!;
+    // only next to the player's own follower on the circle's feature type, as offered
+    this.offeredAction(
+      state,
+      MeepleAction,
+      (a) => a.getMeepleType() === (m as object).constructor && this.hasOption(a, fp),
+    );
     // the player's followers already on that feature — the reason the crop circle lets them add one;
     // the history draws them together with the new meeple
     const feature = state.getStructure(fp);
@@ -165,6 +175,12 @@ export class CornCirclePhase extends Phase {
       .map((t) => t._1)
       .getOrNull();
     if (meeple === null) throw new Error("Pointer doesn't match any meeple");
+    // only the player's own follower on the circle's feature type, as offered
+    this.offeredAction(
+      state,
+      ReturnMeepleAction,
+      (a) => a.getReturnMeepleSource() === ReturnMeepleSource.CORN_CIRCLE && this.hasOption(a, ptr),
+    );
     state = new UndeployMeeple(meeple, true, ReturnMeepleSource.CORN_CIRCLE).apply(state);
     return this.promote(
       state.setPlayerActions(new ActionsState(player, new ConfirmAction() as unknown as PlayerAction<unknown>, false)),
@@ -172,6 +188,8 @@ export class CornCirclePhase extends Phase {
   }
 
   handleCommit(state: GameState, _msg: CommitMessage): StepResult {
+    // a commit confirms a deploy or a removal; it is not a way to skip the removal
+    this.offeredAction(state, ConfirmAction);
     return this.nextCornPlayer(state, state.getActivePlayer()!);
   }
 

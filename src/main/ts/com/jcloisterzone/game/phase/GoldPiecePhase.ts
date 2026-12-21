@@ -74,6 +74,8 @@ export class GoldPiecePhase extends Phase {
     if (msg.getToken() !== GoldminesCapability.GoldToken.GOLD) {
       throw new Error("Illegal gold token");
     }
+    // only a tile around the gold mine, as offered
+    this.offeredAction(state, GoldPieceAction, (a) => this.hasOption(a, msg.getPointer()));
     // the second piece, on the neighbour the player chose: still there because the gold mine tile
     // was placed (the cause), so the history tells it
     const goldmine = PlacementCause.tilePlaced(state.getLastPlaced()!.getPosition());

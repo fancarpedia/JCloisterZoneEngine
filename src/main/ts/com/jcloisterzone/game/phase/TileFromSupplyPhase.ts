@@ -128,6 +128,11 @@ export class TileFromSupplyPhase extends AbstractAbbeyPhase {
   /** Place a tile revealed from the player's pre-draw hand: draw it from the pack by id, validate the
    *  placement is legal, place it, and proceed to the action phase. */
   handlePlacePreDrawn(state: GameState, msg: PlacePreDrawnMessage): StepResult {
+    // only a pre-draw game has hands: anywhere else this message would let the player pick the
+    // tile they want from the pack instead of drawing one
+    if (!state.hasCapability(PREDRAW_CLS as never)) {
+      throw new Error("PLACE_PREDRAWN is not allowed: the game has no pre-draw");
+    }
     const pos = msg.getPosition();
     const rot = msg.getRotation();
     const t = state.getTilePack()!.drawTile(msg.getTileId());
