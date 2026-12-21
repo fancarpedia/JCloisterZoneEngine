@@ -126,10 +126,24 @@ export class RiverCapability extends Capability<void> {
   }
 
   override isTilePlacementAllowed(state: GameState, tile: Tile, placement: PlacementOption): boolean {
+    return this.riverPlacement(state, tile, placement) === "allowed";
+  }
+
+  /** shown only when the tile is at the river's end but the river could not go on (turning back
+   *  on itself, running into another branch); a spot away from the river's end is no news */
+  override getTilePlacementRefusalReason(state: GameState, tile: Tile, placement: PlacementOption): string | null {
+    return this.riverPlacement(state, tile, placement) === "blocked" ? this.toString() : null;
+  }
+
+  private riverPlacement(
+    state: GameState,
+    tile: Tile,
+    placement: PlacementOption,
+  ): "allowed" | "blocked" | "not-at-river" {
     const pos = placement.getPosition();
     const rot = placement.getRotation();
     const riverLocations = this.getRiverLocations(tile, rot);
-    if (riverLocations.size() === 0) return true;
+    if (riverLocations.size() === 0) return "allowed";
 
     let foundValidRiverPlacement = false;
     for (const riverLoc of riverLocations) {
@@ -142,11 +156,11 @@ export class RiverCapability extends Capability<void> {
           openSides.filter((side) => this.isContinuationFree(state, pos, side, tile, rot)).size() !==
           openSidesSize
         ) {
-          return false;
+          return "blocked";
         }
       }
     }
-    return foundValidRiverPlacement;
+    return foundValidRiverPlacement ? "allowed" : "not-at-river";
   }
 
   /** The unioned river side-location(s) of a tile (rotated), or empty if not a river tile. */

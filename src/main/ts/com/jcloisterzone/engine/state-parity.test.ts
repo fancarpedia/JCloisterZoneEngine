@@ -465,6 +465,10 @@ describe("GameState JSON parity (TS vs Java golden)", () => {
         for (const st of [ja, tb]) {
           // TS-only: the common supply (CommonSupply.ts) — the goldens never had it
           delete (st as { commonSupply?: unknown }).commonSupply;
+          // TS-only: the spots a rule forbids a tile placement (the client's red crosses)
+          for (const item of (st as { action?: { items?: Array<{ forbidden?: unknown }> } | null }).action?.items ?? []) {
+            delete item.forbidden;
+          }
           for (const pl of (st as { players?: Array<{ tokens?: Record<string, { fp?: unknown }>; finalPoints?: unknown }> }).players ?? []) {
             if (pl.tokens?.KING) delete pl.tokens.KING.fp;
             if (pl.tokens?.ROBBER) delete pl.tokens.ROBBER.fp;

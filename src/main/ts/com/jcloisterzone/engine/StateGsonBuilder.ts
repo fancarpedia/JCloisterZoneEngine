@@ -110,6 +110,7 @@ import { LittleBuildingAction } from "../action/LittleBuildingAction.js";
 import { MeepleAction } from "../action/MeepleAction.js";
 import type { PlayerAction } from "../action/PlayerAction.js";
 import { ReturnMeepleAction } from "../action/ReturnMeepleAction.js";
+import { AbbeyCapability } from "../game/capability/AbbeyCapability.js";
 import { TilePlacementAction } from "../action/TilePlacementAction.js";
 import { TowerPieceAction } from "../action/TowerPieceAction.js";
 import { CaptureFollowerAction } from "../action/CaptureFollowerAction.js";
@@ -188,7 +189,7 @@ export class StateGsonBuilder {
               items: actions
                 .getActions()
                 .toArray()
-                .map((a) => this.serializeAction(a)),
+                .map((a) => this.withForbiddenPlacements(state, a, this.serializeAction(a))),
             },
       history: this.playEvents(state),
       flags: {
@@ -1174,6 +1175,29 @@ export class StateGsonBuilder {
    * jcz.test.ts) and must see exactly what the client sees. It needs no Game — only `this.fp`
    * and `this.pos` — so a bare `new StateGsonBuilder()` is enough to call it.
    */
+  /** A tile placement also lists the spots a rule forbids, with the reasons (the client's red
+   *  crosses, GameState.getForbiddenTilePlacements); only for the client's state, not the AI. */
+  private withForbiddenPlacements(
+    state: GameState,
+    action: PlayerAction<unknown>,
+    json: Record<string, unknown>,
+  ): Record<string, unknown> {
+    if (!(action instanceof TilePlacementAction)) return json;
+    // the abbey goes into holes (AbstractAbbeyPhase), not where its edges fit
+    if (action.getTile().getId() === AbbeyCapability.ABBEY_TILE_ID) return json;
+    const forbidden = state.getForbiddenTilePlacements(action.getTile());
+    if (forbidden.length === 0) return json;
+    return {
+      ...json,
+      forbidden: forbidden.map((f) => ({
+        position: this.pos(f.position),
+        reasons: f.reasons,
+        // why each rotation the tile fits in is forbidden, e.g. { "0": "River", "180": "River" }
+        rotations: Object.fromEntries(f.rotations.map((r) => [this.rotationToPrimitive(r.rotation), r.reason])),
+      })),
+    };
+  }
+
   serializeAction(action: PlayerAction<unknown>): Record<string, unknown> {
     if (action instanceof TilePlacementAction) {
       const byPos = new Map<

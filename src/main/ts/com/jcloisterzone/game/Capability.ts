@@ -129,6 +129,16 @@ export abstract class Capability<T> {
     return true;
   }
 
+  /**
+   * Why `placement` is forbidden, once isTilePlacementAllowed said no: a reason the client shows
+   * on the spot (a red cross, the text game.placement-forbidden.<reason>), or null when the
+   * refusal is no news to the player (the River: a spot not at the river's end). The default is
+   * the capability's name, so every rule forbidding a placement shows.
+   */
+  getTilePlacementRefusalReason(state: GameState, tile: Tile, placement: PlacementOption): string | null {
+    return this.toString();
+  }
+
   isMeepleDeploymentAllowed(state: GameState, pos: Position): boolean {
     return true;
   }

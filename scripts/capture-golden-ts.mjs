@@ -74,12 +74,15 @@ function runTs(jcz, xmlPaths) {
 }
 
 // The state's app-only fields that state-parity.test.ts ignores: left out of the goldens too, so a
-// recapture does not show every golden as changed (the common supply, CommonSupply.ts).
+// recapture does not show every golden as changed (the common supply, CommonSupply.ts; the spots a
+// rule forbids a tile placement, action.items[].forbidden).
 const CLIENT_ONLY = ["commonSupply"];
+const CLIENT_ONLY_ITEM = ["forbidden"];
 function withoutClientOnly(json) {
-  if (!CLIENT_ONLY.some((k) => json.includes(`"${k}"`))) return json;
+  if (![...CLIENT_ONLY, ...CLIENT_ONLY_ITEM].some((k) => json.includes(`"${k}"`))) return json;
   const state = JSON.parse(json);
   for (const k of CLIENT_ONLY) delete state[k];
+  for (const item of state.action?.items ?? []) for (const k of CLIENT_ONLY_ITEM) delete item[k];
   return JSON.stringify(state);
 }
 

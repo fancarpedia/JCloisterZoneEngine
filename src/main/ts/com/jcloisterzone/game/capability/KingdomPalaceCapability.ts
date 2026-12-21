@@ -143,9 +143,23 @@ export class KingdomPalaceCapability extends Capability<KingdomPalaceModel> {
    *  holds a palace (anyone's) — two capitals may still be joined later by ordinary tiles. The
    *  normal edge rules apply too. */
   override isTilePlacementAllowed(state: GameState, tile: Tile, placement: PlacementOption): boolean {
-    if (!KingdomPalaceCapability.isKingdomPalace(tile)) return true;
+    return this.palacePlacement(state, tile, placement) === "allowed";
+  }
+
+  /** shown only for a city that is already a capital; a city without the player's own follower is
+   *  no news (most of the board) */
+  override getTilePlacementRefusalReason(state: GameState, tile: Tile, placement: PlacementOption): string | null {
+    return this.palacePlacement(state, tile, placement) === "capital" ? this.toString() : null;
+  }
+
+  private palacePlacement(
+    state: GameState,
+    tile: Tile,
+    placement: PlacementOption,
+  ): "allowed" | "capital" | "no-own-follower" {
+    if (!KingdomPalaceCapability.isKingdomPalace(tile)) return "allowed";
     const player = state.getTurnPlayer();
-    if (player === null) return false;
+    if (player === null) return "no-own-follower";
     const pos = placement.getPosition();
     let ownFollower = false;
     for (const side of Location.SIDES) {
@@ -154,10 +168,10 @@ export class KingdomPalaceCapability extends Capability<KingdomPalaceModel> {
       const f = state.getFeaturePartOf(adj, side.rev());
       if (!(f instanceof City)) continue;
       // the palace would join this city — not allowed when it is already a capital
-      if (f.hasModifier(state, City.KINGDOM_PALACE)) return false;
+      if (f.hasModifier(state, City.KINGDOM_PALACE)) return "capital";
       if (f.isOccupiedBy(state, player)) ownFollower = true;
     }
-    return ownFollower;
+    return ownFollower ? "allowed" : "no-own-follower";
   }
 
   override onTilePlaced(state: GameState, placedTile: PlacedTile): GameState {
