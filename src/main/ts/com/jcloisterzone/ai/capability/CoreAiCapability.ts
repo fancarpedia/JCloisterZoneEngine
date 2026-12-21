@@ -67,6 +67,8 @@ AiTuning.define({
   supply: 1.0, // scale of the follower-supply values
   risk: 1.0, // scale of the open road / city / monastery penalties
   closed: 0.8, // share of the not yet certain points that is counted (level 1: 0.8)
+  leaderWeight: 0.75, // 3+ players (level 2): worth of a point of the leading opponent
+  otherWeight: 0.4, // 3+ players (level 2): worth of a point of any other opponent
 });
 
 // ---------------------------------------------------------------- level 1
@@ -276,7 +278,7 @@ function countOpponentWeights(ctx: AiContext): number[] {
   for (const player of ps.getPlayers()) {
     const idx = player.getIndex();
     if (duel) weights[idx] = 1.0;
-    else weights[idx] = score.get(idx) >= best ? 0.75 : 0.4;
+    else weights[idx] = score.get(idx) >= best ? AiTuning.tune.leaderWeight! : AiTuning.tune.otherWeight!;
   }
   return weights;
 }

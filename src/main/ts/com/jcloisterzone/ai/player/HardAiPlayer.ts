@@ -41,6 +41,10 @@ AiTuning.define({
  *    59.4%, +6.0): 8 chains with 7 own tiles 56.9% at 2x the time; the opponent searching 8
  *    tile placements (`hardBeam=8`) 60.6% at 1.4x; the opponent's answer worst for Hard among
  *    its best 3 (`hardWorstOf=3`, still here, off) 58.1%;
+ *  - round 14, exact endgame: every kind of tile left once 15 or fewer kinds remain
+ *    (`hardEndKinds=15`, still here, off): 64.7% of 160 against Medium where this Hard has
+ *    62.5% on the same seeds, at 1.3-1.6x the time; for Medium (`mediumEndKinds`) 50.0% of
+ *    200 against Medium;
  *  - other weights of the core and the farmers (field penalty, risk; without look-ahead,
  *    200 games each): 49.5% to 52.0%.
  *
