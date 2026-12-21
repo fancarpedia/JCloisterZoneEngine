@@ -154,6 +154,11 @@ export class TileFromSupplyPhase extends AbstractAbbeyPhase {
       state = this.applyPlaceTile(state, msg);
       return this.next(state, this.actionPhase!);
     } else {
+      // a pre-draw game has no public draw: a tile comes from the hand (PLACE_PREDRAWN) or from the
+      // player's supply. Falling through to the tile phase would draw one from the pack instead.
+      if (state.hasCapability(PREDRAW_CLS as never)) {
+        throw new Error("PLACE_TILE is not allowed: the tile is not in the player's supply");
+      }
       return this.next(state, this.tilePhase!);
     }
   }

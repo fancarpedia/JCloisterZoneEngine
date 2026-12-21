@@ -372,7 +372,7 @@
     {
       "type": "PASS",
       "payload": {},
-      "player": 1,
+      "player": 0,
       "clock": 37000
     },
     {
@@ -384,7 +384,7 @@
     {
       "type": "PASS",
       "payload": {},
-      "player": 1,
+      "player": 0,
       "clock": 39000
     },
     {
@@ -433,31 +433,31 @@
     {
       "type": "PASS",
       "payload": {},
-      "player": 0,
+      "player": 1,
       "clock": 44000
     },
     {
       "type": "PASS",
       "payload": {},
-      "player": 0,
+      "player": 1,
       "clock": 45000
     },
     {
       "type": "PASS",
       "payload": {},
-      "player": 0,
+      "player": 1,
       "clock": 46000
     },
     {
       "type": "PASS",
       "payload": {},
-      "player": 0,
+      "player": 1,
       "clock": 47000
     },
     {
       "type": "PASS",
       "payload": {},
-      "player": 0,
+      "player": 1,
       "clock": 48000
     },
     {

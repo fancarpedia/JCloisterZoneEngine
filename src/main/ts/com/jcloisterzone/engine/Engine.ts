@@ -332,8 +332,26 @@ export class Engine {
     return out.slice(0, end) + ',"startRotation":' + JSON.stringify(startRotation) + out.slice(end);
   }
 
+  /** A move is the active player's. The servers pass a move on only from the client that owns the
+   *  seat `player` names, so a move whose `player` is not the one asked to act comes from somebody
+   *  else's seat - and every handler would apply it as the active player's. Checked the same way
+   *  while a recorded game is loaded: a refused move stays in the game's log, and a player who
+   *  joins later must refuse it too. A move without `player` (an old save) is taken as before, and
+   *  so are the two confirmations on which games recorded before 7.4 name the player who acted
+   *  last instead of the one who confirms. */
+  private requireActivePlayer(entry: { type: string; player?: number | null }): void {
+    if (typeof entry.player !== "number") return;
+    if (["UNDO", "AI", "COMMIT", "SHEPHERD_CONFIRM"].includes(entry.type)) return;
+    const active = this.state?.getActivePlayer() ?? null;
+    if (active !== null && active.getIndex() !== entry.player) {
+      throw new Error(
+        `Not the active player: ${entry.type} for player ${entry.player}, player ${active.getIndex()} is asked to act`,
+      );
+    }
+  }
+
   private handleMessage(line: string): string | null {
-    const entry = JSON.parse(line) as { type: string; payload: Record<string, unknown> };
+    const entry = JSON.parse(line) as { type: string; payload: Record<string, unknown>; player?: number | null };
     // the AI's planned turn holds only while its own moves come back, one after the other
     if (entry.type !== "AI" && this.aiSeat !== null) {
       if (this.aiSeat.awaiting !== null && Engine.moveKey(entry.type, entry.payload) === this.aiSeat.awaiting) {
@@ -364,6 +382,7 @@ export class Engine {
 
     // ROTATE_TILE turns the tile that was JUST placed, without taking it off the board first.
     if (entry.type === "ROTATE_TILE") {
+      this.requireActivePlayer(entry);
       return this.handleRotateTile(entry.payload);
     }
 
@@ -380,6 +399,7 @@ export class Engine {
         this.game!.recordMove(true, null);
       }
     }
+    this.requireActivePlayer(entry);
     const oldActivePlayer = this.state!.getActivePlayer();
     const oldTurnPlayer = this.state!.getTurnPlayer();
 
