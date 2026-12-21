@@ -57,6 +57,14 @@ export class TileFromSupplyPhase extends AbstractAbbeyPhase {
   setTilePhase(tilePhase: TilePhase): void {
     this.tilePhase = tilePhase;
   }
+
+  /** Where a tile placed from the supply (bazaar, abbey, Kingdom Palace, pre-draw hand) goes on: the
+   *  phases after a drawn tile's placement — its gold, Mage & Witch, Bard's note, La Porxada, crater
+   *  confirmation (each acts only when the tile asks for it) — then the action phase. Going straight
+   *  to the action phase skipped them: a gold mine won at the bazaar got no gold. */
+  private afterPlacement(): Phase {
+    return this.tilePhase?.getDefaultNext() ?? this.actionPhase!;
+  }
   setActionPhase(actionPhase: ActionPhase): void {
     this.actionPhase = actionPhase;
   }
@@ -146,13 +154,13 @@ export class TileFromSupplyPhase extends AbstractAbbeyPhase {
     state = BuilderCapability.onTilePlaced(state, state.getActivePlayer()!, pos);
     state = this.clearActions(state);
     state = state.setDrawnTile(null);
-    return this.next(state, this.actionPhase!);
+    return this.next(state, this.afterPlacement());
   }
 
   handlePlaceTile(state: GameState, msg: PlaceTileMessage): StepResult {
     if (this.isTileFromPlayerSupply(state, msg.getTileId()!)) {
       state = this.applyPlaceTile(state, msg);
-      return this.next(state, this.actionPhase!);
+      return this.next(state, this.afterPlacement());
     } else {
       // a pre-draw game has no public draw: a tile comes from the hand (PLACE_PREDRAWN) or from the
       // player's supply. Falling through to the tile phase would draw one from the pack instead.

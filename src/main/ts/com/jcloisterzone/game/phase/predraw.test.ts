@@ -64,6 +64,40 @@ describe("pre-draw placement (engine)", () => {
     expect(s1.undo.allowed).toBe(true);
   });
 
+  it("a gold mine from the hand gets its gold, as a drawn one", () => {
+    const engine = new Engine((p) => readFileSync(p, "utf8"));
+    engine.processInput("%load " + resolve(join(REPO, "xmls/basic.xml")));
+    engine.processInput("%load " + resolve(join(REPO, "xmls/goldmines.xml")));
+    engine.processInput(
+      JSON.stringify({
+        type: "GAME_SETUP",
+        payload: {
+          sets: { "basic:1": 1, goldmines: 1 },
+          elements: { "small-follower": 7, farmers: true, gold: true, "pre-draw": 3 },
+          rules: {},
+          start: [{ tile: "BA/RCr", x: 0, y: 0, rotation: 0 }],
+          players: 2,
+          initialRandom: 0.0,
+          gameAnnotations: null,
+        },
+      }),
+    );
+    // the gold mine's road (turned to S W) meets the start tile's road on its east edge
+    const s = JSON.parse(
+      engine.processInput(
+        JSON.stringify({ type: "PLACE_PREDRAWN", payload: { tileId: "GO/LRr", rotation: "R90", position: [1, 0] } }),
+      )!,
+    ) as { phase: string; tokens: { GOLD?: Array<{ position: [number, number]; count: number }> } };
+    // one piece on the gold mine, one on its only neighbour (no choice), then the meeple step
+    expect(s.tokens.GOLD).toEqual(
+      expect.arrayContaining([
+        { position: [1, 0], count: 1 },
+        { position: [0, 0], count: 1 },
+      ]),
+    );
+    expect(s.phase).toBe("ActionPhase");
+  });
+
   it("answers a %placements query without mutating state", () => {
     const engine = new Engine((p) => readFileSync(p, "utf8"));
     engine.processInput("%load " + resolve(join(REPO, "xmls/basic.xml")));

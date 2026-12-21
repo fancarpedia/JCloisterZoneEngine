@@ -487,7 +487,12 @@ export class Engine {
     // Another player moved since the last random (e.g. a crop circle or wagon round in someone
     // else's turn): from then on nobody may undo until the next random, matching the server. The
     // save points stay (ROTATE_TILE turns the placed tile from them), only UNDO is refused.
-    this.game!.recordMove(msgRandom !== null && msgRandom !== undefined, oldActivePlayer?.getIndex() ?? null);
+    // A new turn starts over too: a turn that ended without a random (the Count of Carcassonne's
+    // quarter follower and PASS after the COMMIT) must not keep the next player from undoing.
+    this.game!.recordMove(
+      (msgRandom !== null && msgRandom !== undefined) || !sameTurn,
+      oldActivePlayer?.getIndex() ?? null,
+    );
 
     this.game!.replaceState(this.state);
     // every parsed game message is replayable in Stage 0

@@ -41,6 +41,9 @@ export class ReceivedPoints {
   /** TS-only: whole tiles counted for the points without scoring (the wind rose a wind-rose bonus
    *  was measured from) — the history tints them like `involved`. */
   private involvedTiles: Position[] = [];
+  /** TS-only: a score summing several features (the Courier's): one part per feature, with its
+   *  own source and followers — the history lights them all. */
+  private parts: ReceivedPoints[] = [];
 
   constructor(
     private readonly expression: PointsExpression,
@@ -108,6 +111,16 @@ export class ReceivedPoints {
 
   getInvolvedTiles(): Position[] {
     return this.involvedTiles;
+  }
+
+  /** Records the features this score sums (see `parts`). */
+  withParts(parts: ReceivedPoints[]): ReceivedPoints {
+    this.parts = parts;
+    return this;
+  }
+
+  getParts(): ReceivedPoints[] {
+    return this.parts;
   }
 
   /** The feature's majority race (winners = owners, losers = other meeple holders) —

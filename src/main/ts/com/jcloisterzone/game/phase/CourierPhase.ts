@@ -6,6 +6,7 @@ import { Position } from "../../board/Position.js";
 import { Location } from "../../board/Location.js";
 import { CastleCreated } from "../../event/CastleCreated.js";
 import { MeepleDeployed } from "../../event/MeepleDeployed.js";
+import { ExprItem } from "../../event/ExprItem.js";
 import { PointsExpression } from "../../event/PointsExpression.js";
 import { ReceivedPoints } from "../../event/ScoreEvent.js";
 import { Castle } from "../../feature/Castle.js";
@@ -144,6 +145,10 @@ export class CourierPhase extends Phase {
       affected.push([m, fp]);
     }
 
+    // one score for all of them: a row per scored feature (courier.<feature>), the bullet on the
+    // follower the courier walked to — the receiver; each feature kept as a part (its own source
+    // and followers) for the history's highlight
+    const parts: ReceivedPoints[] = [];
     for (const [m, fp] of affected) {
       const feature = state.getFeature(fp) as unknown as Completable;
       const expr = feature.getPoints(state);
@@ -156,14 +161,27 @@ export class CourierPhase extends Phase {
             HashSet.ofAll(feature.getRangeTilesWithFeature(state).map((t) => t.getPosition())),
           )
         : deployment;
-      const points = new ReceivedPoints(
-        new PointsExpression("courier." + expr.getName(), expr.getItems()),
-        owner,
-        source,
-        // every follower on the scored feature, as a regular score event carries them, so the
-        // client can show who was involved (and pulse the ones that have left the board since)
-        List.ofAll((feature as unknown as Structure).getFollowers2(state)),
+      parts.push(
+        new ReceivedPoints(
+          new PointsExpression("courier." + expr.getName(), expr.getItems()),
+          owner,
+          source,
+          // every follower on the scored feature, as a regular score event carries them, so the
+          // client can show who was involved (and pulse the ones that have left the board since)
+          List.ofAll((feature as unknown as Structure).getFollowers2(state)),
+        ),
       );
+    }
+    if (parts.length > 0) {
+      const points = new ReceivedPoints(
+        new PointsExpression(
+          "courier",
+          List.ofAll(parts.map((p) => new ExprItem(p.getExpression().getName(), p.getPoints()))),
+        ),
+        owner,
+        meepleForCourier.getPointer(),
+        List.ofAll(parts.flatMap((p) => p.getMeeples().toArray())),
+      ).withParts(parts);
       state = new AddPoints(points, false).apply(state);
     }
 

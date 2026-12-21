@@ -1,14 +1,15 @@
 // Courier points come from features next to where the courier went, scored for the courier's
-// owner. Like a regular score event, each entry carries the followers standing on the scored
-// feature, so the client can show who was involved (and pulse the ones that have since left
-// the board). Reads the recorded courier goldens.
+// owner — ONE score ("courier"), a row per feature, its pointer on the follower the courier walked
+// to. Each feature is kept as a part (courier.<feature>) which, like a regular score event,
+// carries the followers standing on the scored feature, so the client can show who was involved
+// (and pulse the ones that have since left the board). Reads the recorded courier goldens.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 
 type Place = { position: [number, number]; location: string; feature: string };
 type ScoredMeeple = Place & { type: string; player: number };
-type PointsEntry = { name: string; points: number; ptr: Place; meeples?: ScoredMeeple[] };
+type PointsEntry = { name: string; points: number; ptr: Place; meeples?: ScoredMeeple[]; items?: Array<{ name: string; points: number }>; parts?: PointsEntry[] };
 
 const DIR = join(process.cwd(), "engine-tests", "courier");
 
@@ -25,9 +26,12 @@ const courierEntries = (): Array<{ file: string; entry: PointsEntry }> => {
             for (const e of o.points as PointsEntry[]) {
               // every recorded state repeats the history - keep each entry once
               const key = JSON.stringify(e);
-              if (e.name.startsWith("courier.") && !seen.has(key)) {
+              if (e.name === "courier" && !seen.has(key)) {
                 seen.add(key);
-                out.push({ file, entry: e });
+                // one row per part, adding up to the score
+                expect((e.items || []).map((it) => it.name), file).toEqual((e.parts || []).map((p) => p.name));
+                expect((e.parts || []).reduce((s, p) => s + p.points, 0), file).toBe(e.points);
+                for (const part of e.parts || []) out.push({ file, entry: part });
               }
             }
           }

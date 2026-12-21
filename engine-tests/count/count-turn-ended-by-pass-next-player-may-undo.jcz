@@ -1,0 +1,628 @@
+{
+  "appVersion": "7.4.0-alpha.62",
+  "gameId": "b976340cf6ac40f085e611fffe846c1d",
+  "name": "",
+  "initialRandom": 0.2394883161743585,
+  "created": "2026-12-21T22:45:06.258Z",
+  "clock": 216279,
+  "setup": {
+    "sets": {
+      "basic:1": 1,
+      "traders-and-builders:1": 1,
+      "princess-and-dragon:1": 1,
+      "tower:1": 1,
+      "bridges-castles-and-bazaars:1": 1,
+      "hills-and-sheep:1": 1,
+      "under-the-big-top-c1": 1,
+      "king-and-robber:1": 1,
+      "siege/cathars": 1,
+      "count": 1,
+      "cult/6": 1,
+      "tunnel": 1,
+      "festival": 1,
+      "wind-roses": 1,
+      "corn-circles/1": 1,
+      "flier:1": 1,
+      "ferries": 1,
+      "goldmines": 1,
+      "mage-and-witch:1": 1,
+      "russian-promos/2013": 1,
+      "russian-promos/2016": 1,
+      "bards-of-carcassonne": 1,
+      "the-courier": 1,
+      "decinsky-sneznik": 1,
+      "gamblers-luck": 1,
+      "the-kingdoms": 1,
+      "la-porxada": 1,
+      "meteorites": 1,
+      "robbers-son": 1,
+      "village-life": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "builder": 1,
+      "pig": 1,
+      "traders": true,
+      "dragon": 1,
+      "fairy": 1,
+      "princess": true,
+      "portal": true,
+      "tower": 1,
+      "bridge": 1,
+      "castle": 1,
+      "bazaar": true,
+      "shepherd": 1,
+      "hill": true,
+      "vineyard": true,
+      "ringmaster": 1,
+      "big-top": 1,
+      "acrobats": true,
+      "king": true,
+      "robber": true,
+      "siege": true,
+      "escape": true,
+      "count": 1,
+      "shrine": true,
+      "tunnel": 1,
+      "festival": true,
+      "ferry": 1,
+      "gold": true,
+      "mage": 1,
+      "witch": 1,
+      "bards-lute": true,
+      "courier": 1,
+      "decinsky-sneznik": 1,
+      "kingdom-palace": 1,
+      "la-porxada": true,
+      "meteorite": true,
+      "robbers-son": true,
+      "windmill": 1,
+      "donkey": 1,
+      "flowers": true,
+      "marketplace": true,
+      "black-fairy": 1,
+      "black-tower": 1,
+      "abbey": 1,
+      "little-buildings": 1,
+      "curd-cheese": true,
+      "royal-privileges": true,
+      "serf": true,
+      "cleric": true
+    },
+    "rules": {},
+    "timer": {
+      "initial": 180,
+      "turn": 20
+    },
+    "start": [
+      {
+        "tile": "CO/1",
+        "x": -2,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/2",
+        "x": -1,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/3",
+        "x": 0,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/4",
+        "x": 1,
+        "y": -1,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/5",
+        "x": -2,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/6",
+        "x": -1,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/7",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/8",
+        "x": 1,
+        "y": 0,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/9",
+        "x": -2,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/10",
+        "x": -1,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/11",
+        "x": 0,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "CO/12",
+        "x": 1,
+        "y": 1,
+        "rotation": 0
+      },
+      {
+        "tile": "WR/CFR",
+        "x": -1,
+        "y": -2,
+        "rotation": 0
+      }
+    ],
+    "startConfig": {
+      "windRosePlacement": {
+        "x": -1,
+        "y": -2,
+        "rotation": 0
+      }
+    },
+    "ai": false,
+    "options": {
+      "randomizeSeating": true
+    },
+    "addons": {
+      "bards-of-carcassonne": 1,
+      "the-courier": 1,
+      "decinsky-sneznik": 1,
+      "gamblers-luck": 0,
+      "the-kingdoms": 0,
+      "la-porxada": 1,
+      "meteorites": 1,
+      "robbers-son": 2,
+      "village-life": 0
+    },
+    "supply": {
+      "abbey": {
+        "count": 1,
+        "tiles": [
+          "AM/A"
+        ]
+      },
+      "kingdom-palace": {
+        "count": 1,
+        "tiles": [
+          "the-kingdoms/Palace Beige",
+          "the-kingdoms/Palace Black",
+          "the-kingdoms/Palace Blue",
+          "the-kingdoms/Palace Brown",
+          "the-kingdoms/Palace Green",
+          "the-kingdoms/Palace Grey",
+          "the-kingdoms/Palace Orange",
+          "the-kingdoms/Palace Pink",
+          "the-kingdoms/Palace Purple",
+          "the-kingdoms/Palace Red",
+          "the-kingdoms/Palace White",
+          "the-kingdoms/Palace Yellow"
+        ]
+      }
+    }
+  },
+  "players": [
+    {
+      "name": "Bumsakalaka2",
+      "slot": 2,
+      "ai": false,
+      "clientId": "89068bf8db7f48ed97fe1c2e879e169e"
+    },
+    {
+      "name": "Bumsakalaka2",
+      "slot": 0,
+      "ai": false,
+      "clientId": "89068bf8db7f48ed97fe1c2e879e169e"
+    }
+  ],
+  "chat": [],
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BB/Cccc.b",
+        "rotation": "R0",
+        "position": [
+          2,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 12955
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            2,
+            1
+          ],
+          "location": "NWSE",
+          "feature": "City"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 17428
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3873962047467556
+      },
+      "player": 0,
+      "clock": 19214
+    },
+    {
+      "type": "BAZAAR_BID",
+      "payload": {
+        "supplyIndex": 0,
+        "price": 0
+      },
+      "player": 1,
+      "clock": 30099
+    },
+    {
+      "type": "BAZAAR_BID",
+      "payload": {
+        "supplyIndex": 0,
+        "price": 1
+      },
+      "player": 0,
+      "clock": 35837
+    },
+    {
+      "type": "BAZAAR_BUY_OR_SELL",
+      "payload": {
+        "value": "BUY"
+      },
+      "player": 1,
+      "clock": 41477
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "FL/F.d",
+        "rotation": "R0",
+        "position": [
+          -1,
+          2
+        ]
+      },
+      "player": 1,
+      "clock": 55265
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            -1,
+            2
+          ],
+          "location": "I",
+          "feature": "FlyingMachine"
+        },
+        "meepleId": "1.small.1",
+        "random": 0.8958612003365164
+      },
+      "player": 1,
+      "clock": 56826
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.39527044989787885
+      },
+      "player": 1,
+      "clock": 56842
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "village-life/rrrr.f2f4",
+        "rotation": "R0",
+        "position": [
+          -3,
+          -1
+        ]
+      },
+      "player": 0,
+      "clock": 61042
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            -3,
+            -1
+          ],
+          "location": "E",
+          "feature": "Road"
+        },
+        "meepleId": "0.small.2"
+      },
+      "player": 0,
+      "clock": 62129
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.854499172607876
+      },
+      "player": 0,
+      "clock": 63154
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "the-courier/crrr.m",
+        "rotation": "R270",
+        "position": [
+          3,
+          1
+        ]
+      },
+      "player": 1,
+      "clock": 97519
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            3,
+            1
+          ],
+          "location": "S",
+          "feature": "Road"
+        },
+        "meepleId": "1.small.1"
+      },
+      "player": 1,
+      "clock": 98663
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.31786220327863757
+      },
+      "player": 1,
+      "clock": 102633
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "ROYAL_PRIVILEGE",
+        "pointer": [
+          2,
+          0
+        ]
+      },
+      "player": 1,
+      "clock": 105438
+    },
+    {
+      "type": "PLACE_TOKEN_CONFIRM",
+      "payload": {
+        "random": 0.6210133071825363
+      },
+      "player": 1,
+      "clock": 106396
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 109143
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.632150805364219
+      },
+      "player": 0,
+      "clock": 109156
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "TB/CcRR!.c",
+        "rotation": "R90",
+        "position": [
+          2,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 115120
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            2,
+            2
+          ],
+          "location": "WR",
+          "feature": "Field"
+        },
+        "meepleId": "0.shepherd.1"
+      },
+      "player": 0,
+      "clock": 121241
+    },
+    {
+      "type": "SHEPHERD_CONFIRM",
+      "payload": {
+        "random": 0.05233288663684155
+      },
+      "player": 0,
+      "clock": 124200
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.7274215872764903
+      },
+      "player": 0,
+      "clock": 124210
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "TU/RRRR",
+        "rotation": "R0",
+        "position": [
+          4,
+          1
+        ]
+      },
+      "player": 1,
+      "clock": 129178
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "TUNNEL_A",
+        "pointer": {
+          "position": [
+            4,
+            1
+          ],
+          "location": "W",
+          "feature": "Road"
+        }
+      },
+      "player": 1,
+      "clock": 134493
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            4,
+            1
+          ],
+          "location": "W",
+          "feature": "Road"
+        },
+        "meepleId": "1.small.2"
+      },
+      "player": 1,
+      "clock": 139053
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.6192121520325099
+      },
+      "player": 1,
+      "clock": 140621
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "TB/CcRC.g",
+        "rotation": "R270",
+        "position": [
+          3,
+          2
+        ]
+      },
+      "player": 0,
+      "clock": 169495
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            3,
+            2
+          ],
+          "location": "SW",
+          "feature": "City"
+        },
+        "meepleId": "0.builder.1"
+      },
+      "player": 0,
+      "clock": 171855
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 172941
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3767339485301545
+      },
+      "player": 0,
+      "clock": 172956
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            0,
+            0
+          ],
+          "location": "QUARTER_CASTLE",
+          "feature": "Quarter"
+        },
+        "meepleId": "0.small.2"
+      },
+      "player": 0,
+      "clock": 177946
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 179411
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "FE/CRr",
+        "rotation": "R0",
+        "position": [
+          3,
+          3
+        ]
+      },
+      "player": 1,
+      "clock": 183674
+    }
+  ]
+}

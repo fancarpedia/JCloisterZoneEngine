@@ -54,6 +54,9 @@ export class DonkeyCapability extends Capability<void> {
     const donkeyPos = state.getNeutralFigures().getDonkeyDeployment();
     let positions: Set<Position> = HashSet.ofAll(state.getPlacedTiles().keySet());
     if (donkeyPos !== null) positions = positions.filter((p) => !p.equals(donkeyPos));
+    // never onto the dragon's tile
+    const dragonPos = state.getNeutralFigures().getDragonDeployment();
+    if (dragonPos !== null) positions = positions.filter((p) => !p.equals(dragonPos));
     if (positions.isEmpty()) return state;
     return state.appendAction(new DonkeyAction(donkey.getId(), positions) as unknown as PlayerAction<unknown>);
   }

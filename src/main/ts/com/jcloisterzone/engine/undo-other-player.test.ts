@@ -169,13 +169,12 @@ function playFixture(file: string, xmlFiles: string[], rules: Record<string, unk
   }, jcz.replay);
 }
 
-// OPEN (2026-12-12): the previous turn ends with another player's move that carries no random, so the
-// next turn player's own moves count as "another player moved since the last random" and cannot be
-// undone for the whole turn. Server 1.84 refuses the same UNDO ('the player changed mid-turn'), so
-// both must change together, e.g. with the engine telling the server which moves end a turn. These
-// tests state the wanted behaviour and are expected to fail until then (it.fails).
-describe("OPEN: undo in the turn after another player ended the previous one without a random", () => {
-  it.fails("bazaar: after Alice's PASS ends the auction, Betty may undo the tile she placed", () => {
+// The previous turn may end with another player's move that carries no random (a bazaar auction
+// ended by a PASS, a courier move, the Count of Carcassonne's steps): a new turn starts the check
+// over (Engine.recordMove), so the next turn player may undo their own moves. Server 1.98 stops its
+// walk back at the undoing player's own tile placement, to the same effect.
+describe("undo in the turn after another player ended the previous one without a random", () => {
+  it("bazaar: after Alice's PASS ends the auction, Betty may undo the tile she placed", () => {
     // #3 Alice COMMIT (random), #4 Betty BAZAAR_BID, #5 Alice PASS (auction over, Betty's turn),
     // #6 Betty PLACE_TILE, #7 Betty PASS
     const states = playFixture("bridge-bazaar-and-castles/bazaar-place-from-supply.jcz", ["basic.xml", "bridges_castles_and_bazaars.xml"]);
@@ -183,7 +182,7 @@ describe("OPEN: undo in the turn after another player ended the previous one wit
     expect(states[5].undo.allowed).toBe(true); // after #6, Betty's tile
   });
 
-  it.fails("courier: after Betty's courier move ends her turn, Alice may undo the tile she placed", () => {
+  it("courier: after Betty's courier move ends her turn, Alice may undo the tile she placed", () => {
     // #6 Betty COMMIT (random), #7 Betty DEPLOY_MEEPLE, #8 Betty PASS (Alice's turn),
     // #9 Alice PLACE_TILE, #10 Alice DEPLOY_MEEPLE
     const states = playFixture("courier/courier-not-moving-to-coc.jcz", ["basic.xml", "the-courier.xml", "count.xml"], {

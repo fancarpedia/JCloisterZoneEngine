@@ -632,8 +632,11 @@ export class StateGsonBuilder {
     let beforeFinal = false;
     let volcanoTile = false;
     let dragonPath: Array<[number, number]> | null = null;
-    // the builder use of the current turn part, reported when the second part it grants opens
-    let builderUsed: BuilderUsedEvent | null = null;
+    // a Builder's double turn, shown the moment it is granted (the tile extended the builder's
+    // feature) in the part that granted it; once the second part has opened, its tile (or its
+    // discard) is noted on it as soon as it is placed
+    let builderTurn: Record<string, unknown> | null = null;
+    let secondPartOpen = false;
 
     // Hills & Sheep majority tie-break mode (game-wide, constant): how a player's `hills`
     // count is to be read — "number-of-followers" counts hill meeples toward the majority,
@@ -647,7 +650,18 @@ export class StateGsonBuilder {
     for (const ev of state.getEvents()) {
       if (ev instanceof PlayerTurnEvent) playerIdx = ev.getPlayer().getIndex();
       if (ev instanceof BuilderUsedEvent) {
-        builderUsed = ev;
+        builderTurn = {
+          type: "double-turn",
+          cause: "builder",
+          player: ev.getBuilder().getPlayer().getIndex(),
+          builder: {
+            meeple: simpleName(ev.getBuilder().constructor as ClassToken),
+            ...(this.fp(ev.getPointer()) as Record<string, unknown>),
+          },
+          tile: this.pos(ev.getTilePosition()),
+        };
+        secondPartOpen = false;
+        if (hasTurn && turnEvents !== null) turnEvents.push(builderTurn);
         continue;
       }
       if (ev instanceof PlayerTurnEvent || ev instanceof DoubleTurnEvent) {
@@ -655,19 +669,10 @@ export class StateGsonBuilder {
         events.push({ turn: ++turn, player: playerIdx, events: turnEvents });
         hasTurn = true;
         dragonPath = null;
-        // TS-only: the second turn part says why it was granted — the builder whose feature the
-        // tile of the first part extended (where the builder stood, and that tile)
-        if (ev instanceof DoubleTurnEvent && builderUsed !== null) {
-          turnEvents.push({
-            type: "double-turn",
-            cause: "builder",
-            player: builderUsed.getBuilder().getPlayer().getIndex(),
-            builder: {
-              meeple: simpleName(builderUsed.getBuilder().constructor as ClassToken),
-              ...(this.fp(builderUsed.getPointer()) as Record<string, unknown>),
-            },
-            tile: this.pos(builderUsed.getTilePosition()),
-          });
+        // TS-only: a Builder's second part was announced in the first (builderTurn); its tile
+        // will be noted there
+        if (ev instanceof DoubleTurnEvent && builderTurn !== null) {
+          secondPartOpen = true;
         } else if (ev instanceof DoubleTurnEvent && ev.getCause() === "river-volcano") {
           // the river ended in its volcano lake (the dragon enters the game): its placer goes again
           const lake = ev.getTilePosition();
@@ -678,7 +683,7 @@ export class StateGsonBuilder {
             tile: lake === null ? null : this.pos(lake),
           });
         }
-        builderUsed = null;
+        if (!(ev instanceof DoubleTurnEvent && builderTurn !== null)) builderTurn = null;
         continue;
       }
       if (!hasTurn || turnEvents === null) continue; // events before first turn
@@ -693,8 +698,17 @@ export class StateGsonBuilder {
           ...(ev.getSource() !== null ? { source: ev.getSource() } : {}),
         });
         volcanoTile = ev.getTile().getTileModifiers().contains(DragonCapability.VOLCANO);
+        // the tile of a Builder's second part: noted on the double turn that granted it
+        if (builderTurn !== null && secondPartOpen) {
+          builderTurn.secondTile = this.pos(ev.getPosition());
+          builderTurn = null;
+        }
       } else if (ev instanceof TileDiscardedEvent) {
         turnEvents.push({ type: "tile-discarded", tile: ev.getTile().getId() });
+        if (builderTurn !== null && secondPartOpen) {
+          builderTurn.secondDiscarded = true;
+          builderTurn = null;
+        }
       } else if (ev instanceof ScoreEvent) {
         if (ev.isFinal() && turn !== -1) {
           turn = -1;
@@ -776,6 +790,26 @@ export class StateGsonBuilder {
               winner: m.winner,
             }));
             if (hillMode !== null) entry.hillMode = hillMode;
+          }
+          // TS-only: a score summing several features (the Courier's) — each feature's own source
+          // and followers, for the history to light them all
+          const parts = rp.getParts();
+          if (parts.length > 0) {
+            entry.parts = parts.map((part) => ({
+              name: part.getExpression().getName(),
+              points: part.getPoints(),
+              ptr: this.boardPtr(part.getSource()),
+              meeples: part.getMeeples().toArray().map((t) => {
+                const feat = t._2.getFeature();
+                return {
+                  type: simpleName(t._1.constructor as ClassToken),
+                  player: t._1.getPlayer().getIndex(),
+                  position: this.pos(t._2.getPosition()),
+                  feature: feat === null ? null : simpleName(feat),
+                  location: this.loc(t._2.getLocation()),
+                };
+              }),
+            }));
           }
           return entry;
         });
@@ -891,6 +925,10 @@ export class StateGsonBuilder {
           token: ev.getToken().name(),
           to: this.boardPtr(ev.getPointer()),
         };
+        // laid by another player than the turn's (a Royal Privilege earned by someone else's
+        // score): who laid it (TS-only)
+        const placer = ev.getMetadata().getTriggeringPlayerIndex();
+        if (placer !== null && placer !== playerIdx) data.player = placer;
         this.putCause(data, ev.getCause());
         // Royal Privileges: the score move that earned the token (TS-only)
         const track = ev.getScoreTrack();
