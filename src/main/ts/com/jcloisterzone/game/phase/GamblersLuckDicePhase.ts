@@ -198,8 +198,11 @@ export class GamblersLuckDicePhase extends Phase {
       ) as City;
     }) as List<City>;
 
-    let updatedModifiers: ModMap = HashMap.empty<FeatureModifier<unknown>, unknown>();
-    for (const c of initialFeatures) {
+    // merged as the board merges the city: from its first part on (merging into an empty map
+    // drops the modifiers every part must carry, e.g. castle-base — no castle on the tile's own
+    // small cities, 2026-12-24)
+    let updatedModifiers: ModMap = initialFeatures.head().getModifiers();
+    for (const c of initialFeatures.tail()) {
       updatedModifiers = c.mergeModifiers(updatedModifiers);
     }
 

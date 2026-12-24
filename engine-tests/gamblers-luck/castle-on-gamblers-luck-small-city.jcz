@@ -1,0 +1,115 @@
+{
+  "appVersion": "7.4.0",
+  "gameId": "1",
+  "name": "",
+  "initialRandom": 0.9796066199525633,
+  "created": "2026-12-24T00:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "options": {},
+    "sets": {
+      "basic:1": 1,
+      "gamblers-luck": 1
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "castle": 1,
+      "gamblersluck": true
+    },
+    "rules": {},
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/RCr",
+        "x": 0,
+        "y": 0,
+        "rotation": 270
+      }
+    ]
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0
+    },
+    {
+      "name": "Bob",
+      "slot": 1
+    }
+  ],
+  "chat": [],
+  "gameAnnotations": {
+    "drawOrder": [
+      "gamblers-luck/cccc",
+      "BA/CC.2",
+      "BA/CC.2"
+    ]
+  },
+  "test": {
+    "description": "Castle on a Gambler's Luck tile's own small city: Alice's follower in the one-edge N city of gamblers-luck/cccc, Bob closes it with BA/CC.2 and passes — Alice is offered the castle (placing the tile kept the city's castle-base)",
+    "assertions": [
+      "Available actions: Castle",
+      "Alice has 0 points",
+      "Bob has 0 points"
+    ]
+  },
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "gamblers-luck/cccc",
+        "rotation": "R0",
+        "position": [
+          -1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 3278
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            -1,
+            0
+          ],
+          "location": "N",
+          "feature": "City"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 4177
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.4315505985600606
+      },
+      "player": 0,
+      "clock": 4982
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/CC.2",
+        "rotation": "R180",
+        "position": [
+          -1,
+          -1
+        ]
+      },
+      "player": 1,
+      "clock": 6543
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 1,
+      "clock": 7067
+    }
+  ]
+}
