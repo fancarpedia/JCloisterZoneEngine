@@ -69,6 +69,11 @@ async function playGames(job) {
   const definitions = cfg.xmls.map((x) => readFileSync(join(XMLS_DIR, x), "utf8"));
 
   const results = [];
+  // the weights as the engine sets them, taken before the first game: AiTuning.tune is left as
+  // the last move set it, and a copy taken later would hand one side's weights to the other
+  // (fixed in round 23: before, a weight set for one side only was played by both sides from
+  // the second game of a worker on)
+  const tuneBase = { ...AiTuning.tune };
   for (const { seed, swap } of job.games) {
     const initialRandom = seeded(seed)();
     const setupMsg = new MessageParser().parseSetup({
@@ -94,7 +99,7 @@ async function playGames(job) {
     // the switches of a side are set while that side thinks (the search is synchronous)
     const offs = levels.map((l, i) => ((i + (swap ? 1 : 0)) % 2 === 0 ? job.offA : job.offB));
     const tunes = levels.map((l, i) => ((i + (swap ? 1 : 0)) % 2 === 0 ? job.tuneA : job.tuneB));
-    const tune0 = { ...AiTuning.tune };
+    const tune0 = { ...tuneBase };
     // a weight only one side sets (`level:core=3`) is 0 = not set for the other
     for (const tune of tunes) for (const k of Object.keys(tune)) if (!(k in tune0)) tune0[k] = 0;
     const ais = levels.map((l, i) => createAiPlayer(l, reducer, new Player(i)));
@@ -190,7 +195,9 @@ if (!isMainThread) {
       .map(
         (games) =>
           new Promise((res, rej) => {
+            // a big young generation: the same games, 18-20 % faster (round 24)
             const w = new Worker(fileURLToPath(import.meta.url), {
+              resourceLimits: { maxYoungGenerationSizeMb: Number(process.env.AI_YOUNG_MB ?? 256) },
               workerData: { a, b, games, config, players, dist, offA, offB, tuneA, tuneB, breakdown },
             });
             w.on("message", (m) => {

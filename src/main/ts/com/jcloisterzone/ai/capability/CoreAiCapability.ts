@@ -68,7 +68,7 @@ export const OPEN_CITY_PENALTY = [0.0, 0.5, 1.5, 3.0, 5.0, 8.0, 12.0, 17.0, 27.0
 export const OPEN_CLOISTER_PENALTY = [0.0, 0.0, 0.4, 0.8, 1.2, 2.0, 4.0, 7.0, 11.0];
 
 AiTuning.define({
-  supply: 1.0, // scale of the follower-supply values
+  supply: 2.0, // scale of the follower-supply values (level 2; round 24: 2 against 1 54.0 % of 800, 2.5 51.1 %, 3 51.2 %, 1.5 52.5 %, 0.5 46.5 %)
   risk: 1.0, // scale of the open road / city / monastery penalties
   closed: 0.8, // share of the not yet certain points that is counted (level 1: 0.8)
   leaderWeight: 0.75, // 3+ players (level 2): worth of a point of the leading opponent

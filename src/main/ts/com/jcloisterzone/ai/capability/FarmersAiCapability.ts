@@ -1,6 +1,8 @@
 import { City } from "../../feature/City.js";
 import { Field } from "../../feature/Field.js";
 import { Barn } from "../../figure/Barn.js";
+import { FamiliesCapability } from "../../game/capability/FamiliesCapability.js";
+import type { Tile } from "../../board/Tile.js";
 import type { GameState } from "../../game/state/GameState.js";
 import type { Player } from "../../Player.js";
 import { HashMap, type Map as VMap } from "../../../../io/vavr/Map.js";
@@ -28,15 +30,25 @@ import { AiTuning } from "./AiTuning.js";
  *           against level 1: 50.5 % of 400 games; Medium level 2 + joins against level 2:
  *           51.0 % of 400, at the full weight 50.9 % of 400 - no gain.
  *
+ * level 3 - level 2, but in Family Feud (most cities stay open by the rule itself) the fields are
+ *           rated like level 1. Round 21: Medium's judgement against Easy in Family Feud 44.4 %
+ *           of 400 games at level 2, 52.2 % at level 3; half the city growth 48.8 %, a dearer
+ *           farmer (penalty 1.5) 49.4 %, growth scaled by the share of the game's cities that are
+ *           finished 44.5 % of 100. Other setups play exactly level 2.
+ *           Round 22: only where a second family has 10 or more pennant cities (Family Feud: 26-28
+ *           orange). City Gates has the rule with one family in play; there level 3 had made
+ *           Medium's judgement weaker against Easy (50.4 % of 400, level 2 55.6 % of 350), and
+ *           its fields are worth 36 points a player (Family Feud 7).
+ *
  * Both parts are added inside sums of the core (the fields inside its features sum, the penalty
  * inside each player's open features), in the place the legacy ranking had them.
- * Easy plays level 1, Medium and Hard play level 2.
+ * Easy plays level 1, Medium and Hard play level 3.
  */
 
 export const OPEN_FIELD_PENALTY = [0.0, 5.0, 10.0, 19.0, 28.0, 37.0, 47.0, 57.0, 67.0];
 
 AiTuning.define({
-  fieldPenalty: 1.0, // scale of OPEN_FIELD_PENALTY
+  fieldPenalty: 0.5, // scale of OPEN_FIELD_PENALTY (round 24, with supply 2: 0.5 against 1 56.6 % and 57.0 % of 400 on two seed sets, 0.35 51.4 %, 0.65 55.2 % / 55.9 %, 0.8 54.9 % / 52.9 %, 1.2 42.8 %)
   fieldGrowth: 1.5, // points per unfinished city next to an own field, times its odds
 });
 
@@ -169,9 +181,47 @@ const level2: AiCapabilityLevel = {
   extend: { features: rateFieldsMedium, open: openPenaltyMedium },
 };
 
+// ---------------------------------------------------------------- level 3
+
+/** Family Feud: when many pennant cities belong to a second family, most cities stay open by the
+ *  rule itself, so the cities a field may still gain are not worth farming early for - there
+ *  level 3 rates the fields like level 1. City Gates plays the same rule with only a few cities
+ *  of the second family (4 of its pennant cities): there the cities do get finished and the
+ *  fields are worth more than usual, so level 2 stays. */
+const MIN_SECOND_FAMILY = 10;
+const familyFeudCache = new WeakMap<object, boolean>();
+
+function cityGrowthUnlikely(ctx: AiContext): boolean {
+  if (!ctx.state.hasCapability(FamiliesCapability as never)) return false;
+  const pack = ctx.state.getTilePack()!;
+  const known = familyFeudCache.get(pack);
+  if (known !== undefined) return known;
+  const counts = new Map<string, number>();
+  const count = (tile: Tile): void => {
+    for (const feature of tile.getInitialFeatures().values()) {
+      if (!(feature instanceof City)) continue;
+      const family = feature.getModifier(ctx.state, FamiliesCapability.FAMILY, null);
+      if (family !== null) counts.set(family, (counts.get(family) ?? 0) + 1);
+    }
+  };
+  for (const placed of ctx.state.getPlacedTiles().values()) count(placed.getTile());
+  for (const group of pack.getGroups().values()) for (const tile of group.getTiles()) count(tile);
+  const sizes = [...counts.values()].sort((a, b) => b - a);
+  const unlikely = sizes.length > 1 && sizes[1]! >= MIN_SECOND_FAMILY;
+  familyFeudCache.set(pack, unlikely);
+  return unlikely;
+}
+
+const level3: AiCapabilityLevel = {
+  extend: {
+    features: (ctx, r) => (cityGrowthUnlikely(ctx) ? rateFields(ctx, r) : rateFieldsMedium(ctx, r)),
+    open: (ctx, pr, player) => (cityGrowthUnlikely(ctx) ? openPenalty(ctx, pr, player) : openPenaltyMedium(ctx, pr, player)),
+  },
+};
+
 export const FarmersAiCapability: AiCapability = {
   id: "farmers",
   elements: ["farmers"],
-  levels: { 1: level1, 2: level2 },
-  players: { easy: 1, medium: 2, hard: 2 },
+  levels: { 1: level1, 2: level2, 3: level3 },
+  players: { easy: 1, medium: 3, hard: 3 },
 };

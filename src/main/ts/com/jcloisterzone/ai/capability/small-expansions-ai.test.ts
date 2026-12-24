@@ -3,6 +3,10 @@
 import { describe, it, expect } from "vitest";
 import { playAiGame } from "./ai-game.test-helper.js";
 import { AiCapabilities } from "./index.js";
+import { MeepleAction } from "../../action/MeepleAction.js";
+import { SmallFollower } from "../../figure/SmallFollower.js";
+import { PhantomPhase } from "../../game/phase/PhantomPhase.js";
+import type { GameState } from "../../game/state/GameState.js";
 
 const has = (moves: Array<{ type: string; payload: Record<string, unknown> }>, type: string, token?: string) =>
   moves.some((m) => m.type === type && (token === undefined || m.payload.token === token));
@@ -113,11 +117,12 @@ describe("the second levels of the expansions", () => {
   it("are defined where medium and hard know more than easy", () => {
     const m = Object.fromEntries(AiCapabilities.manifest().capabilities.map((c) => [c.id, c]));
     // a finer rating, or (the last five) the rating of level 1 and what the look-ahead leaves out
-    for (const id of ["tower", "shepherd", "dragon", "fairy", "donkey", "mage-witch", "little-buildings"]) {
+    for (const id of ["tower", "dragon", "fairy", "donkey", "mage-witch", "little-buildings"]) {
       expect(m[id]!.levels, id).toEqual([1, 2]);
       expect(m[id]!.players, id).toEqual({ easy: 1, medium: 2, hard: 2 });
     }
-    // level 2 measured worse (round 17): all play level 1
+    // level 2 measured worse (round 17; the shepherd round 24): all play level 1
+    expect(m.shepherd!.players).toEqual({ easy: 1, medium: 1, hard: 1 });
     expect(m["black-fairy"]!.levels).toEqual([1, 2]);
     expect(m["black-fairy"]!.players).toEqual({ easy: 1, medium: 1, hard: 1 });
     // a piece with nothing more to know has one level
@@ -133,6 +138,59 @@ describe("the second levels of the expansions", () => {
 
   it("The Princess & the Dragon at medium: plays its first sixty moves", opts, async () => {
     expect((await playAiGame("pd", ["medium", "medium"], 1, { maxMoves: 60, lookahead: false })).moves.length).toBe(60);
+  });
+
+  it("Under the Big Top at medium: the ringmaster is played, and not onto a field (round 26)", opts, async () => {
+    const game = await playAiGame("bigtop", ["medium", "medium"], 1, { maxMoves: 120, lookahead: false });
+    const placed = game.moves.filter((m) => m.type === "DEPLOY_MEEPLE" && String(m.payload.meepleId).includes("ringmaster"));
+    expect(placed.length).toBeGreaterThan(0);
+    for (const m of placed) expect((m.payload.pointer as { feature: string }).feature).not.toBe("Field");
+  });
+
+  it("gardens and hills at medium: the abbot plays level 2 (round 25) and the game goes on", opts, async () => {
+    const game = await playAiGame("abbothill", ["medium", "medium"], 1, { maxMoves: 80, lookahead: false });
+    expect(game.moves.length).toBe(80);
+    expect(game.moves.some((m) => m.type === "DEPLOY_MEEPLE" && String(m.payload.meepleId).includes("abbot"))).toBe(true);
+  });
+
+  it("Family Feud at medium: plays its first sixty moves (farmers level 3 rates fields like level 1)", opts, async () => {
+    expect((await playAiGame("families", ["medium", "medium"], 1, { maxMoves: 60, lookahead: false })).moves.length).toBe(60);
+  });
+
+  it("the phantom at medium goes second: in the turn's first placement only where no normal follower can go (round 23)", opts, async () => {
+    const before: GameState[] = [];
+    let last: GameState | null = null;
+    const game = await playAiGame("phantom", ["medium", "medium"], 7, {
+      maxMoves: 150,
+      lookahead: false,
+      onState: (s) => {
+        if (last !== null) before.push(last);
+        last = s;
+      },
+    });
+    let phantomFirst = 0;
+    let phantomSecond = 0;
+    game.moves.forEach((m, i) => {
+      if (m.type !== "DEPLOY_MEEPLE" || !String(m.payload.meepleId).includes("phantom")) return;
+      const state = before[i - 1];
+      if (state === undefined) return;
+      if (state.getPhase() instanceof PhantomPhase) {
+        phantomSecond++;
+        return;
+      }
+      phantomFirst++;
+      const ptr = m.payload.pointer as { position: [number, number]; location: string };
+      for (const a of state.getPlayerActions()!.getActions()) {
+        if (!(a instanceof MeepleAction) || (a.getMeepleType() as unknown) !== (SmallFollower as unknown)) continue;
+        for (const fp of a.getOptions()) {
+          const same = fp.getPosition().x === ptr.position[0] && fp.getPosition().y === ptr.position[1] &&
+            fp.getLocation()?.toString() === ptr.location;
+          expect(same).toBe(false);
+        }
+      }
+    });
+    expect(phantomSecond).toBeGreaterThan(0);
+    expect(phantomFirst + phantomSecond).toBeGreaterThan(0);
   });
 
   it("Bridges, Castles & Bazaars at medium: plays its first eighty moves", opts, async () => {

@@ -12,6 +12,9 @@ import { rangeFigureTerm } from "./RangeFigureAi.js";
  * level 1 - one rating (RangeFigureAi): on the board it is worth its 5 points with the odds that the
  *           missing neighbours come; in the supply what a good place pays later.
  * Easy, Medium and Hard play level 1.
+ * Tried and dropped (round 21): the Sněžník valued only until the last 4 / 2 turns (a rival's
+ *           Sněžník blocked at the end is not scored): Easy 50.0 % and 50.2 % of 400 games,
+ *           Sněžník points unchanged.
  */
 
 AiTuning.define({

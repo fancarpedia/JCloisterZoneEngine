@@ -21,7 +21,8 @@ import { AiTuning } from "./AiTuning.js";
  * Tried and dropped: a level 2 with the odds counted for each follower (a farmer stays, a
  * follower of an open feature goes home if it is completed before the next circus tile, by the
  * circus tiles left in the pack). 48.1 % of 80 games against level 1, 50.6 % at 0.7 of the
- * worth - no gain.
+ * worth - no gain. Round 26: acrobats next to the big top at 0.95 of the average token (they
+ * only leave when their pyramid is scored): 46.9 % of 400.
  */
 
 AiTuning.define({

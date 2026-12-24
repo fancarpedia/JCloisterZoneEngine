@@ -35,7 +35,11 @@ import { AiTuning } from "./AiTuning.js";
  *           Measured against level 2 deciding by the search (60 games each): growing up to the
  *           bag's break-even size 50.8 % and +2.2 points - as strong, without seeing the token;
  *           up to a quarter of it 41.7 %, half 46.7 %, twice 40.8 %.
- * Easy plays level 1, Medium and Hard play level 2.
+ * Easy, Medium and Hard play level 1 (round 24). Measured again with the fixed match tool
+ * (before round 23 a weight set for one side was played by both, so the 60-game numbers above
+ * were the AI against itself): level 2 against level 1, Medium judgement, Hills & Sheep, 400
+ * games each: 38.9 %; with the flock home at half the break-even size 46.6 %, a quarter 47.2 %,
+ * twice 32.0 % (150). Letting the search choose wins.
  */
 
 const SHEEP_CLS = SheepCapability as unknown as ClassToken<Capability<SheepCapabilityModel>>;
@@ -115,5 +119,5 @@ export const ShepherdAiCapability: AiCapability = {
     // the same rating; what level 2 adds is the flock's choice (flockChoice, asked by AiPlayer)
     2: { terms: [{ order: 180, name: "shepherd", rate: rateFlocks }] },
   },
-  players: { easy: 1, medium: 2, hard: 2 },
+  players: { easy: 1, medium: 1, hard: 1 },
 };

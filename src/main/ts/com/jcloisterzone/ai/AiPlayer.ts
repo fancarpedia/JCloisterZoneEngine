@@ -43,6 +43,7 @@ import { figureOptions } from "./capability/MageWitchAiCapability.js";
 import { donkeyOptions } from "./capability/DonkeyAiCapability.js";
 import { flockChoice } from "./capability/ShepherdAiCapability.js";
 import { portalOptions } from "./capability/PortalAiCapability.js";
+import { phantomOptions } from "./capability/PhantomAiCapability.js";
 import type { AiAssembly, AiLevel } from "./capability/AiCapabilities.js";
 import { AiCapabilities } from "./capability/index.js";
 
@@ -180,7 +181,8 @@ export abstract class AiPlayer {
       }
       // a follower through the magic portal: only the places worth rating
       if (action instanceof MeepleAction) {
-        return portalOptions(state, action)
+        const phantomLevel = this.getAssembly(state).levelOf("phantom");
+        return phantomOptions(state, action, portalOptions(state, action), phantomLevel)
           .toVector()
           .map((fp) => action.select(fp) as ReplayableMessage);
       }

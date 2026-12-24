@@ -17,33 +17,50 @@ import { AiTuning } from "./AiTuning.js";
  *           the AI sends spare followers to the acrobats late, and scores a full pyramid when
  *           the points it brings home beat the other moves. (A flat 4 points, and 1.5, tied the
  *           followers up early and lost: 39 % and 40 % of 40 games against playing without.)
- * Easy, Medium and Hard play level 1.
+ * level 2 - (round 26, from the players) an opponent's acrobat next to the big top is rated at its
+ *           full 5 points, which it gets sooner or later anyway. So scoring a full pyramid there
+ *           costs nothing by itself, and takes the points of the next token from the opponent (the
+ *           big top's rating: a share of the average token left, more while the 7 and the 5s are
+ *           still in). Medium judgement against level 1: 51.0 % of 400, +0.4; for every
+ *           opponent's acrobat at 4 points 50.5 % of 400.
+ * Easy plays level 1, Medium and Hard play level 2.
  */
 
 AiTuning.define({
   acrobatEarly: 0.3, // a follower on an acrobats space while the game is young
   acrobatLate: 4.5, // ...and at the end
   acrobatTurns: 6, // the last turns over which it rises
+  acrobatFoe: 5.0, // level 2: an opponent's acrobat next to the big top, at any time
 });
 
-function rateAcrobats(ctx: AiContext): number {
+function rateAcrobatsWith(ctx: AiContext, foe: number | null): number {
   // EXPERIMENT ONLY
   if (AiTuning.off.has("acrobats")) return 0.0;
   const late = 1 - ctx.timeFactor(AiTuning.tune.acrobatTurns!);
   const value = AiTuning.tune.acrobatEarly! + late * (AiTuning.tune.acrobatLate! - AiTuning.tune.acrobatEarly!);
+  const top = ctx.state.getNeutralFigures().getBigTopDeployment();
   let r = 0.0;
   for (const acrobats of ctx.state.getFeatures(Acrobats)) {
+    const pos = acrobats.getPlace().getPosition();
+    const nearTop = top !== null && Math.abs(pos.x - top.x) <= 1 && Math.abs(pos.y - top.y) <= 1;
     for (const meeple of acrobats.getMeeples(ctx.state)) {
       if (!(meeple instanceof Follower)) continue;
-      r += ctx.ptsforPlayer(meeple.getPlayer(), value);
+      const own = meeple.getPlayer().getIndex() === ctx.me.getIndex();
+      r += ctx.ptsforPlayer(meeple.getPlayer(), own || foe === null || !nearTop ? value : Math.max(foe, value));
     }
   }
   return r;
 }
 
+const rateAcrobats = (ctx: AiContext): number => rateAcrobatsWith(ctx, null);
+const rateAcrobatsMedium = (ctx: AiContext): number => rateAcrobatsWith(ctx, AiTuning.tune.acrobatFoe!);
+
 export const AcrobatsAiCapability: AiCapability = {
   id: "acrobats",
   elements: ["acrobats"],
-  levels: { 1: { terms: [{ order: 200, name: "acrobats", rate: rateAcrobats }] } },
-  players: { easy: 1, medium: 1, hard: 1 },
+  levels: {
+    1: { terms: [{ order: 200, name: "acrobats", rate: rateAcrobats }] },
+    2: { terms: [{ order: 200, name: "acrobats", rate: rateAcrobatsMedium }] },
+  },
+  players: { easy: 1, medium: 2, hard: 2 },
 };

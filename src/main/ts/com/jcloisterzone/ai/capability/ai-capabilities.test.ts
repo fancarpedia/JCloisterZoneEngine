@@ -78,16 +78,25 @@ describe("the level of a capability", () => {
 
   it("the registered levels: who has a second level, and who plays it", () => {
     const m = Object.fromEntries(AiCapabilities.manifest().capabilities.map((c) => [c.id, c]));
-    for (const id of ["core", "farmers", "builder", "traders", "tower", "dragon", "shepherd"]) {
+    // round 23: phantom level 2 (the phantom goes second); round 25: abbot level 2 (a good monastery
+    // rather than waiting for a garden); round 26: ringmaster off the fields, opponents' acrobats
+    // next to the big top
+    for (const id of ["core", "builder", "traders", "tower", "dragon", "phantom", "abbot", "ringmaster", "acrobats"]) {
       expect(m[id]!.levels, id).toEqual([1, 2]);
       expect(m[id]!.players, id).toEqual({ easy: 1, medium: 2, hard: 2 });
     }
+    // round 21: level 3 rates the fields like level 1 in Family Feud
+    expect(m.farmers!.levels).toEqual([1, 2, 3]);
+    expect(m.farmers!.players).toEqual({ easy: 1, medium: 3, hard: 3 });
+    // round 24: shepherd level 2 lost 38.9 % against level 1, every player plays level 1
+    expect(m.shepherd!.levels).toEqual([1, 2]);
+    expect(m.shepherd!.players).toEqual({ easy: 1, medium: 1, hard: 1 });
     expect(m.inn!.levels).toEqual([1]);
     expect(m.inn!.players).toEqual({ easy: 1, medium: 1, hard: 1 });
     const two = Object.keys(m).filter((id) => m[id]!.levels.length > 1).sort();
     expect(two).toEqual([
-      "abbey", "big-follower", "black-fairy", "builder", "church", "core", "donkey", "dragon", "fairy", "farmers",
-      "gold", "hill", "king", "little-buildings", "mage-witch", "monastery", "robber", "shepherd", "shrine", "tower", "traders",
+      "abbey", "abbot", "acrobats", "big-follower", "black-fairy", "builder", "church", "core", "donkey", "dragon", "fairy", "farmers",
+      "gold", "hill", "king", "little-buildings", "mage-witch", "monastery", "phantom", "ringmaster", "robber", "shepherd", "shrine", "tower", "traders",
       "vineyard", "watchtower",
     ]);
   });
@@ -122,7 +131,7 @@ describe("the support query", () => {
     expect(s.elements).toEqual([]);
     expect(s.capabilities).toEqual([
       { id: "core", level: 2 },
-      { id: "farmers", level: 2 },
+      { id: "farmers", level: 3 },
       { id: "big-follower", level: 2 },
       { id: "builder", level: 2 },
     ]);

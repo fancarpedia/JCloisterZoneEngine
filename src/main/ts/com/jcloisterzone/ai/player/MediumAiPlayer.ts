@@ -5,7 +5,7 @@ import { LookaheadAiPlayer, type LookaheadConfig } from "./LookaheadAiPlayer.js"
 
 // EXPERIMENT ONLY: other widths for scripts/ai-match.mjs; the defaults are MEDIUM_LOOKAHEAD
 AiTuning.define({
-  mediumChains: 6,
+  mediumChains: 4,
   mediumSamples: 5,
   mediumSpread: 1,
   mediumOwnTiles: 0,
@@ -14,7 +14,9 @@ AiTuning.define({
 
 /** The search widths of the Medium AI. */
 export const MEDIUM_LOOKAHEAD: LookaheadConfig = {
-  chains: 6,
+  // round 24: 4 chains (before 6) - against 6 chains 50.5 % of 400 (full play, basic), against
+  // Easy 73.8 % of 400 (6 chains 71.9 % on the same seeds), about 35 % less thinking a game
+  chains: 4,
   tileSamples: 5,
   opponentBeam: 3,
   opponentLevel: "easy",
@@ -25,7 +27,7 @@ export const MEDIUM_LOOKAHEAD: LookaheadConfig = {
 };
 
 /** The "Medium AI": the judgement of the AiCapabilities at the level each gives the medium
- *  player, plus a look at the opponent's answer ({@link LookaheadAiPlayer}): the best 6 chains
+ *  player, plus a look at the opponent's answer ({@link LookaheadAiPlayer}): the best 4 chains
  *  of the turn are tried with 5 next tiles spread evenly over the pack, the opponent answers the
  *  way the Easy AI would.
  *  (Before Easy / Medium / Hard this was the "Combo AI", ComboAiPlayer.)

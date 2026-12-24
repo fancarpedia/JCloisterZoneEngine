@@ -15,6 +15,11 @@ import { Worker, parentPort, workerData } from "node:worker_threads";
 import type { Engine, EngineHelpers } from "../com/jcloisterzone/engine/Engine.js";
 import type { SearchPlan, SearchRequest, TaskResult } from "../com/jcloisterzone/ai/player/ParallelSearch.js";
 
+/** The young generation of a helper thread, in MB (`JCZ_AI_YOUNG_MB`). The search makes short-lived
+ *  objects by the million: with V8's default a quarter of the time went to garbage collection.
+ *  256 MB: the same moves 18-20 % faster (round 24, Medium in the base game, 3 runs). */
+const AI_YOUNG_MB = /^\d+$/.test(process.env.JCZ_AI_YOUNG_MB ?? "") ? parseInt(process.env.JCZ_AI_YOUNG_MB!, 10) : 256;
+
 /** Most tries of one search, and most numbers of a plan's signature. */
 const MAX_TASKS = 512;
 const MAX_SIGNATURE = 64;
@@ -117,7 +122,10 @@ export class AiPool implements EngineHelpers {
       if (this.workers === null) {
         this.workers = [];
         for (let i = 0; i < this.threads; i++) {
-          const worker = new Worker(this.entry, { workerData: { jczAiHelper: true } });
+          const worker = new Worker(this.entry, {
+            workerData: { jczAiHelper: true },
+            resourceLimits: { maxYoungGenerationSizeMb: AI_YOUNG_MB },
+          });
           worker.on("error", (e) => this.giveUp("helper thread failed: " + (e instanceof Error ? e.message : String(e))));
           // the helpers never keep the process alive
           worker.unref();

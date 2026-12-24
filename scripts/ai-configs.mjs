@@ -107,6 +107,12 @@ export const CONFIGS = {
     sets: { "basic:2": 1 },
     elements: { "small-follower": 7, farmers: true, garden: true, abbot: 1 },
   },
+  // gardens and the abbot with the hills, which hide tiles under them (round 25)
+  abbothill: {
+    xmls: ["basic.xml", "hills_and_sheep.xml"],
+    sets: { "basic:2": 1, "hills-and-sheep:1": 1 },
+    elements: { "small-follower": 7, farmers: true, garden: true, abbot: 1, hill: true },
+  },
   phantom: {
     xmls: ["basic.xml"],
     sets: { "basic:1": 1 },
@@ -303,6 +309,28 @@ export const CONFIGS = {
     },
   },
 };
+
+/** Round 22: mixes of expansions - the configs above merged (tiles, sets and elements). */
+function mix(...names) {
+  const parts = names.map((n) => CONFIGS[n]);
+  const xmls = [...new Set(parts.flatMap((c) => c.xmls))];
+  const sets = Object.assign({}, ...parts.map((c) => c.sets));
+  const elements = Object.assign({}, ...parts.map((c) => c.elements));
+  const start = parts.find((c) => c.start)?.start;
+  return start ? { xmls, sets, elements, start } : { xmls, sets, elements };
+}
+Object.assign(CONFIGS, {
+  mixbb5: mix("inns", "tb", "pd", "tower", "am"),
+  mixitp: mix("inns", "tb", "pd"),
+  mixtowerpd: mix("tower", "pd"),
+  mixhsam: mix("hs", "am"),
+  mixkrbcb: mix("kr", "bcb"),
+  mixsmall: mix("mage", "little", "phantom", "blackfairy"),
+  mixbigtoppd: mix("bigtop", "pd"),
+  mixfamtb: mix("families", "tb"),
+  // round 23: a long game with the abbey (abbey timing by split games)
+  mixbigam: mix("inns", "tb", "am", "kr", "families"),
+});
 
 /** Small seeded PRNG (mulberry32), returns floats in [0, 1). */
 export function seeded(seed) {

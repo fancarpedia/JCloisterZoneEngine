@@ -10,6 +10,9 @@ import type { AiCapability } from "./AiCapabilities.js";
  * All three play level 1. Round 17 measured level 2 against level 1 (Medium, full play, Black
  * Fairy setup): 41.9 % and 41.3 % on two sets of 80 games - not searching where the opponent
  * moves the black fairy lets the player walk into it. Level 2 stays for measuring.
+ * Tried and dropped (round 21): a black fairy next to a follower costing its owner the points it
+ *           takes each turn: Easy 49.6 % of 400 games, with a weight on the turns left 46.8 % of
+ *           200 - both players already move it onto the other's followers.
  */
 export const BlackFairyAiCapability: AiCapability = {
   id: "black-fairy",

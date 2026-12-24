@@ -19,10 +19,22 @@ import { AiTuning } from "./AiTuning.js";
  *           tile of the pack fits there. So a city or road that runs into such a hole is not
  *           given up (and its follower not written off), and a range is not called blocked.
  * Easy plays level 1, Medium and Hard play level 2.
+ *
+ * Round 23 (players: "all the AIs place their abbeys after 30 tiles of 300"). In any hole the
+ * abbey is a monastery with all eight neighbours, so with a monk on it it scores 9 at once - with
+ * a keep value of 3 nearly every hole was worth it, the AI wanted the abbey at 85 % of its chances.
+ * Split games (scripts/abbey-split.mjs: at each chance one line places the abbey, the other keeps
+ * it and splits again; 240 two-player games, 1739 splits) showed that waiting a few turns costs
+ * nothing, that a placement earning 8 points or more gains 7-10 at the end, and one earning
+ * nothing loses about 5. The keep value is 15 now: the abbey waits for a hole worth more than the
+ * monastery alone (or the end of the game). Against keep 3, Medium 50.7 % of 400, Easy 51.2 % of 400; keep 8
+ * 52.1 %, keep 0 50.2 % of 200 - the timing does not change the strength, so it follows the players.
+ * Tried and dropped: a value for shutting a side of an open city or road an opponent leads
+ * (5: 40.0 % of 100, 10: 43.0 % of 50; in the split games it was worth 1.8 ± 3.5).
  */
 
 AiTuning.define({
-  abbeyKeep: 3.0, // an abbey in the supply: about what an ordinary turn earns
+  abbeyKeep: 15.0, // an abbey in the supply (was 3 before round 23: the same strength, see above)
   abbeyHole: 0.5, // level 2: the odds that a hole is filled while an abbey is left
 });
 
