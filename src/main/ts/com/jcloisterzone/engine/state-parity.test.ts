@@ -474,6 +474,8 @@ describe("GameState JSON parity (TS vs Java golden)", () => {
             if (pl.tokens?.ROBBER) delete pl.tokens.ROBBER.fp;
             // TS-only "potential final score" — Java emits no such field.
             delete pl.finalPoints;
+            // TS-only: the points the turn part still scores once confirmed
+            delete (pl as { turnPoints?: unknown }).turnPoints;
           }
         }
         // The TS engine enriches each "points" event entry with `meeples` (the scored

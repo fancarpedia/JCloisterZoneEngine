@@ -17,6 +17,11 @@ import { DragonCapability } from "../game/capability/DragonCapability.js";
 import { DragonMovePhase } from "../game/phase/DragonMovePhase.js";
 import { RussianPromosTrapPhase } from "../game/phase/RussianPromosTrapPhase.js";
 import { GameOverPhase } from "../game/phase/GameOverPhase.js";
+import { ScoringPhase } from "../game/phase/ScoringPhase.js";
+import { TilePhase } from "../game/phase/TilePhase.js";
+import { CleanUpTurnPhase } from "../game/phase/CleanUpTurnPhase.js";
+import { CleanUpTurnPartPhase } from "../game/phase/CleanUpTurnPartPhase.js";
+import type { Phase } from "../game/phase/Phase.js";
 import { FinalScoring } from "../reducers/FinalScoring.js";
 import { MoveDragonAction } from "../action/MoveDragonAction.js";
 import { Dragon } from "../figure/neutral/Dragon.js";
@@ -434,6 +439,11 @@ export class StateGsonBuilder {
         ? score
         : new FinalScoring().apply(state).getPlayers().getScore();
 
+    // TS-only: the points this turn part still scores once it is confirmed (the features its tile
+    // completed, with the followers placed on them now) — the client shows them as "+N" by the
+    // score beside the potential final score
+    const turnScore = this.turnScore(state);
+
     const out: unknown[] = [];
     for (let i = 0; i < count; i++) {
       const meeples: Record<string, [number, string]> = {};
@@ -445,11 +455,46 @@ export class StateGsonBuilder {
         tokens: this.playerTokens(state, tokenArr.get(i), i),
         meeples,
       };
+      // (also +0: scored for and against alike, e.g. a road and a Black Fairy)
+      if (turnScore !== null && (turnScore.score.get(i) !== score.get(i) || turnScore.scored.has(i))) {
+        player.turnPoints = turnScore.score.get(i) - score.get(i);
+      }
       if (prisoners !== null) player.captured = this.capturedFor(prisoners.get(i));
       if (turn !== null && turn === i) player.turn = true;
       out.push(player);
     }
     return out;
+  }
+
+  /**
+   * The scores once this turn part's scoring has run (ScoringPhase, a pure reducer over the
+   * immutable state: run on a throwaway copy, as the potential final score), while it is still to
+   * come: the tile of this turn part is placed (no TilePhase before it) and the scoring has not run
+   * yet (no clean-up before it). `scored`: the players it scores for (or against). null otherwise,
+   * or when it cannot be worked out.
+   */
+  private turnScore(state: GameState): { score: Arr<number>; scored: globalThis.Set<number> } | null {
+    const phase = state.getPhase() as Phase | null;
+    if (phase === null || phase instanceof TilePhase || phase instanceof ScoringPhase || phase instanceof GameOverPhase) return null;
+    let next = phase.getDefaultNext();
+    for (let steps = 0; next !== null && steps < 64; steps++) {
+      if (next instanceof TilePhase || next instanceof CleanUpTurnPartPhase || next instanceof CleanUpTurnPhase) return null;
+      if (next instanceof ScoringPhase) {
+        try {
+          const after = next.enter(state).getState();
+          const scored = new globalThis.Set<number>();
+          for (const ev of after.getEvents().toArray().slice(state.getEvents().toArray().length)) {
+            if (!(ev instanceof ScoreEvent)) continue;
+            for (const rp of ev.getPoints()) scored.add(rp.getPlayer().getIndex());
+          }
+          return { score: after.getPlayers().getScore(), scored };
+        } catch {
+          return null;
+        }
+      }
+      next = next.getDefaultNext();
+    }
+    return null;
   }
 
   /** { TOKEN_NAME: {count, [fp,size for KING/ROBBER]} } — port of serializePlayers tokens. */
