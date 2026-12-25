@@ -107,19 +107,22 @@ class InlineHelpers implements EngineHelpers {
   begin(request: SearchRequest): void {
     this.request = request;
   }
-  run(plan: SearchPlan): TaskResult[] {
+  run(plan: SearchPlan, tasks: number[], later: number[]): TaskResult[] {
+    // never a try twice, now or later
+    expect(new Set([...tasks, ...later]).size).toBe(tasks.length + later.length);
     const other = this.replica.planAiSearch(this.request!);
     expect(other).not.toBeNull();
     expect(other!.signature).toEqual(plan.signature);
     expect(other!.count).toBe(plan.count);
     this.searches++;
     const results: TaskResult[] = [];
-    for (let task = plan.count - 1; task >= 0; task--) {
-      if (task % 2 === 1) {
-        results[task] = other!.run(task);
+    for (let i = tasks.length - 1; i >= 0; i--) {
+      const task = tasks[i]!;
+      if (i % 2 === 1) {
+        results[i] = other!.run(task);
         this.shared++;
       } else {
-        results[task] = plan.run(task);
+        results[i] = plan.run(task);
       }
     }
     return results;

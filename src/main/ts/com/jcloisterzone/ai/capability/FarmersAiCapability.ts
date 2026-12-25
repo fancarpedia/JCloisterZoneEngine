@@ -172,9 +172,13 @@ function rateFieldsMedium(ctx: AiContext, r: number): number {
 
 function openPenaltyMedium(ctx: AiContext, pr: number, player: Player): number {
   if (AiTuning.off.has("open")) return openPenalty(ctx, pr, player);
-  const fieldCost = AiTuning.tune.fieldPenalty! * ctx.timeFactor(10);
-  pr -= fieldCost * OPEN_FIELD_PENALTY[Math.min(countFields(ctx, player), 8)]!;
-  return pr;
+  return pr - countFarmerCost(ctx, player, AiTuning.tune.fieldPenalty!);
+}
+
+/** What the farmers lying in the player's fields cost at the given weight, less the closer
+ *  the end is. */
+export function countFarmerCost(ctx: AiContext, player: Player, weight: number): number {
+  return weight * ctx.timeFactor(10) * OPEN_FIELD_PENALTY[Math.min(countFields(ctx, player), 8)]!;
 }
 
 const level2: AiCapabilityLevel = {

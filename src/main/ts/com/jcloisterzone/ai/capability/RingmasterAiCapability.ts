@@ -25,11 +25,15 @@ import { AiTuning } from "./AiTuning.js";
  *           monastery is scored. Medium likes fields and sent it there (13 points a game from the
  *           ringmaster, Easy 22). Medium judgement against level 1: 57.8 % and 55.0 % of 400 on two
  *           seed sets, +7 points a game; at 10 points 58.2 % of 400.
+ *           (round 29) and in the supply it is worth `ringmasterKeep` points, so it waits for a
+ *           place next to several circus and acrobats spaces. Medium judgement against level 2
+ *           without it: 57.3 % of 400, +6.6 points a game (57.3 %, +7.6 on fresh seeds); at 2 points 55.9 %, +5.7.
  * Easy plays level 1, Medium and Hard play level 2.
  */
 
 AiTuning.define({
   ringmasterField: 5.0, // level 2: points a ringmaster on a field costs while the game lasts
+  ringmasterKeep: 4.0, // level 2: points the ringmaster in the supply is worth while the game lasts
   ringmasterTurns: 12, // ... fully until this many turns are left
 });
 
@@ -53,6 +57,12 @@ function rateRingmaster(ctx: AiContext): number {
   for (const t of ctx.state.getDeployedMeeples()) {
     if (!(t._1 instanceof Ringmaster) || t._2.getFeature() !== (Field as never)) continue;
     r -= ctx.ptsforPlayer(t._1.getPlayer(), AiTuning.tune.ringmasterField! * time);
+  }
+  const keep = AiTuning.tune.ringmasterKeep!;
+  if (keep !== 0) {
+    for (const player of ctx.state.getPlayers().getPlayers()) {
+      if (player.getMeepleFromSupply(ctx.state, Ringmaster) !== null) r += ctx.ptsforPlayer(player, keep * time);
+    }
   }
   return r;
 }

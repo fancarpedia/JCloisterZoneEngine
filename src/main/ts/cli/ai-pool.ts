@@ -27,17 +27,24 @@ const MAX_SIGNATURE = 64;
 const STALL_MS = 120_000;
 
 // the shared control words
-const NEXT = 0; // next try to take
-const DONE = 1; // tries finished
-const COUNT = 2; // number of tries: -1 until the main thread has its plan, 0 = nothing to do
+const DONE = 0; // tries finished
+const COUNT = 1; // length of the list of tries given out (a new list for every round)
+const SIZE = 2; // number of tries in the main thread's plan: 0 until it has one
+const ENDED = 3; // 1: the search is over
+const SIGNAL = 4; // goes up with every new list and at the end: what waiting helpers watch
+const CONTROL_WORDS = 5;
 
-const PENDING = 0;
-const OK = 1;
-const FAILED = 2;
+const FREE = 0;
+const TAKEN = 1;
+const OK = 2;
+const FAILED = 3;
 
 interface Shared {
   control: Int32Array;
-  /** per try: who took it (helper number, -1 the main thread) and how it ended */
+  /** the tries given out, the most urgent first. A helper may read it while it is rewritten: a try
+   *  is taken once whatever it reads (see status), at worst one that is no longer needed */
+  order: Int32Array;
+  /** per try: who took it (helper number, -1 the main thread) and how far it is */
   owner: Int32Array;
   status: Int32Array;
   /** per try: value, random after */
@@ -48,11 +55,12 @@ interface Shared {
 
 function createShared(helpers: number): { buffers: SharedArrayBuffer[]; shared: Shared } {
   const buffers = [
-    new SharedArrayBuffer(4 * 4),
+    new SharedArrayBuffer(4 * CONTROL_WORDS),
     new SharedArrayBuffer(4 * MAX_TASKS),
     new SharedArrayBuffer(4 * MAX_TASKS),
     new SharedArrayBuffer(8 * 2 * MAX_TASKS),
     new SharedArrayBuffer(8 * (MAX_SIGNATURE + 1) * Math.max(1, helpers)),
+    new SharedArrayBuffer(4 * MAX_TASKS),
   ];
   return { buffers, shared: viewShared(buffers) };
 }
@@ -64,14 +72,17 @@ function viewShared(buffers: SharedArrayBuffer[]): Shared {
     status: new Int32Array(buffers[2]!),
     results: new Float64Array(buffers[3]!),
     signatures: new Float64Array(buffers[4]!),
+    order: new Int32Array(buffers[5]!),
   };
 }
 
-/** Takes tries until none is left; `who` is written beside each result. */
-function work(shared: Shared, count: number, who: number, run: (task: number) => TaskResult): void {
-  for (;;) {
-    const task = Atomics.add(shared.control, NEXT, 1);
-    if (task >= count) return;
+/** Works out the first try given out that nobody has taken yet; `who` is written beside the
+ *  result. false: there is none. */
+function workOne(shared: Shared, who: number, run: (task: number) => TaskResult): boolean {
+  const count = Atomics.load(shared.control, COUNT);
+  for (let i = 0; i < count; i++) {
+    const task = Atomics.load(shared.order, i);
+    if (Atomics.compareExchange(shared.status, task, FREE, TAKEN) !== FREE) continue;
     shared.owner[task] = who;
     try {
       const result = run(task);
@@ -83,7 +94,15 @@ function work(shared: Shared, count: number, who: number, run: (task: number) =>
     }
     Atomics.add(shared.control, DONE, 1);
     Atomics.notify(shared.control, DONE);
+    return true;
   }
+  return false;
+}
+
+/** Tells the waiting helpers that there is a new list, or that the search is over. */
+function signal(shared: Shared): void {
+  Atomics.add(shared.control, SIGNAL, 1);
+  Atomics.notify(shared.control, SIGNAL);
 }
 
 interface SearchMessage {
@@ -133,7 +152,6 @@ export class AiPool implements EngineHelpers {
         }
       }
       const { buffers, shared } = createShared(this.workers.length);
-      shared.control[COUNT] = -1;
       this.workers.forEach((w, helper) => {
         const message: SearchMessage = { lines: this.lines.slice(w.sent), request, buffers, helper };
         w.sent = this.lines.length;
@@ -148,24 +166,22 @@ export class AiPool implements EngineHelpers {
     }
   }
 
-  run(plan: SearchPlan): TaskResult[] {
+  run(plan: SearchPlan, tasks: number[], later: number[]): TaskResult[] {
     const shared = this.shared;
-    const local = (): TaskResult[] => {
-      const results: TaskResult[] = [];
-      for (let task = 0; task < plan.count; task++) results.push(plan.run(task));
-      return results;
-    };
+    const local = (): TaskResult[] => tasks.map((task) => plan.run(task));
     if (shared === null || plan.count > MAX_TASKS || plan.signature.length > MAX_SIGNATURE) return local();
 
-    // the helpers may start: they wait for the count
-    Atomics.store(shared.control, COUNT, plan.count);
-    Atomics.notify(shared.control, COUNT);
+    // the helpers may start: they wait for tries
+    [...tasks, ...later].forEach((task, i) => Atomics.store(shared.order, i, task));
+    Atomics.store(shared.control, SIZE, plan.count);
+    Atomics.store(shared.control, COUNT, tasks.length + later.length);
+    signal(shared);
     const own = this.verify ? local() : null;
-    if (own === null) work(shared, plan.count, -1, plan.run);
-    // wait for the tries the helpers took
     for (;;) {
       const done = Atomics.load(shared.control, DONE);
-      if (done >= plan.count) break;
+      if (tasks.every((task) => Atomics.load(shared.status, task) >= OK)) break;
+      // a try nobody has taken yet (perhaps one for later), or wait for those the helpers took
+      if (own === null && workOne(shared, -1, plan.run)) continue;
       if (Atomics.wait(shared.control, DONE, done, STALL_MS) === "timed-out") {
         this.giveUp("a helper thread did not answer");
         break;
@@ -187,19 +203,19 @@ export class AiPool implements EngineHelpers {
       return ok;
     };
     if (own !== null) {
-      for (let task = 0; task < plan.count; task++) {
+      for (const [i, task] of tasks.entries()) {
         const owner = shared.owner[task]!;
         if (Atomics.load(shared.status, task) !== OK || !helperAgrees(owner)) continue;
         const value = shared.results[2 * task]!;
         const random = shared.results[2 * task + 1]!;
-        if (value !== own[task]!.value || random !== own[task]!.random) {
-          this.log(`AI helper ${owner} differs in try ${task} of ${plan.count}: ${value} / ${random} for ${own[task]!.value} / ${own[task]!.random}`);
+        if (value !== own[i]!.value || random !== own[i]!.random) {
+          this.log(`AI helper ${owner} differs in try ${task} of ${plan.count}: ${value} / ${random} for ${own[i]!.value} / ${own[i]!.random}`);
         }
       }
       return own;
     }
     const results: TaskResult[] = [];
-    for (let task = 0; task < plan.count; task++) {
+    for (const task of tasks) {
       const status = Atomics.load(shared.status, task);
       const owner = shared.owner[task]!;
       if (status === OK && (owner < 0 || helperAgrees(owner))) {
@@ -216,8 +232,9 @@ export class AiPool implements EngineHelpers {
     const shared = this.shared;
     this.shared = null;
     if (shared === null) return;
-    // helpers still waiting for the count: nothing to do
-    if (Atomics.compareExchange(shared.control, COUNT, -1, 0) === -1) Atomics.notify(shared.control, COUNT);
+    // helpers still waiting for tries are let go
+    Atomics.store(shared.control, ENDED, 1);
+    signal(shared);
   }
 
   /** From now on the search runs on the main thread alone. */
@@ -253,11 +270,16 @@ export function runAiHelper(createEngine: () => Engine): void {
     const at = message.helper * (MAX_SIGNATURE + 1);
     for (let i = 0; i < plan.signature.length; i++) shared.signatures[at + 1 + i] = plan.signature[i]!;
     shared.signatures[at] = plan.signature.length;
-    // the main thread says how many tries there are once it has its own plan
-    while (Atomics.load(shared.control, COUNT) === -1) Atomics.wait(shared.control, COUNT, -1, 1000);
-    const count = Atomics.load(shared.control, COUNT);
-    if (count !== plan.count) return;
-    work(shared, count, message.helper, plan.run);
+    // the main thread gives the tries out once it has its own plan, round by round
+    for (;;) {
+      const seen = Atomics.load(shared.control, SIGNAL);
+      if (Atomics.load(shared.control, ENDED) === 1) return;
+      if (Atomics.load(shared.control, COUNT) > 0) {
+        if (Atomics.load(shared.control, SIZE) !== plan.count) return;
+        if (workOne(shared, message.helper, plan.run)) continue;
+      }
+      Atomics.wait(shared.control, SIGNAL, seen, 1000);
+    }
   });
 }
 

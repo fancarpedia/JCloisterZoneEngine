@@ -71,6 +71,12 @@ export interface AiCapabilityLevel {
     /** false: this move of the opponent is not worth searching. */
     keepOpponentOption?(state: GameState, msg: ReplayableMessage): boolean;
   };
+  /** For a look-ahead AI: the random the search ends a turn with, so that every move is judged
+   *  by the same luck (null: nothing of this capability is drawn there). */
+  turnEndRandom?(state: GameState): number | null;
+  /** For a look-ahead AI: the move `msg` rolls a die in the middle of the turn, and is judged by
+   *  the average of this many rolls, spread evenly (0: not a roll of this capability). */
+  averageRolls?(state: GameState, msg: ReplayableMessage): number;
 }
 
 export interface AiCapability {
@@ -159,6 +165,8 @@ export class AiAssembly {
   private readonly extensions = new Map<string, AiExtension[]>();
   private readonly optionSources: Array<(state: GameState, player: Player) => ReplayableMessage[]> = [];
   private readonly opponentFilters: Array<(state: GameState, msg: ReplayableMessage) => boolean> = [];
+  private readonly turnEndRandoms: Array<(state: GameState) => number | null> = [];
+  private readonly averageRollSources: Array<(state: GameState, msg: ReplayableMessage) => number> = [];
 
   constructor(level: AiLevel, parts: AiResolved[]) {
     this.level = level;
@@ -177,6 +185,8 @@ export class AiAssembly {
       if (def.options) this.optionSources.push(def.options.bind(def));
       const keep = def.lookahead?.keepOpponentOption;
       if (keep) this.opponentFilters.push(keep);
+      if (def.turnEndRandom) this.turnEndRandoms.push(def.turnEndRandom.bind(def));
+      if (def.averageRolls) this.averageRollSources.push(def.averageRolls.bind(def));
     }
     // a stable sort: terms of the same order keep the order of their capabilities
     this.terms = terms
@@ -218,6 +228,22 @@ export class AiAssembly {
   keepOpponentOption(state: GameState, msg: ReplayableMessage): boolean {
     for (const keep of this.opponentFilters) if (!keep(state, msg)) return false;
     return true;
+  }
+
+  /** The random a searched turn ends with (null: where the random stands). */
+  turnEndRandom(state: GameState): number | null {
+    for (const source of this.turnEndRandoms) {
+      const random = source(state);
+      if (random !== null) return random;
+    }
+    return null;
+  }
+
+  /** How many rolls the move `msg` is judged by (0: by the one the search rolls, if any). */
+  averageRolls(state: GameState, msg: ReplayableMessage): number {
+    let rolls = 0;
+    for (const source of this.averageRollSources) rolls = Math.max(rolls, source(state, msg));
+    return rolls;
   }
 }
 

@@ -42,9 +42,12 @@ export interface SearchPlan {
 export interface ParallelSearch {
   /** A search starts from the engine's current state: the helpers set it up too. */
   begin(request: SearchRequest): void;
-  /** Works out all tries of the plan, the caller's thread among the helpers. Returns the results
-   *  by try, each either from a helper whose plan had the same signature or from `plan.run`. */
-  run(plan: SearchPlan): TaskResult[];
+  /** Works out the tries `tasks` of the plan, the caller's thread among the helpers. Returns the
+   *  results in the order of `tasks`, each either from a helper whose plan had the same signature
+   *  or from `plan.run`. May be called again for the same plan with other tries (a search that
+   *  gives up some of its chains on the way); `later`: the tries it may ask for next, in this
+   *  order - for threads that would have nothing to do meanwhile. */
+  run(plan: SearchPlan, tasks: number[], later: number[]): TaskResult[];
   /** The search ends (also when it needed no tries): helpers still waiting are let go. */
   end(): void;
 }

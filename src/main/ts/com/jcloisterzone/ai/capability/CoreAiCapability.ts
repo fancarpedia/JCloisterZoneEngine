@@ -326,48 +326,60 @@ function mediumCompleteProbability(ctx: AiContext, completable: Completable): nu
   return prob;
 }
 
+/** What the player's open roads, cities and monasteries cost: too many at once and the followers
+ *  are stuck. As a loss (negative), at the given weight. */
+export function countOpenLoss(ctx: AiContext, player: Player, weight: number): number {
+  // near the end an open feature is no risk any more: it simply scores as it is
+  const risk = weight * (0.3 + 0.7 * ctx.timeFactor(8));
+  const idx = (n: number) => Math.min(n, 8);
+  const { roads, cities } = countOpen(ctx, player);
+  let cloisters = 0;
+  for (const monastic of ctx.monastics) {
+    if (!monastic.isOpen(ctx.state)) continue;
+    const owners = monastic.getOwners(ctx.state);
+    if (owners.size() !== 1) continue;
+    if (owners.head().getIndex() === player.getIndex()) cloisters += 1;
+  }
+  // summed in this order: another one rounds differently and can flip a tie between two moves
+  let pr = 0.0;
+  pr -= risk * OPEN_ROAD_PENALTY[idx(roads)]!;
+  pr -= risk * OPEN_CITY_PENALTY[idx(cities)]!;
+  pr -= risk * OPEN_CLOISTER_PENALTY[idx(cloisters)]!;
+  return pr;
+}
+
 function rateOpenFeaturesMedium(ctx: AiContext): number {
   if (AiTuning.off.has("open")) return rateOpenFeatures(ctx);
-  // near the end an open feature is no risk any more: it simply scores as it is
-  const risk = AiTuning.tune.risk! * (0.3 + 0.7 * ctx.timeFactor(8));
-  const idx = (n: number) => Math.min(n, 8);
   let r = 0.0;
   for (const player of ctx.state.getPlayers().getPlayers()) {
-    const { roads, cities } = countOpen(ctx, player);
-    let cloisters = 0;
-    for (const monastic of ctx.monastics) {
-      if (!monastic.isOpen(ctx.state)) continue;
-      const owners = monastic.getOwners(ctx.state);
-      if (owners.size() !== 1) continue;
-      if (owners.head().getIndex() === player.getIndex()) cloisters += 1;
-    }
-    let pr = 0.0;
-    pr -= risk * OPEN_ROAD_PENALTY[idx(roads)]!;
-    pr -= risk * OPEN_CITY_PENALTY[idx(cities)]!;
-    pr -= risk * OPEN_CLOISTER_PENALTY[idx(cloisters)]!;
-    pr = ctx.fold("open", pr, player);
+    const pr = ctx.fold("open", countOpenLoss(ctx, player, AiTuning.tune.risk!), player);
     r += ctx.ptsforPlayer(player, pr);
   }
   return r;
 }
 
+/** What the followers in the player's supply are worth at the given weight: an empty supply costs,
+ *  a full one is worth a little; nothing once the game is ending. */
+export function countSupplyValue(ctx: AiContext, player: Player, weight: number): number {
+  // what the n-th follower left in the supply is worth
+  const supplyValue = [-6.0, -2.5, -0.8];
+  let inSupply = 0;
+  let minis = 0;
+  for (const f of player.getFollowers(ctx.state).filter((x) => x.isInSupply(ctx.state))) {
+    // a Mini (power 0.5) is not a follower to count on
+    if ((f as object).constructor === MiniFollower) minis += 1;
+    else inSupply += 1;
+  }
+  let value = inSupply < supplyValue.length ? supplyValue[inSupply]! : 0.3 * (inSupply - supplyValue.length);
+  value += 0.08 * minis;
+  return weight * ctx.timeFactor(8) * value;
+}
+
 function rateMeeplesMedium(ctx: AiContext): number {
   if (AiTuning.off.has("meeples")) return rateMeeples(ctx);
-  // what the n-th follower left in the supply is worth; nothing once the game is ending
-  const supplyValue = [-6.0, -2.5, -0.8];
-  const time = ctx.timeFactor(8);
   let r = 0.0;
   for (const player of ctx.state.getPlayers().getPlayers()) {
-    let inSupply = 0;
-    let minis = 0;
-    for (const f of player.getFollowers(ctx.state).filter((x) => x.isInSupply(ctx.state))) {
-      // a Mini (power 0.5) is not a follower to count on
-      if ((f as object).constructor === MiniFollower) minis += 1;
-      else inSupply += 1;
-    }
-    let value = inSupply < supplyValue.length ? supplyValue[inSupply]! : 0.3 * (inSupply - supplyValue.length);
-    value += 0.08 * minis;
-    r += ctx.ptsforPlayer(player, AiTuning.tune.supply! * time * value);
+    r += ctx.ptsforPlayer(player, countSupplyValue(ctx, player, AiTuning.tune.supply!));
   }
   return r;
 }

@@ -147,6 +147,14 @@ describe("the second levels of the expansions", () => {
     for (const m of placed) expect((m.payload.pointer as { feature: string }).feature).not.toBe("Field");
   });
 
+  it("the Courier at medium: hardly a farmer while the game is young (round 28)", opts, async () => {
+    const game = await playAiGame("courier", ["medium", "medium"], 2, { maxMoves: 120, lookahead: false });
+    const placed = game.moves.filter((m) => m.type === "DEPLOY_MEEPLE");
+    const farmers = placed.filter((m) => (m.payload.pointer as { feature: string }).feature === "Field");
+    expect(placed.length).toBeGreaterThan(10);
+    expect(farmers.length).toBeLessThanOrEqual(1); // at level 1: 4 of 28
+  });
+
   it("gardens and hills at medium: the abbot plays level 2 (round 25) and the game goes on", opts, async () => {
     const game = await playAiGame("abbothill", ["medium", "medium"], 1, { maxMoves: 80, lookahead: false });
     expect(game.moves.length).toBe(80);

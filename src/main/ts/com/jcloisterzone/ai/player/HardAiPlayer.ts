@@ -15,6 +15,7 @@ AiTuning.define({
   hardWorstOf: 1, // over 1: the opponent's answer is the worst for Hard among its best this many
   hardEndKinds: 0, // over 0: with at most this many kinds of tile left, every kind is tried
   hardOwnTiles: 5, // after the opponent's answer, the own next turn with this many tiles (0: not looked at)
+  hardDrop: 3, // a chain this many points behind, added up over the tiles tried, is given up (0: never)
 });
 
 /** The "Hard AI": the judgement of the AiCapabilities at the level each gives the hard player,
@@ -23,6 +24,9 @@ AiTuning.define({
  *  answers by the ranking of the Medium AI, and then Hard's own next turn is tried with 5 tiles,
  *  each played by its best move. A chain is worth what Hard can do after the answer, not only
  *  where the answer leaves it. (Before Easy / Medium / Hard: the "Advanced AI".)
+ *  The next tiles are tried one after the other, and a chain that is clearly behind the best one
+ *  gets no more of them (`hardDrop`, round 31: 38 % less thinking, 53.1 % of 80 against Hard
+ *  without it in the base game, seats swapped).
  *
  *  Measured with scripts/ai-match.mjs (basic game with farmers, 2 players, seats swapped, 40
  *  games each): 67.5% against Medium (+8.5 points a game). About 9x the thinking time of
@@ -74,5 +78,6 @@ function hardLookahead(): LookaheadConfig {
     ownTiles: t.hardOwnTiles!,
     opponentWorstOf: t.hardWorstOf!,
     endKinds: t.hardEndKinds!,
+    dropBehind: t.hardDrop!,
   };
 }

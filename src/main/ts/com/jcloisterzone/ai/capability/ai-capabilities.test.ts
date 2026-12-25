@@ -80,8 +80,9 @@ describe("the level of a capability", () => {
     const m = Object.fromEntries(AiCapabilities.manifest().capabilities.map((c) => [c.id, c]));
     // round 23: phantom level 2 (the phantom goes second); round 25: abbot level 2 (a good monastery
     // rather than waiting for a garden); round 26: ringmaster off the fields, opponents' acrobats
-    // next to the big top
-    for (const id of ["core", "builder", "traders", "tower", "dragon", "phantom", "abbot", "ringmaster", "acrobats"]) {
+    // next to the big top; round 28: followers are worth more with the courier;
+    // round 29: every move is judged by the average animal token
+    for (const id of ["core", "builder", "traders", "tower", "dragon", "phantom", "abbot", "ringmaster", "acrobats", "courier", "big-top"]) {
       expect(m[id]!.levels, id).toEqual([1, 2]);
       expect(m[id]!.players, id).toEqual({ easy: 1, medium: 2, hard: 2 });
     }
@@ -95,9 +96,11 @@ describe("the level of a capability", () => {
     expect(m.inn!.players).toEqual({ easy: 1, medium: 1, hard: 1 });
     const two = Object.keys(m).filter((id) => m[id]!.levels.length > 1).sort();
     expect(two).toEqual([
-      "abbey", "abbot", "acrobats", "big-follower", "black-fairy", "builder", "church", "core", "donkey", "dragon", "fairy", "farmers",
-      "gold", "hill", "king", "little-buildings", "mage-witch", "monastery", "phantom", "ringmaster", "robber", "shepherd", "shrine", "tower", "traders",
-      "vineyard", "watchtower",
+      "abbey", "abbot", "acrobats", "big-follower", "big-top", "black-fairy", "builder", "church",
+      "core", "courier", "donkey", "dragon", "fairy", "farmers", "flier", "gamblersluck", "gold",
+      "hill", "king", "little-buildings", "mage-witch", "meteorite", "monastery", "phantom",
+      "ringmaster", "robber", "royal-privileges", "shepherd", "shrine", "tower", "traders", "vineyard",
+      "watchtower",
     ]);
   });
 });

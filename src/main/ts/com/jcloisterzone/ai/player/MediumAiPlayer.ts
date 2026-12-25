@@ -9,6 +9,7 @@ AiTuning.define({
   mediumSamples: 5,
   mediumSpread: 1,
   mediumOwnTiles: 0,
+  mediumDrop: 5, // a chain this many points behind, added up over the tiles tried, is given up (0: never)
   mediumEndKinds: 0, // over 0: with at most this many kinds of tile left, every kind is tried
 });
 
@@ -30,6 +31,8 @@ export const MEDIUM_LOOKAHEAD: LookaheadConfig = {
  *  player, plus a look at the opponent's answer ({@link LookaheadAiPlayer}): the best 4 chains
  *  of the turn are tried with 5 next tiles spread evenly over the pack, the opponent answers the
  *  way the Easy AI would.
+ *  A chain clearly behind the best one gets no more tiles (`mediumDrop`, round 32: 18 % less
+ *  thinking, 52.5 % of 200 against Medium without it in the base game).
  *  (Before Easy / Medium / Hard this was the "Combo AI", ComboAiPlayer.)
  *
  *  Measured with scripts/ai-match.mjs (basic game with farmers, 2 players, 80 games, seats
@@ -50,6 +53,7 @@ export class MediumAiPlayer extends LookaheadAiPlayer {
       spreadSamples: t.mediumSpread! >= 1,
       ownTiles: t.mediumOwnTiles!,
       endKinds: t.mediumEndKinds!,
+      dropBehind: t.mediumDrop!,
     };
   }
 }

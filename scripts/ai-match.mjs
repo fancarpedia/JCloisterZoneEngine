@@ -136,7 +136,9 @@ async function playGames(job) {
       }
     }
     results.push({ seed, swap, levels, score, time, sources });
-    parentPort?.postMessage({ progress: 1 });
+    const best = [-Infinity, -Infinity];
+    score.forEach((pts, i) => (best[(i + (swap ? 1 : 0)) % 2] = Math.max(best[(i + (swap ? 1 : 0)) % 2], pts)));
+    parentPort?.postMessage({ progress: 1, ahead: best[0] - best[1] });
   }
   return results;
 }
@@ -181,12 +183,12 @@ if (!isMainThread) {
   const chunks = Array.from({ length: workers }, () => []);
   all.forEach((g, i) => chunks[i % workers].push(g));
   const t0 = performance.now();
-  let done = 0;
+  let done = 0, rate = 0, ahead = 0;
   const progress = () => {
     const s = (performance.now() - t0) / 1000;
     const eta = done > 0 ? (s / done) * (all.length - done) : NaN;
     process.stderr.write(
-      `\r${done}/${all.length} games, ${s.toFixed(0)}s` + (done > 0 ? `, ~${eta.toFixed(0)}s left` : "") + "   ",
+      `\r${done}/${all.length} games, ${s.toFixed(0)}s` + (done > 0 ? `, ~${eta.toFixed(0)}s left, so far ${((100 * rate) / done).toFixed(1)}% ${(ahead / done).toFixed(1)}` : "") + "   ",
     );
   };
   const parts = await Promise.all(
@@ -203,6 +205,8 @@ if (!isMainThread) {
             w.on("message", (m) => {
               if (m.progress) {
                 done += m.progress;
+                rate += m.ahead > 0 ? 1 : m.ahead === 0 ? 0.5 : 0;
+                ahead += m.ahead;
                 progress();
               } else res(m.results);
             });
