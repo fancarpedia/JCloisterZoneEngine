@@ -1,20 +1,21 @@
 import { type Map as VMap } from "../../../../io/vavr/Map.js";
-import { Tuple2 } from "../../../../io/vavr/Tuple.js";
+import type { Set } from "../../../../io/vavr/Set.js";
+import type { GameState } from "../../game/state/GameState.js";
 import { Edge } from "../../board/Edge.js";
 import { Location } from "../../board/Location.js";
 import { Position } from "../../board/Position.js";
 import { Rotation } from "../../board/Rotation.js";
 import { City } from "../../feature/City.js";
-import { type Completable, isInstanceOfCompletable } from "../../feature/Completable.js";
+import type { Completable } from "../../feature/Completable.js";
 import { CompletableFeature } from "../../feature/CompletableFeature.js";
 import { MonasticFeature } from "../../feature/MonasticFeature.js";
 import { Road } from "../../feature/Road.js";
 import { MiniFollower } from "../../figure/MiniFollower.js";
 import { SmallFollower } from "../../figure/SmallFollower.js";
 import type { Player } from "../../Player.js";
-import { CompletableRanking } from "../player/CompletableRanking.js";
+import type { CompletableRanking } from "../player/CompletableRanking.js";
 import type { AiCapability, AiCapabilityLevel, AiTerm } from "./AiCapabilities.js";
-import type { AiContext } from "./AiContext.js";
+import { type AiContext, edgeKey } from "./AiContext.js";
 import { AiTuning } from "./AiTuning.js";
 
 /**
@@ -89,36 +90,29 @@ function ratePoints(ctx: AiContext): number {
   return r;
 }
 
-/** Every completable feature: what it promises its owners, and a penalty for followers on
- *  features that will hardly be completed. Other capabilities add to the same sum at
- *  "features" (the farmers: their fields). */
+/** Every completable feature with a figure: what it promises its owners, and a penalty for
+ *  followers on features that will hardly be completed (a feature without a figure adds nothing).
+ *  Other capabilities add to the same sum at "features" (the farmers: their fields). */
 function rateUnfinishedFeatures(ctx: AiContext): number {
   let r = 0.0;
-  for (const feature of ctx.state.getFeatures()) {
-    if (!isInstanceOfCompletable(feature)) continue;
-    const completable = feature as unknown as Completable;
-    const cr = new CompletableRanking(ctx.state, completable);
-    if (ctx.ownersByScoring) cr.setOwners(completable.getOwners(ctx.state));
-    ctx.completables.set(completable as unknown as object, cr);
+  ctx.completables.open = true;
+  for (const feature of ctx.featuresWithFigures()) {
+    const cr = ctx.completables.get(feature);
+    if (cr === undefined) continue;
+    const completable = cr.getFeature();
+    if (completable instanceof CompletableFeature) ctx.occupiedCompletables.push(cr);
     let fr = 0.0;
-    if (completable instanceof CompletableFeature) {
-      const cf = completable as CompletableFeature<never>;
-      for (const edge of cf.getOpenEdges()) {
-        ctx.edges.put(edge, cr);
-      }
-      ctx.occupiedCompletables.push(cr);
-    }
-    const prob = ctx.completeProbability(completable);
-    cr.setProbability(prob);
-    let penalty: Tuple2<number, number> | null = null;
-    if (prob < 0.0001) penalty = new Tuple2(12.0, 3.0);
-    else if (prob < 0.2) penalty = new Tuple2(3.0, 0.75);
-    else if (prob < 0.55) penalty = new Tuple2(1.2, 0.3);
+    const prob = cr.getProbability();
+    let own = 0.0;
+    let others = 0.0;
+    if (prob < 0.0001) [own, others] = [12.0, 3.0];
+    else if (prob < 0.2) [own, others] = [3.0, 0.75];
+    else if (prob < 0.55) [own, others] = [1.2, 0.3];
 
-    if (ctx.remainingTurns > 7 && penalty !== null) {
+    if (ctx.remainingTurns > 7 && own > 0) {
       for (const follower of completable.getFollowers(ctx.state)) {
-        if (follower.getPlayer().getIndex() === ctx.me.getIndex()) fr -= penalty._1;
-        else fr += penalty._2;
+        if (follower.getPlayer().getIndex() === ctx.me.getIndex()) fr -= own;
+        else fr += others;
       }
     }
     const owners = cr.getOwners();
@@ -199,17 +193,10 @@ function getCombinedPowers(r1: CompletableRanking, r2: CompletableRanking): VMap
 
 function rateConnection(
   ctx: AiContext,
-  r1: CompletableRanking | null,
-  r2: CompletableRanking | null,
+  r1: CompletableRanking,
+  r2: CompletableRanking,
   prob: number,
 ): number {
-  if (
-    r1 === null ||
-    r2 === null ||
-    (r1.getFeature() as object).constructor !== (r2.getFeature() as object).constructor
-  ) {
-    return 0.0;
-  }
   if (r2.getOwnersPower() > r1.getOwnersPower()) {
     const tmp = r2;
     r2 = r1;
@@ -237,18 +224,72 @@ function rateConnection(
   return r;
 }
 
+type RoadOrCity = CompletableFeature<any>;
+/** The open edges of a board and what a tile could join there. */
+interface BoardEdges {
+  /** The road or city at every open edge, by the edge's number. */
+  readonly edges: Map<number, RoadOrCity>;
+  /** The pairs of features of the same kind on neighbouring sides of a free place, by the place;
+   *  each side with the next one clockwise (filled as asked for). */
+  readonly joins: Map<number, (readonly [RoadOrCity, RoadOrCity])[]>;
+}
+/** Kept by the board's (immutable) feature map: the same for every way of using the followers. */
+const OPEN_EDGES = new WeakMap<object, BoardEdges>();
+/** The numbers of a road's or city's open edges (features are immutable). */
+const EDGE_KEYS = new WeakMap<RoadOrCity, number[]>();
+const SIDES = Location.SIDES.toArray();
+/** For each side the next one clockwise. */
+const NEXT_SIDE = SIDES.map((side) => SIDES.indexOf(side.rotateCW(Rotation.R90)));
+
+function openEdges(state: GameState): BoardEdges {
+  const board = state.getFeatureMap();
+  let result = OPEN_EDGES.get(board);
+  if (result === undefined) {
+    const edges = new Map<number, RoadOrCity>();
+    for (const feature of state.getFeatures()) {
+      if (!(feature instanceof CompletableFeature)) continue;
+      let keys = EDGE_KEYS.get(feature);
+      if (keys === undefined) {
+        keys = (feature.getOpenEdges() as Set<Edge>).toArray().map(edgeKey);
+        EDGE_KEYS.set(feature, keys);
+      }
+      for (const key of keys) edges.set(key, feature);
+    }
+    result = { edges, joins: new Map() };
+    OPEN_EDGES.set(board, result);
+  }
+  return result;
+}
+
+function findJoins(board: BoardEdges, pos: Position): readonly (readonly [RoadOrCity, RoadOrCity])[] {
+  const id = (pos.x + 32768) * 65536 + (pos.y + 32768);
+  let joins = board.joins.get(id);
+  if (joins === undefined) {
+    joins = [];
+    const atSide = SIDES.map((side) => board.edges.get(edgeKey(new Edge(pos, side))));
+    for (let i = 0; i < atSide.length; i++) {
+      const f1 = atSide[i];
+      const f2 = atSide[NEXT_SIDE[i]!];
+      if (f1 !== undefined && f2 !== undefined && f1.constructor === f2.constructor) joins.push([f1, f2]);
+    }
+    board.joins.set(id, joins);
+  }
+  return joins;
+}
+
 /** Two features of the same kind that a likely tile would join: who wins, who loses. */
 function rateConnections(ctx: AiContext): number {
   let r = 0.0;
+  const withFigures = new globalThis.Set<object>(ctx.featuresWithFigures());
+  if (withFigures.size === 0) return r;
+  const board = openEdges(ctx.state);
+  const joinOdds = AiTuning.tune.joinOdds!;
   for (const pp of ctx.positionProbability) {
-    if (pp._2 < AiTuning.tune.joinOdds!) continue;
-    const pos = pp._1;
-    // each side with the next one clockwise; a side's feature is looked up once
-    const sides = Location.SIDES.toArray();
-    const rated: Array<CompletableRanking | null> = [];
-    for (const loc of sides) rated.push(ctx.edges.get(new Edge(pos, loc)));
-    for (let i = 0; i < sides.length; i++) {
-      r += rateConnection(ctx, rated[i]!, rated[sides.indexOf(sides[i]!.rotateCW(Rotation.R90))]!, pp._2);
+    if (pp._2 < joinOdds) continue;
+    for (const [f1, f2] of findJoins(board, pp._1)) {
+      // two features without owners: nobody wins or loses
+      if (!withFigures.has(f1) && !withFigures.has(f2)) continue;
+      r += rateConnection(ctx, ctx.completables.get(f1)!, ctx.completables.get(f2)!, pp._2);
     }
   }
   return r;
@@ -322,7 +363,6 @@ function mediumCompleteProbability(ctx: AiContext, completable: Completable): nu
   } else {
     prob = ctx.edgesProbability(completable);
   }
-  ctx.probabilities.set(completable as unknown as object, prob);
   return prob;
 }
 
@@ -389,6 +429,7 @@ const level2: AiCapabilityLevel = {
     ctx.opponentWeights = countOpponentWeights(ctx);
     ctx.closedShare = AiTuning.tune.closed!;
     ctx.completeProbability = (c) => mediumCompleteProbability(ctx, c);
+    ctx.knowsProbabilities = true;
   },
   terms: [
     { order: CoreOrder.points, name: "points", rate: ratePoints },

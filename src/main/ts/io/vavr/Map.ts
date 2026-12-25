@@ -1,4 +1,12 @@
-import { Valued, equals, hashCode, combineHash } from "./equality.js";
+import {
+  type Bucket,
+  SMALL_SIZE,
+  Valued,
+  addToBucket,
+  combineHash,
+  equals,
+  hashCode,
+} from "./equality.js";
 import { Option } from "./Option.js";
 import { Tuple2 } from "./Tuple.js";
 import { Seq, Comparator, __setGroupByImpl } from "./Seq.js";
@@ -10,7 +18,7 @@ export type Entry<K, V> = Tuple2<K, V>;
 /** Hash -> ascending entry positions. Shared by maps whose entries have the same keys at
  *  every indexed position; a map ignores positions at or past its own size. */
 interface HashIndex {
-  readonly buckets: globalThis.Map<number, number[]>;
+  readonly buckets: globalThis.Map<number, Bucket>;
   /** Number of leading positions indexed. */
   size: number;
 }
@@ -41,25 +49,32 @@ export abstract class Map<K, V> implements Iterable<Tuple2<K, V>>, Valued {
 
   private getIndex(): HashIndex {
     if (this.index === null) {
-      const buckets = new globalThis.Map<number, number[]>();
-      this.entries.forEach((e, i) => {
-        const h = hashCode(e._1);
-        const bucket = buckets.get(h);
-        if (bucket) bucket.push(i);
-        else buckets.set(h, [i]);
-      });
-      this.index = { buckets, size: this.entries.length };
+      const buckets = new globalThis.Map<number, Bucket>();
+      const entries = this.entries;
+      for (let i = 0; i < entries.length; i++) addToBucket(buckets, hashCode(entries[i]._1), i);
+      this.index = { buckets, size: entries.length };
     }
     return this.index;
   }
 
   private indexOfKey(key: K, h: number = hashCode(key)): number {
+    const entries = this.entries;
+    const n = entries.length;
+    if (n <= SMALL_SIZE && this.index === null) {
+      for (let i = 0; i < n; i++) {
+        const k = entries[i]._1;
+        if (k === key || (hashCode(k) === h && equals(k, key))) return i;
+      }
+      return -1;
+    }
     const bucket = this.getIndex().buckets.get(h);
-    if (!bucket) return -1;
-    const n = this.entries.length;
+    if (bucket === undefined) return -1;
+    if (typeof bucket === "number") {
+      return bucket < n && equals(entries[bucket]._1, key) ? bucket : -1;
+    }
     for (const i of bucket) {
       if (i >= n) break; // indexed by a longer map that shares the index
-      if (equals(this.entries[i]._1, key)) return i;
+      if (equals(entries[i]._1, key)) return i;
     }
     return -1;
   }
@@ -134,14 +149,35 @@ export abstract class Map<K, V> implements Iterable<Tuple2<K, V>>, Valued {
     // index in place, unless another map already extended it past this one's size (the
     // new map then builds its own lazily). A TreeMap insert in the middle shifts
     // positions, so its index is lazy too.
-    const index = this.getIndex();
     const last = arr.length - 1;
+    if (last < SMALL_SIZE && this.index === null) return result;
+    const index = this.getIndex();
     if (arr[last]._1 === key && index.size === last) {
-      const bucket = index.buckets.get(h);
-      if (bucket) bucket.push(last);
-      else index.buckets.set(h, [last]);
+      addToBucket(index.buckets, h, last);
       index.size++;
       result.index = index;
+    }
+    return result;
+  }
+
+  /** The same as a put() of each entry in turn, with one copy for all replaced values. */
+  putAll(entries: Iterable<Tuple2<K, V>>): Map<K, V> {
+    let result: Map<K, V> = this;
+    let arr: Tuple2<K, V>[] | null = null; // the entries of `result` while they are its own copy
+    for (const e of entries) {
+      const i = result.indexOfKey(e._1);
+      if (i < 0) {
+        result = result.put(e._1, e._2);
+        arr = null;
+      } else if (!equals(result.entries[i]._2, e._2)) {
+        if (arr === null) {
+          arr = result.entries.slice();
+          const replaced = this.rebuild(arr);
+          replaced.index = result.index;
+          result = replaced;
+        }
+        arr[i] = new Tuple2(e._1, e._2);
+      }
     }
     return result;
   }

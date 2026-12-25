@@ -111,7 +111,8 @@ function countFields(ctx: AiContext, player: Player): number {
 
 /** Adds to the running sum `r` of the core's features. */
 function rateFields(ctx: AiContext, r: number): number {
-  for (const field of ctx.state.getFeatures(Field)) {
+  for (const field of ctx.featuresWithFigures()) {
+    if (!(field instanceof Field)) continue;
     const sr = scoreField(ctx, field);
     for (const player of sr.getOwners()) {
       // own prospective farm points count FOR me, an opponent's AGAINST me (like every other
@@ -139,15 +140,11 @@ const level1: AiCapabilityLevel = {
 
 /** Points the field can still be expected to gain: its unfinished cities, by their odds. */
 function countFieldGrowth(ctx: AiContext, field: Field): number {
-  const seen: object[] = [];
   let growth = 0.0;
-  for (const fp of field.getAdjoiningCities()) {
-    const feature = ctx.state.getFeaturePartOf(fp.getPosition(), fp.getLocation()!);
+  for (const feature of field.getAdjoiningFeatures(ctx.state)) {
     if (!(feature instanceof City)) continue;
-    if (seen.includes(feature)) continue;
-    seen.push(feature);
     if (feature.isCompleted(ctx.state)) continue; // already in the field's points
-    const prob = ctx.probabilities.get(feature);
+    const prob = ctx.probabilityOf(feature);
     // half of the 3 points: the city has to be completed first, and may still be stolen
     growth += AiTuning.tune.fieldGrowth! * (prob === undefined ? 0.3 : prob);
   }
@@ -157,7 +154,8 @@ function countFieldGrowth(ctx: AiContext, field: Field): number {
 function rateFieldsMedium(ctx: AiContext, r: number): number {
   if (AiTuning.off.has("fields")) return rateFields(ctx, r);
   const growthTime = ctx.timeFactor(10);
-  for (const field of ctx.state.getFeatures(Field)) {
+  for (const field of ctx.featuresWithFigures()) {
+    if (!(field instanceof Field)) continue;
     const sr = scoreField(ctx, field);
     const owners = sr.getOwners();
     if (owners.isEmpty()) continue;

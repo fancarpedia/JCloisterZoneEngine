@@ -1,6 +1,5 @@
 import { HashMap, type Map as VMap } from "../../../io/vavr/Map.js";
 import { HashSet, type Set } from "../../../io/vavr/Set.js";
-import { LinkedHashMap } from "../../../io/vavr/Map.js";
 import { Stream } from "../../../io/vavr/SeqTypes.js";
 import { Tuple2, Tuple3 } from "../../../io/vavr/Tuple.js";
 import type { ClassToken } from "../../../lang/Class.js";
@@ -101,9 +100,8 @@ export class PlaceTile implements Reducer {
   }
 
   apply(state: GameState): GameState {
-    const placedTiles = state.getPlacedTiles();
     const placedTile = new PlacedTile(this.tile, this.pos, this.rot);
-    state = state.setPlacedTiles(placedTiles.put(this.pos, placedTile) as LinkedHashMap<Position, PlacedTile>);
+    state = state.addPlacedTile(this.pos, placedTile);
 
     this._state = state;
     this.fpUpdate = HashMap.empty<FeaturePointer, Feature>();

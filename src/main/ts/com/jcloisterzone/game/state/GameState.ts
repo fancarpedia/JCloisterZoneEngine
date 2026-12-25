@@ -339,12 +339,23 @@ export class GameState {
     return this.setFeatureMap(fn(this.featureMap));
   }
   updateFeatureMap(fpUpdate: VMap<FeaturePointer, Feature>): GameState {
+    // tile by tile, so that every map is copied once
+    const byTile = new globalThis.Map<number, Tuple2<FeaturePointer, Feature>[]>();
+    for (const t of fpUpdate) {
+      const pos = t._1.getPosition();
+      const key = (pos.x + 32768) * 65536 + (pos.y + 32768);
+      const onTile = byTile.get(key);
+      if (onTile === undefined) byTile.set(key, [t]);
+      else onTile.push(t);
+    }
     return this.mapFeatureMap((m) => {
-      for (const t of fpUpdate) {
-        const pos = t._1.getPosition();
-        m = m.put(pos, m.get(pos).getOrElse(HashMap.empty<FeaturePointer, Feature>()).put(t._1, t._2));
+      const tiles: Tuple2<Position, VMap<FeaturePointer, Feature>>[] = [];
+      for (const onTile of byTile.values()) {
+        const pos = onTile[0]!._1.getPosition();
+        const old = m.getOrNull(pos) ?? HashMap.empty<FeaturePointer, Feature>();
+        tiles.push(new Tuple2(pos, old.putAll(onTile)));
       }
-      return m;
+      return m.putAll(tiles);
     });
   }
   putFeature(fp: FeaturePointer, feature: Feature): GameState {
@@ -463,10 +474,11 @@ export class GameState {
       const t = placedTile.getInitialFeaturePartOf(l);
       if (t === null) return null;
       const fp = t._1.setPosition(a);
-      const tileMap = this.featureMap.get(a).getOrElse(HashMap.empty<FeaturePointer, Feature>());
-      let f = tileMap.get(fp).getOrNull();
+      const tileMap = this.featureMap.getOrNull(a);
+      if (tileMap === null) return null;
+      let f = tileMap.getOrNull(fp);
       if (f === null && fp.getFeature() === City) {
-        f = tileMap.get(fp.setFeature(Castle)).getOrNull();
+        f = tileMap.getOrNull(fp.setFeature(Castle));
       }
       return f;
     }
@@ -522,6 +534,41 @@ export class GameState {
       result = this.findAvailablePlacements();
       AVAILABLE_PLACEMENTS_OF.set(this.placedTiles, result);
     }
+    return result;
+  }
+  /** Puts a tile on a free place. The free places known for the board are carried over: only the
+   *  place itself and its neighbours change (in the order findAvailablePlacements gives). */
+  addPlacedTile(pos: Position, placedTile: PlacedTile): GameState {
+    const before = AVAILABLE_PLACEMENTS_OF.get(this.placedTiles);
+    const result = this.setPlacedTiles(
+      this.placedTiles.put(pos, placedTile) as LinkedHashMap<Position, PlacedTile>,
+    );
+    if (before === undefined || this.placedTiles.isEmpty() || this.placedTiles.containsKey(pos)) return result;
+    const fresh: (Position | null)[] = Position.ADJACENT.values()
+      .toArray()
+      .map((offset) => pos.add(offset));
+    const out: Tuple2<Position, EdgePattern>[] = [];
+    let known = false;
+    for (const t of before) {
+      const free = t._1;
+      const distance = Math.abs(free.x - pos.x) + Math.abs(free.y - pos.y);
+      if (distance === 0) {
+        known = true;
+      } else if (distance === 1) {
+        out.push(new Tuple2(free, result.getEdgePattern(free)));
+        const i = fresh.findIndex((p) => p !== null && p.x === free.x && p.y === free.y);
+        fresh[i] = null;
+      } else {
+        out.push(t);
+      }
+    }
+    if (!known) return result; // a tile away from the others
+    for (const p of fresh) {
+      if (p !== null && !result.placedTiles.containsKey(p)) {
+        out.push(new Tuple2(p, result.getEdgePattern(p)));
+      }
+    }
+    AVAILABLE_PLACEMENTS_OF.set(result.placedTiles, Stream.ofAll(out));
     return result;
   }
   private findAvailablePlacements(): Stream<Tuple2<Position, EdgePattern>> {

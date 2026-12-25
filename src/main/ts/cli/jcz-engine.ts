@@ -13,7 +13,8 @@
 // Modes (mirrors the jar):
 //   jcz-engine --version          → print version and exit
 //   jcz-engine --ai-capabilities  → print what the AI plays (the AiCapabilities manifest, JSON)
-//                                   and exit; released beside the bundle as ai-capabilities.json
+//                                   and exit; its elements and rules are released beside the
+//                                   bundle as ai-capabilities.json
 //   jcz-engine                    → stdin/stdout pipe (default; what `spawn` uses)
 //   jcz-engine -p <port>          → TCP socket server (matches SocketEngine)
 //

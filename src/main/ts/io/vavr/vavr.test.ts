@@ -323,3 +323,45 @@ describe("option & tuple", () => {
     expect(m.get(t2).get()).toBe("v");
   });
 });
+
+describe("shared indexes", () => {
+  const pos = (n: number) => new Pos(n % 5, Math.floor(n / 5));
+
+  it("sets that grow from the same set do not see each other's elements", () => {
+    // below, at and above the size from which a set has an index
+    for (const size of [0, 1, 3, 4, 5, 12]) {
+      const base = HashSet.ofAll(Array.from({ length: size }, (_, i) => pos(i)));
+      expect(base.contains(pos(99))).toBe(false);
+      const a = base.add(pos(20)).add(pos(21));
+      const b = base.add(pos(30)).addAll([pos(31), pos(31), pos(0)]);
+      expect(base.size()).toBe(size);
+      for (const n of [20, 21, 30, 31]) {
+        expect(base.contains(pos(n))).toBe(false);
+        expect(a.contains(pos(n))).toBe(n < 30);
+        expect(b.contains(pos(n))).toBe(n >= 30);
+      }
+      expect(a.size()).toBe(size + 2);
+      expect(b.size()).toBe(size + (size === 0 ? 3 : 2));
+      for (let i = 0; i < size; i++) expect(a.contains(pos(i)) && b.contains(pos(i))).toBe(true);
+      expect(base.addAll(base)).toBe(base);
+    }
+  });
+
+  it("putAll is the same as a put of each entry", () => {
+    for (const size of [0, 2, 4, 5, 12]) {
+      let base: VMap<Pos, number> = LinkedHashMap.empty<Pos, number>() as VMap<Pos, number>;
+      for (let i = 0; i < size; i++) base = base.put(pos(i), i);
+      const before = base.toArray().map((e) => e._2);
+      const entries = [1, 20, 0, 1, 21, 20, 3].map((n, i) => new Tuple2(pos(n), 100 + i));
+      let one = base;
+      for (const e of entries) one = one.put(e);
+      const all = base.putAll(entries);
+      expect(all.toArray().map((e) => [e._1.x, e._1.y, e._2])).toEqual(
+        one.toArray().map((e) => [e._1.x, e._1.y, e._2]),
+      );
+      for (const e of entries) expect(all.get(e._1).get()).toBe(one.get(e._1).get());
+      expect(base.toArray().map((e) => e._2)).toEqual(before);
+      expect(base.putAll(base)).toBe(base);
+    }
+  });
+});

@@ -1,7 +1,40 @@
-import { Valued, equals, hashCode } from "./equality.js";
+import { type Bucket, SMALL_SIZE, Valued, addToBucket, equals, hashCode } from "./equality.js";
 import { Option } from "./Option.js";
 import { Seq } from "./Seq.js";
 import { List, Vector } from "./SeqTypes.js";
+
+/** Hash -> ascending positions. Shared by sets whose elements are the same at every indexed
+ *  position; a set ignores positions at or past its own size (as the index of a Map). */
+interface HashIndex {
+  readonly buckets: globalThis.Map<number, Bucket>;
+  /** Number of leading positions indexed. */
+  size: number;
+}
+
+/** The position of the value among the first `n` items, or -1. */
+function findIn<T>(items: readonly T[], n: number, index: HashIndex | null, value: T, h: number): number {
+  if (index === null) {
+    for (let i = 0; i < n; i++) {
+      const v = items[i];
+      if (v === value || (hashCode(v) === h && equals(v, value))) return i;
+    }
+    return -1;
+  }
+  const bucket = index.buckets.get(h);
+  if (bucket === undefined) return -1;
+  if (typeof bucket === "number") return bucket < n && equals(items[bucket], value) ? bucket : -1;
+  for (const i of bucket) {
+    if (i >= n) break; // indexed by a longer set that shares the index
+    if (equals(items[i], value)) return i;
+  }
+  return -1;
+}
+
+function indexItems(items: readonly unknown[]): HashIndex {
+  const buckets = new globalThis.Map<number, Bucket>();
+  for (let i = 0; i < items.length; i++) addToBucket(buckets, hashCode(items[i]), i);
+  return { buckets, size: items.length };
+}
 
 /**
  * Persistent set with value-equality elements. Insertion-ordered (Vavr HashSet
@@ -9,7 +42,7 @@ import { List, Vector } from "./SeqTypes.js";
  */
 export abstract class Set<T> implements Iterable<T>, Valued {
   protected readonly items: readonly T[];
-  private index: globalThis.Map<number, number[]> | null = null;
+  private index: HashIndex | null = null;
 
   constructor(items: readonly T[]) {
     this.items = items;
@@ -18,25 +51,14 @@ export abstract class Set<T> implements Iterable<T>, Valued {
   protected abstract rebuild(items: readonly T[]): Set<T>;
   abstract get stringName(): string;
 
-  private getIndex(): globalThis.Map<number, number[]> {
-    if (this.index === null) {
-      const idx = new globalThis.Map<number, number[]>();
-      this.items.forEach((v, i) => {
-        const h = hashCode(v);
-        const bucket = idx.get(h);
-        if (bucket) bucket.push(i);
-        else idx.set(h, [i]);
-      });
-      this.index = idx;
-    }
+  /** The index, or null for a small set that has none: it is searched one by one. */
+  private getIndex(): HashIndex | null {
+    if (this.index === null && this.items.length > SMALL_SIZE) this.index = indexItems(this.items);
     return this.index;
   }
 
   private indexOf(value: T): number {
-    const bucket = this.getIndex().get(hashCode(value));
-    if (!bucket) return -1;
-    for (const i of bucket) if (equals(this.items[i], value)) return i;
-    return -1;
+    return findIn(this.items, this.items.length, this.getIndex(), value, hashCode(value));
   }
 
   size(): number {
@@ -58,27 +80,31 @@ export abstract class Set<T> implements Iterable<T>, Valued {
   add(value: T): Set<T> {
     return this.addAll([value]);
   }
-  /** One pass with a single mutable copy of the hash index for the whole batch; the new
-   *  set keeps that index. Bucket arrays are shared with this set, so they are copied on
-   *  write. Returns `this` when nothing is added. */
+  /** One pass with a single mutable copy of the items for the whole batch. Added elements keep
+   *  the other positions, so the new set extends this set's index in place, unless another set
+   *  already extended it (the new set then gets its own). Returns `this` when nothing is added. */
   addAll(values: Iterable<T>): Set<T> {
-    const baseIndex = this.getIndex();
-    let items: T[] | null = null;
-    let index: globalThis.Map<number, number[]> | null = null;
+    let items: readonly T[] = this.items;
+    let index = this.getIndex();
+    let added: T[] | null = null;
     for (const v of values) {
       const h = hashCode(v);
-      const arr = items ?? this.items;
-      const bucket = (index ?? baseIndex).get(h);
-      if (bucket && bucket.some((i) => equals(arr[i], v))) continue;
-      if (items === null || index === null) {
-        items = this.items.slice();
-        index = new globalThis.Map(baseIndex);
+      if (findIn(items, items.length, index, v, h) >= 0) continue;
+      if (added === null) {
+        added = this.items.slice();
+        items = added;
+        if (index !== null && index.size !== added.length) index = indexItems(added);
       }
-      index.set(h, bucket ? [...bucket, items.length] : [items.length]);
-      items.push(v);
+      added.push(v);
+      if (index !== null) {
+        addToBucket(index.buckets, h, added.length - 1);
+        index.size++;
+      } else if (added.length > SMALL_SIZE) {
+        index = indexItems(added);
+      }
     }
-    if (items === null) return this;
-    const result = this.rebuild(items);
+    if (added === null) return this;
+    const result = this.rebuild(added);
     result.index = index;
     return result;
   }

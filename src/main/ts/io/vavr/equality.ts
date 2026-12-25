@@ -109,3 +109,18 @@ export function combineHash(...parts: number[]): number {
   }
   return h;
 }
+
+/** The positions of the elements with one hash: a bare number while there is only one (nearly
+ *  always), so that an index needs no array for each element. */
+export type Bucket = number | number[];
+
+/** Adds position `i` to the bucket of hash `h`. */
+export function addToBucket(buckets: globalThis.Map<number, Bucket>, h: number, i: number): void {
+  const bucket = buckets.get(h);
+  if (bucket === undefined) buckets.set(h, i);
+  else if (typeof bucket === "number") buckets.set(h, [bucket, i]);
+  else bucket.push(i);
+}
+
+/** Collections up to this size are searched one by one, without an index. */
+export const SMALL_SIZE = 4;

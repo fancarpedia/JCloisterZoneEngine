@@ -30,6 +30,9 @@ import { BardsLuteCapability } from "../game/capability/BardsLuteCapability.js";
 
 type ModMap = VMap<FeatureModifier<unknown>, unknown>;
 
+/** The features next to each field, by the board they were found on ({@link Field.getAdjoiningFeatures}). */
+const ADJOINING_FEATURES = new WeakMap<object, globalThis.Map<Field, readonly (Feature | null)[]>>();
+
 /** A field feature (scores adjoining completed cities). */
 export class Field extends ScoreableTileFeature implements MultiTileFeature, ModifiedFeature {
   static readonly simpleName = "Field";
@@ -197,6 +200,27 @@ export class Field extends ScoreableTileFeature implements MultiTileFeature, Mod
     return out;
   }
 
+  /** The features the adjoining cities' pointers lead to, each once, in the order of the
+   *  pointers. Kept by the (immutable) feature map: the same for all uses of the followers. */
+  getAdjoiningFeatures(state: GameState): readonly (Feature | null)[] {
+    const board = state.getFeatureMap();
+    let byField = ADJOINING_FEATURES.get(board);
+    if (byField === undefined) {
+      byField = new globalThis.Map();
+      ADJOINING_FEATURES.set(board, byField);
+    }
+    let result = byField.get(this);
+    if (result === undefined) {
+      const features = new globalThis.Set<Feature | null>();
+      for (const fp of this.adjoiningCities) {
+        features.add(state.getFeaturePartOf(fp.getPosition(), fp.getLocation()!));
+      }
+      result = [...features];
+      byField.set(this, result);
+    }
+    return result;
+  }
+
   private getCityPoints(
     state: GameState,
     exprName: string,
@@ -209,11 +233,7 @@ export class Field extends ScoreableTileFeature implements MultiTileFeature, Mod
 
     // can't use getFeature because pointer can reference a city now converted to a castle
     // (each feature once: a feature is one object for all its places)
-    const features = new globalThis.Set<Feature | null>();
-    for (const fp of this.adjoiningCities) {
-      features.add(state.getFeaturePartOf(fp.getPosition(), fp.getLocation()!));
-    }
-    for (const feature of features) {
+    for (const feature of this.getAdjoiningFeatures(state)) {
       if (feature instanceof Castle) {
         castleCount++;
       } else if (feature instanceof City) {

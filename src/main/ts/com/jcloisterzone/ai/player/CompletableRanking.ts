@@ -19,11 +19,13 @@ export class CompletableRanking {
   private ownersPower: number | undefined = undefined;
   private powers: VMap<Player, number> | undefined = undefined;
   /** probability to complete the feature */
-  private probability = 0;
+  private probability: number | undefined = undefined;
+  private readonly countProbability: (feature: Completable) => number;
 
-  constructor(state: GameState, feature: Completable) {
+  constructor(state: GameState, feature: Completable, countProbability: (feature: Completable) => number) {
     this.state = state;
     this.feature = feature;
+    this.countProbability = countProbability;
   }
 
   /** The powers on the feature as the engine counts them, and the owners by them. */
@@ -68,10 +70,8 @@ export class CompletableRanking {
     return this.incompletePoints;
   }
   getProbability(): number {
+    if (this.probability === undefined) this.probability = this.countProbability(this.feature);
     return this.probability;
-  }
-  setProbability(probability: number): void {
-    this.probability = probability;
   }
   getOwners(): Set<Player> {
     if (this.owners === undefined) this.readPowers();

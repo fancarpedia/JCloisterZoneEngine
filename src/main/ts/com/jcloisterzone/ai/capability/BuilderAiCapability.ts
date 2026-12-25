@@ -27,7 +27,7 @@ function rateBuilders(ctx: AiContext): number {
     if (!(feature instanceof CompletableFeature)) continue;
     const openEdges = (feature as CompletableFeature<never>).getOpenEdges().size();
     if (openEdges === 0) continue;
-    const prob = ctx.probabilities.get(feature);
+    const prob = ctx.probabilityOf(feature);
     // a feature nobody can extend any more keeps the builder for nothing
     const alive = prob !== undefined && prob < 0.0001 ? 0.2 : 1.0;
     // kept small on purpose: a bigger value made the AI leave its features open just to keep
