@@ -74,7 +74,7 @@ describe("windmill, Děčínský Sněžník and the volcano", () => {
     expect(offered(s, "DecinskySneznik")).toBe(true);
   });
 
-  it("the volcano tile gets figures later: a follower through a Magic Portal the next turn", () => {
+  it("no follower on the volcano tile the next turn either, through a Magic Portal: the dragon stands there (owner's ruling 2026-12-27)", () => {
     const game = start("DG/F.v", "DG/RRR.g");
     const s1 = game.placeFirst("DG/F.v");
     expect(offered(s1, "SmallFollower")).toBe(false); // nothing on the volcano tile just placed
@@ -88,6 +88,6 @@ describe("windmill, Děčínský Sněžník and the volcano", () => {
           (o) => o.position[0] === volcano[0] && o.position[1] === volcano[1],
         ),
     );
-    expect(onVolcano).toBe(true);
+    expect(onVolcano).toBe(false);
   });
 });
