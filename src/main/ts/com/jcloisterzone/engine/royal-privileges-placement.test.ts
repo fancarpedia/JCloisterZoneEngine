@@ -304,6 +304,51 @@ describe("Royal Privileges — what the placement sets off comes after the revea
   });
 });
 
+describe("Royal Privileges — a meteorite removes the face-down tokens in its range", () => {
+  // the token at (-2,1) lies two spots south of the crater tile at (-2,-1): only the major impact
+  // (die 3) reaches it
+  const crater = { start: [L(-2, 0)], xmls: ["meteorites.xml"], elements: { meteorite: true } };
+  const impact = (random: number): Game => {
+    const g = tokenLaid([-2, 1], "meteorites/CFFC", crater);
+    g.place(-2, -1, "meteorites/CFFC");
+    g.send({ type: "TILE_CONFIRM", payload: { random }, player: 0 });
+    return g;
+  };
+  const removed = (g: Game): unknown[] => g.turnEvents().filter((e) => e.type === "token-removed");
+
+  it("in range: off the board, unscored, not shown as revealed", () => {
+    const g = impact(0.99);
+    expect(g.tokens().ROYAL_PRIVILEGE).toEqual([]);
+    expect((g.state.tokens as { ROYAL_PRIVILEGE_REVEALED: unknown[] }).ROYAL_PRIVILEGE_REVEALED).toEqual([]);
+    expect(removed(g)).toEqual([
+      {
+        type: "token-removed",
+        token: "ROYAL_PRIVILEGE",
+        count: 1,
+        forced: true,
+        from: [-2, 1],
+        cause: { type: "rule", name: "meteorite" },
+      },
+    ]);
+    expect(g.turnEvents().some(isReveal)).toBe(false);
+  });
+
+  it("a tile laid there later is laid on an empty spot: nothing to reveal", () => {
+    const g = impact(0.99);
+    g.pass();
+    g.commit();
+    g.place(-2, 1);
+    expect(g.tokens().ROYAL_PRIVILEGE_PENDING).toBeUndefined();
+    expect(g.tileAt(-2, 1)?.id).toBe("BA/L");
+  });
+
+  it("out of range: the token stays", () => {
+    const g = impact(0);
+    expect(g.tokens().ROYAL_PRIVILEGE).toEqual([[-2, 1]]);
+    expect(removed(g)).toEqual([]);
+  });
+});
+
 describe("Undo across a turn change (Royal Privileges)", () => {
   // Player 1's monks stand on the monasteries (0,0) and (2,0); their rings are complete but for
   // (1,0), which both share. Player 0 lays it: player 1 scores 18 in player 0's turn, crosses the

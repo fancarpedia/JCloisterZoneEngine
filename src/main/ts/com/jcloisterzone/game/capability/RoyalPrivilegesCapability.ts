@@ -3,7 +3,9 @@ import { Tuple2 } from "../../../../io/vavr/Tuple.js";
 import { JavaEnum } from "../../../../lang/JavaEnum.js";
 import { Position } from "../../board/Position.js";
 import type { BoardPointer } from "../../board/pointer/BoardPointer.js";
+import type { Set as VSet } from "../../../../io/vavr/Set.js";
 import { ExprItem } from "../../event/ExprItem.js";
+import { PlacementCause } from "../../event/PlacementCause.js";
 import { PlayEventMeta } from "../../event/PlayEvent.js";
 import { PointsExpression } from "../../event/PointsExpression.js";
 import { RoyalPrivilegesRedealtEvent, type RoyalPrivilegesRedealReason } from "../../event/RoyalPrivilegesRedealtEvent.js";
@@ -12,6 +14,7 @@ import { Follower } from "../../figure/Follower.js";
 import type { Player } from "../../Player.js";
 import type { RandomGenerator } from "../../random/RandomGenerator.js";
 import { AddPoints } from "../../reducers/AddPoints.js";
+import { TokenRemovedEvent } from "../../event/TokenRemovedEvent.js";
 import { TilePlacementConfirmAction } from "../../action/TilePlacementConfirmAction.js";
 import { ActionsState } from "../state/ActionsState.js";
 import { Flag } from "../state/Flag.js";
@@ -19,6 +22,7 @@ import { Capability } from "../Capability.js";
 import { Rule } from "../Rule.js";
 import type { Token } from "../Token.js";
 import type { GameState } from "../state/GameState.js";
+import type { PlacedTile } from "../state/PlacedTile.js";
 
 /**
  * Royal Privileges (CZ fan mini-expansion). Rules: TASK_royal_privileges.md (EngineToTS) with
@@ -40,6 +44,10 @@ import type { GameState } from "../state/GameState.js";
  *    again (also when piles are empty and a token is revealed later). Unturned tokens stay.
  *    Rule `royal-privileges-redeal` = "all-revealed" (large games): only once every token of the
  *    game has been turned over. Each deal writes a RoyalPrivilegesRedealtEvent.
+ *
+ *  - A meteorite (Meteorites fan expansion) removes every face-down token in its range: nobody scores
+ *    it, and it joins the revealed tokens (dealt again with them). A token under the crater tile
+ *    itself is revealed and scored first, like under any tile, so it is gone before the impact.
  *
  * Every meeple-shaped figure (any Follower: big, mini, abbot, wagon, mayor, phantom, …) counts
  * as ONE meeple, whoever owns it. Areas continue over empty spots up to the last tile.
@@ -85,7 +93,52 @@ export class RoyalPrivilegesCapability extends Capability<RoyalPrivilegesModel> 
     return this.updateModel(state, (m) => ({ ...m, turnStart: RoyalPrivilegesCapability.scores(state), queue: null }));
   }
 
+  /** The impact removes the face-down tokens in its range, unscored. */
+  override onMeteoriteImpact(state: GameState, _pt: PlacedTile, positions: VSet<Position>): GameState {
+    const hit = this.getModel(state).board.filter((b) => positions.contains(b.pos));
+    if (hit.length === 0) return state;
+    const random = state.getPhase()!.getRandom();
+    for (const token of hit) {
+      // its kind is drawn as for a reveal, but shown to nobody (not in `revealed`)
+      const type = RoyalPrivilegesCapability.drawType(this.getModel(state), token, random);
+      state = this.updateModel(state, (m) => RoyalPrivilegesCapability.takeOffBoard(m, token, type));
+      state = state.appendEvent(
+        new TokenRemovedEvent(
+          PlayEventMeta.createWithActivePlayer(state),
+          RoyalPrivilegesCapability.RoyalPrivilegeToken.ROYAL_PRIVILEGE,
+          token.pos,
+          1,
+          true,
+          PlacementCause.rule("meteorite"),
+        ),
+      );
+    }
+    return RoyalPrivilegesCapability.redealIfDue(state, hit[hit.length - 1]!.pos, state.getTurnPlayer()!, true);
+  }
+
   // ---- static helpers (pure) ----
+
+  /** Draw the kind (index into TYPES) of a face-down token from its deal's still-unknown tokens. */
+  private static drawType(m: RoyalPrivilegesModel, token: BoardPrivilege, random: RandomGenerator): number {
+    const pool = m.gens[token.gen];
+    let pick = random.getNextInt(pool.reduce((a, b) => a + b, 0));
+    let type = 0;
+    while (pick >= pool[type]) {
+      pick -= pool[type];
+      type++;
+    }
+    return type;
+  }
+
+  /** The model once `token`, of kind `type`, left the board for the tokens out of the game. */
+  private static takeOffBoard(m: RoyalPrivilegesModel, token: BoardPrivilege, type: number): RoyalPrivilegesModel {
+    return {
+      ...m,
+      gens: m.gens.map((g, i) => (i === token.gen ? g.map((c, t) => (t === type ? c - 1 : c)) : g)),
+      removed: m.removed.map((c, t) => (t === type ? c + 1 : c)),
+      board: m.board.filter((b) => !b.pos.equals(token.pos)),
+    };
+  }
 
   static getModel(state: GameState): RoyalPrivilegesModel | null {
     if (!state.hasCapability(RoyalPrivilegesCapability as never)) return null;
@@ -330,29 +383,14 @@ export class RoyalPrivilegesCapability extends Capability<RoyalPrivilegesModel> 
   static reveal(state: GameState, random: RandomGenerator, pos: Position, chosenRotation: number | null = null): GameState {
     const token = RoyalPrivilegesCapability.boardTokenAt(state, pos);
     if (token === null) return state;
-    const m = RoyalPrivilegesCapability.getModel(state)!;
-    const pool = m.gens[token.gen];
-    const total = pool.reduce((a, b) => a + b, 0);
-    let pick = random.getNextInt(total);
-    let type = 0;
-    while (pick >= pool[type]) {
-      pick -= pool[type];
-      type++;
-    }
+    const type = RoyalPrivilegesCapability.drawType(RoyalPrivilegesCapability.getModel(state)!, token, random);
     const rotation = chosenRotation ?? random.getNextInt(4);
     const typeId = RoyalPrivilegesCapability.TYPES[type].id;
 
-    state = state.mapCapabilityModel<RoyalPrivilegesModel>(RoyalPrivilegesCapability as never, (mm) => {
-      const gens = mm.gens.map((g, i) => (i === token.gen ? g.map((c, t) => (t === type ? c - 1 : c)) : g));
-      const removed = mm.removed.map((c, t) => (t === type ? c + 1 : c));
-      return {
-        ...mm,
-        gens,
-        removed,
-        board: mm.board.filter((b) => !b.pos.equals(pos)),
-        revealed: [...mm.revealed, { pos, type: typeId, rotation }],
-      };
-    });
+    state = state.mapCapabilityModel<RoyalPrivilegesModel>(RoyalPrivilegesCapability as never, (mm) => ({
+      ...RoyalPrivilegesCapability.takeOffBoard(mm, token, type),
+      revealed: [...mm.revealed, { pos, type: typeId, rotation }],
+    }));
     const area = RoyalPrivilegesCapability.areaPositions(state, pos, typeId, rotation).filter((p) => !p.equals(pos));
     state = RoyalPrivilegesCapability.award(
       state,
@@ -379,7 +417,7 @@ export interface RoyalPrivilegesModel {
   readonly gens: ReadonlyArray<readonly number[]>;
   /** Face-down tokens on the board. */
   readonly board: readonly BoardPrivilege[];
-  /** Revealed tokens out of the game since the last deal, counts by TYPES index. */
+  /** Tokens out of the game (revealed, or removed by a meteorite) since the last deal, counts by TYPES index. */
   readonly removed: readonly number[];
   /** Every player's score when the current turn part started (the crossing window). */
   readonly turnStart: readonly number[];

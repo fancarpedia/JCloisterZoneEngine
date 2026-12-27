@@ -8,15 +8,19 @@ import type { Position } from "../../board/Position.js";
 import { LittleBuildingAction } from "../../action/LittleBuildingAction.js";
 import type { PlayerAction } from "../../action/PlayerAction.js";
 import { ScoreMeeplePositionsPointer } from "../../board/pointer/ScoreMeeplePositionsPointer.js";
+import { PlacementCause } from "../../event/PlacementCause.js";
+import { PlayEventMeta } from "../../event/PlayEvent.js";
 import { ExprItem } from "../../event/ExprItem.js";
 import { PointsExpression } from "../../event/PointsExpression.js";
 import { ReceivedPoints, type ScoredMeeple } from "../../event/ScoreEvent.js";
+import { TokenRemovedEvent } from "../../event/TokenRemovedEvent.js";
 import type { Special } from "../../figure/Special.js";
 import { isInstanceOfLittleBuildingsBonusAffected } from "./trait/LittleBuildingsBonusAffected.js";
 import { Capability } from "../Capability.js";
 import { Rule } from "../Rule.js";
 import type { Token } from "../Token.js";
 import type { GameState } from "../state/GameState.js";
+import type { PlacedTile } from "../state/PlacedTile.js";
 import type { RandomGenerator } from "../../random/RandomGenerator.js";
 
 /** Little Buildings (mini-expansion). Model: map of placed little buildings. */
@@ -46,6 +50,25 @@ export class LittleBuildingsCapability extends Capability<
     if (options.isEmpty()) return state;
     const pos = state.getLastPlaced()!.getPosition();
     return state.appendAction(new LittleBuildingAction(options, pos) as unknown as PlayerAction<unknown>);
+  }
+
+  /** A meteorite destroys the little buildings in its range: out of the game, not back to a supply. */
+  override onMeteoriteImpact(state: GameState, _pt: PlacedTile, positions: Set<Position>): GameState {
+    for (const [pos, token] of this.getModel(state).toArray().map((t) => [t._1, t._2] as const)) {
+      if (!positions.contains(pos)) continue;
+      state = this.updateModel(state, (m) => m.remove(pos));
+      state = state.appendEvent(
+        new TokenRemovedEvent(
+          PlayEventMeta.createWithActivePlayer(state),
+          token,
+          pos,
+          1,
+          true,
+          PlacementCause.rule("meteorite"),
+        ),
+      );
+    }
+    return state;
   }
 
   /**

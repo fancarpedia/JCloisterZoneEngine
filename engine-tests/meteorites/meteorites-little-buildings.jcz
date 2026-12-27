@@ -1,0 +1,202 @@
+{
+  "appVersion": "7.4.0-alpha.29",
+  "gameId": "1",
+  "name": "meteorites-little-buildings",
+  "initialRandom": 0.25,
+  "created": "2026-12-27T21:00:00.000Z",
+  "clock": 0,
+  "setup": {
+    "sets": {
+      "basic:1": 1,
+      "meteorites": 1
+    },
+    "tiles": {
+      "BA/L": 30
+    },
+    "elements": {
+      "small-follower": 7,
+      "farmers": true,
+      "meteorite": true,
+      "little-buildings": true
+    },
+    "rules": {
+      "little-buildings-scoring": "3/2/1",
+      "meteorite-impact": "standard"
+    },
+    "timer": null,
+    "start": [
+      {
+        "tile": "BA/L",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    ],
+    "ai": false,
+    "options": {}
+  },
+  "players": [
+    {
+      "name": "Alice",
+      "slot": 0,
+      "ai": false
+    }
+  ],
+  "chat": [],
+  "gameAnnotations": {
+    "drawOrder": [
+      "BA/L",
+      "BA/L",
+      "meteorites/CFFC",
+      "BA/L"
+    ],
+    "endTurn": 4
+  },
+  "test": {
+    "description": "The impact (3) destroys the shed on (1,0), two spots from the crater; the house on (2,0) is out of its range and stays. The monk laid on (1,1) afterwards scores 4 tiles + 2 for the house, nothing for the shed.",
+    "assertions": [
+      "Alice has 6 points.",
+      "Phase is GameOverPhase"
+    ]
+  },
+  "replay": [
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 1000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "LB_SHED",
+        "pointer": [
+          1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 2000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 3000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          2,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 4000
+    },
+    {
+      "type": "PLACE_TOKEN",
+      "payload": {
+        "token": "LB_HOUSE",
+        "pointer": [
+          2,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 5000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 6000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "meteorites/CFFC",
+        "rotation": "R0",
+        "position": [
+          -1,
+          0
+        ]
+      },
+      "player": 0,
+      "clock": 7000
+    },
+    {
+      "type": "TILE_CONFIRM",
+      "payload": {
+        "random": 0.99
+      },
+      "player": 0,
+      "clock": 8000
+    },
+    {
+      "type": "PASS",
+      "payload": {},
+      "player": 0,
+      "clock": 9000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 10000
+    },
+    {
+      "type": "PLACE_TILE",
+      "payload": {
+        "tileId": "BA/L",
+        "rotation": "R0",
+        "position": [
+          1,
+          1
+        ]
+      },
+      "player": 0,
+      "clock": 11000
+    },
+    {
+      "type": "DEPLOY_MEEPLE",
+      "payload": {
+        "pointer": {
+          "position": [
+            1,
+            1
+          ],
+          "location": "I",
+          "feature": "Monastery"
+        },
+        "meepleId": "0.small.1"
+      },
+      "player": 0,
+      "clock": 12000
+    },
+    {
+      "type": "COMMIT",
+      "payload": {
+        "random": 0.3
+      },
+      "player": 0,
+      "clock": 13000
+    }
+  ]
+}

@@ -21,7 +21,9 @@ import { PlacementCause } from "../../event/PlacementCause.js";
 const P = (x: number, y: number) => new Position(x, y);
 
 /** Meteorites (fan expansion) — placing a crater tile triggers an impact: a die roll picks a
- *  blast radius and every meeple/neutral figure standing on those tiles is knocked off. */
+ *  blast radius and every meeple/neutral figure standing on those tiles is knocked off. Tokens in
+ *  the blast (gold, little buildings, royal privileges) are removed by their own capability
+ *  (`onMeteoriteImpact`). */
 export class MeteoriteCapability extends Capability<void> {
   static readonly CRATER = new TileModifier("Crater");
 
