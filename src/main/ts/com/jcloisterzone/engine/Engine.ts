@@ -145,13 +145,52 @@ export class Engine {
 
   private processGameLine(line: string): string | null {
     if (this.game === null) return this.handleGameSetupOrReport(line);
+    const rejectedBefore = this.rejected.length;
     try {
-      return this.handleMessage(line);
+      const reply = this.handleMessage(line);
+      // refused with an ERROR reply (an illegal ROTATE_TILE)
+      if (this.rejected.length > rejectedBefore) this.keepRefusedInStep(line);
+      return reply;
     } catch (e) {
       // recorded for the state's `rejected` list, then rethrown as before (the CLI host logs it)
       this.recordRejected(line, e instanceof Error ? e.message : String(e));
+      this.keepRefusedInStep(line);
       throw e;
     }
+  }
+
+  /**
+   * A refused move stays in the game's log: the client and the server store every move before an
+   * engine sees it, and every engine refuses it the same way, so a replay stays in step. An UNDO
+   * then deletes the LAST stored move — the refused one, when it is last. So the refused move gets
+   * an undo point of its own, holding the state as it is: that UNDO takes back nothing on the
+   * board, as nothing was applied, and the log and the engine stay together. Without it the UNDO
+   * took back the move BEFORE the refused one while the log deleted the refused one, and the
+   * stored game no longer replayed (a 7.4 alpha game: the tile turned after the mage moved, then
+   * undone - every later move was refused on loading).
+   *
+   * A refused move carrying a random (COMMIT, TILE_CONFIRM, …) ends undo instead, as the server
+   * (undoRefusal) refuses an UNDO after a random. A refused UNDO is no move of the log.
+   */
+  private keepRefusedInStep(line: string): void {
+    if (this.game === null || this.state === null) return;
+    let entry: { type?: unknown; player?: unknown; payload?: { random?: unknown } };
+    try {
+      entry = JSON.parse(line);
+    } catch {
+      return;
+    }
+    if (entry.type === "UNDO" || entry.type === "AI") return;
+    const random = entry.payload?.random;
+    if (random !== undefined && random !== null) {
+      this.game.clearUndo();
+      this.game.recordMove(true, null);
+      return;
+    }
+    // the state the engine holds now (an implied confirm may have moved it before the refusal)
+    this.game.replaceState(this.state);
+    this.game.markUndo();
+    this.game.recordMove(false, typeof entry.player === "number" ? entry.player : null);
   }
 
   /** GAME_SETUP, reporting a failure to the host (an ERROR reply) rather than throwing; once it

@@ -198,3 +198,59 @@ describe("ROTATE_TILE without an explicit angle", () => {
     expect(res.payload.message).toBe("That rotation is not legal here");
   });
 });
+
+// A refused move stays in the stored game (client and server store every move before an engine
+// sees it), and an UNDO deletes the LAST stored move. So an UNDO right after a refused move must
+// take back only that refused move - nothing on the board - or the stored game stops replaying
+// (a 7.4 alpha game: the tile turned after the mage moved, then undone; every move after that
+// was refused when the save was loaded).
+describe("UNDO after a refused move", () => {
+  let start: State;
+  beforeEach(() => { start = setup(); });
+
+  const placeAndPass = () => {
+    const opt = placementOption(start);
+    send("PLACE_TILE", { tileId: opt.tileId, rotation: "R" + opt.rotations[0], position: opt.position });
+    return send("PASS", {});
+  };
+  const refusedRotate = () =>
+    JSON.parse(engine.processInput(JSON.stringify({ type: "ROTATE_TILE", payload: {} }))!) as { type: string };
+
+  it("takes back only the refused move, the board stays as it is", () => {
+    const afterPass = placeAndPass();
+    expect(refusedRotate().type).toBe("ERROR");
+    const s = send("UNDO", {});
+    expect(s.phase).toBe(afterPass.phase);
+    expect(s.placedTiles).toEqual(afterPass.placedTiles);
+    expect(s.tileRotation ?? null).toBeNull();
+  });
+
+  it("the next UNDO takes back the move before it", () => {
+    placeAndPass();
+    refusedRotate();
+    send("UNDO", {});
+    const s = send("UNDO", {});
+    expect(s.tileRotation).toBeDefined();
+    expect(s.tileRotation).not.toBeNull();
+  });
+
+  it("leaves the engine where the stored game replays to", () => {
+    // live: place, pass, two refused rotations, UNDO - the stored game lost the last rotation
+    placeAndPass();
+    refusedRotate();
+    refusedRotate();
+    const live = send("UNDO", {});
+    // a fresh engine replays what was stored: place, pass, one refused rotation
+    placeAndPassFresh();
+    refusedRotate();
+    const s = JSON.parse(engine.processInput("%state")!) as State;
+    expect(s.phase).toBe(live.phase);
+    expect(s.placedTiles).toEqual(live.placedTiles);
+    expect(s.tileRotation ?? null).toEqual(live.tileRotation ?? null);
+  });
+
+  function placeAndPassFresh(): State {
+    start = setup();
+    return placeAndPass();
+  }
+});
